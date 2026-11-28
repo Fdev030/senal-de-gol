@@ -1,5 +1,8 @@
 # Netlify publica solo la carpeta public/ (no docs/, sql/, supabase/ ni AGENTS.md).
-# No hay paso de build: la página es un index.html estático.
+# No hay paso de build: la página es estática (index.html, css/ y js/).
 [build]
   publish = "public"
   command = ""
+  # Saltea el deploy si el push no cambió public/ ni este archivo (por ejemplo, solo docs): ahorra cupo del mes.
+  # "git diff --quiet" sale con 0 cuando no hay cambios, y 0 le dice a Netlify que no publique.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- public/ netlify.toml"
