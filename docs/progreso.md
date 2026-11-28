@@ -4,6 +4,18 @@
 
 ## Historial
 
+### 2026-11-28 — Randoms por grupo y lista de miembros para todos (D-013), probado en la base de pruebas
+- **Responsable:** Claude Code (SQL y página); Franco (SQL 26 en la base de pruebas y prueba en el navegador)
+- **Hecho:** el relleno carga siempre aleatorios y cada tabla aplica su propio límite de 3. El VIP renueva en la
+  general y el admin de cada grupo, en las tablas de su grupo (tabla nueva `renovaciones_randoms`; `autos_usados`
+  pasa a ser historial con `creado_en`). Volvió el botón "Renovar Randoms del Grupo". Todos los miembros ven el botón
+  👤 Miembros con la lista del grupo; expulsar y renovar siguen siendo del admin. Se arregló de paso el error al abrir
+  Miembros (`setResetTorneoGrupo` no existía desde la etapa 2).
+- **Archivos:** `sql/26-randoms-por-grupo.sql`, `public/index.html`, `docs/decisiones.md`, `docs/pendientes.md`
+- **Verificación:** `node --check` del script; prueba aparte de `randomsSinPuntos()` (sin renovación, renovación del
+  grupo, de otro grupo y de la general); Franco lo probó en localhost contra la base de pruebas: funciona.
+- **Falta:** correr el SQL 26 en producción y después hacer push.
+
 ### 2026-11-28 — Base de pruebas: borrado el usuario Diagclave
 - **Responsable:** Franco (SQL Editor del proyecto de pruebas), con el SQL armado por Claude Code
 - **Hecho:** se borró el usuario de diagnóstico `Diagclave` (del 2026-11-20) de `auth.users` y de `usuarios`; sus
