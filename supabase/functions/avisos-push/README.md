@@ -1,0 +1,26 @@
+# Función `avisos-push`
+
+Manda los avisos al celular (Web Push):
+
+| Aviso | Cuándo | Quién lo recibe | Lo dispara |
+|-------|--------|-----------------|------------|
+| ⏰ Cierre de fecha | falta menos de 1 hora | quien tiene pronósticos sin cargar en esa fecha | cron cada 10 min (`{tipo:"revisar"}`) |
+| ⚽ Fecha nueva | 15 min después del último partido cargado | todos | el mismo cron |
+| 💬 Chat | mensaje nuevo | chat general: todos; grupo: sus miembros; nunca quien escribió | trigger en `comentarios` |
+| 📣 Aviso manual | lo manda el VIP desde el panel | todos | la página, con la sesión del VIP |
+
+Solo reciben quienes tocaron "🔔 Activar avisos" en el menú (tabla `push_suscripciones`; en iPhone, con la app
+instalada). Los avisos de cierre y de fecha nueva se anotan en `avisos_enviados` para no repetirse.
+
+## Despliegue (primero en pruebas, después en producción)
+
+Las claves están en `~/Proyectos/senal-de-gol-claves-avisos.txt` (fuera del repositorio; no subirlas a git).
+
+1. **Edge Functions → Deploy a new function → Via Editor:** creá `avisos-push` con `index.ts` y apagá **Verify JWT**
+   (la llaman la base con un secreto propio y la página con la sesión del VIP; la función valida las dos cosas).
+2. **Edge Functions → Secrets:** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `AVISOS_SECRET`, del archivo de claves.
+3. **SQL Editor:** los dos `vault.create_secret(...)` del paso 0 de `sql/28-avisos-push.sql` (con la dirección de esa
+   base y el `AVISOS_SECRET`), y después el resto del archivo.
+
+La clave pública VAPID también está en `public/js/config.js` (`VAPID_PUBLIC`). Si se cambia el par de claves, todos
+tienen que volver a activar los avisos.

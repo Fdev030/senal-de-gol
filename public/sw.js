@@ -27,3 +27,28 @@ self.addEventListener('fetch', e => {
     }
   })());
 });
+
+// ── Avisos push ── (los manda la función avisos-push: {titulo, cuerpo, tag, url})
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { cuerpo: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.titulo || 'Señal de Gol', {
+    body: d.cuerpo || '',
+    tag: d.tag || undefined,
+    renotify: !!d.tag,
+    icon: '/iconos/icono-192.png',
+    badge: '/iconos/favicon-32.png',
+    data: { url: d.url || '/' },
+  }));
+});
+
+// Al tocar el aviso: si la app ya está abierta la trae al frente; si no, la abre.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin).href;
+  e.waitUntil((async () => {
+    const abiertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of abiertas) if (new URL(c.url).origin === self.location.origin) return c.focus();
+    return self.clients.openWindow(url);
+  })());
+});

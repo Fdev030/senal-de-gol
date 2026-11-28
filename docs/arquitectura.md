@@ -29,11 +29,11 @@ public/js/app.js        componente App (casi toda la lógica y las pantallas)
 public/js/actualizacion.js aviso/recarga cuando cambia APP_VERSION
 public/js/main.js       arranque; registra el service worker y guarda el aviso de instalación
 public/manifest.json    app instalable (nombre, colores, íconos)
-public/sw.js            service worker: siempre red primero; copia guardada solo sin conexión
+public/sw.js            service worker: siempre red primero; copia guardada solo sin conexión; muestra los avisos push
 public/iconos/          íconos de la app (hechos con el logo circular de Señal de Gol)
 public/_headers     Netlify: sin caché
 netlify.toml        Netlify publica solo public/
-supabase/functions/ Edge Functions (aviso-chat, cuentas, partidos-api)
+supabase/functions/ Edge Functions (aviso-chat, avisos-push, cuentas, partidos-api)
 sql/         scripts que se ejecutan a mano en Supabase → SQL Editor (00-esquema.sql = estructura completa)
 scripts/     herramientas de Node (sembrar-pruebas.mjs)
 docs/        memoria del proyecto

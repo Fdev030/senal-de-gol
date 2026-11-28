@@ -1,5 +1,5 @@
 // Señal de Gol — La aplicación (componente App).
-import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,AUTO_LIMIT,db,useState,useEffect,useRef,h} from './config.js';
+import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,AUTO_LIMIT,VAPID_PUBLIC,db,useState,useEffect,useRef,h} from './config.js';
 import {TEAM_ASSETS,shieldUrl,LEAGUE_MAP,ROUND_HINTS,EQUIPOS_ARG,teamNameFromKey,teamLabel} from './equipos.js';
 import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd} from './utilidades.js';
 import {ShieldImg,TorneoIcon} from './componentes.js';
@@ -438,7 +438,7 @@ export function App(){
   }
 
   async function doForgotPassword(){if(!forgotEmail.trim()||!forgotEmail.includes('@')){setForgotErr('Ingresá un email válido.');return;}setForgotLoad(true);setForgotErr('');setForgotMsg('');try{await invokeCuenta({accion:'recuperar',email:forgotEmail.trim().toLowerCase(),url_base:location.origin+location.pathname});setForgotMsg('✅ Te enviamos un email. Revisá tu bandeja (y spam).');}catch(e){setForgotErr(e.message);}setForgotLoad(false);}
-  async function logout(){await db.auth.signOut();setUser(null);setMyPreds({});setInputs({});setAErr('');setAOk('');setAPass('');setAPass2('');setANReal('');setAEmail('');setScreen('landing');}
+  async function logout(){try{const sub=await suscripcionActual();if(sub){await db.from('push_suscripciones').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();}}catch(e){}setAvisosOn(false);await db.auth.signOut();setUser(null);setMyPreds({});setInputs({});setAErr('');setAOk('');setAPass('');setAPass2('');setANReal('');setAEmail('');setScreen('landing');}
 
   // PRONÓSTICOS
   const isClosed=fechaObj?.deadline&&new Date()>=new Date(fechaObj.deadline);
@@ -695,6 +695,38 @@ export function App(){
     if(esIOS){window.alert('Para instalar Señal de Gol en el iPhone:\n\n1. Abrí la página en Safari.\n2. Tocá el botón Compartir (el cuadrado con la flecha).\n3. Elegí "Agregar a inicio".');return;}
     window.alert('Abrí el menú del navegador (los tres puntos) y elegí "Instalar app" o "Agregar a la pantalla principal".');
   }
+  // Avisos push. En iPhone solo existen con la app instalada (iOS 16.4+). Cada celular es una fila en push_suscripciones.
+  const pushPosible='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  const [avisosOn,setAvisosOn]=useState(false);
+  const [avisoTit,setAvisoTit]=useState('');const [avisoTxt,setAvisoTxt]=useState('');
+  async function suscripcionActual(){if(!pushPosible)return null;const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription();}
+  useEffect(()=>{if(!user||!pushPosible)return;(async()=>{const sub=await suscripcionActual();if(!sub){setAvisosOn(false);return;}const {data}=await db.from('push_suscripciones').select('id').eq('endpoint',sub.endpoint).maybeSingle();setAvisosOn(!!data);})().catch(()=>{});},[user]);
+  async function activarAvisos(){
+    if(!pushPosible){window.alert(esIOS?'En iPhone los avisos funcionan solo con la app instalada. Instalala desde "📲 Instalar app" y activalos desde ahí.':'Este navegador no permite avisos.');return;}
+    if(await Notification.requestPermission()!=='granted'){showT('⚠ No diste permiso para los avisos. Podés darlo desde los ajustes del navegador.','warning');return;}
+    try{
+      const reg=await navigator.serviceWorker.ready;
+      const clave=Uint8Array.from(atob(VAPID_PUBLIC.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+      const guardar=async sub=>{const k=sub.toJSON().keys;return db.from('push_suscripciones').upsert({endpoint:sub.endpoint,p256dh:k.p256dh,auth:k.auth},{onConflict:'endpoint'});};
+      let sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:clave});
+      let {error}=await guardar(sub);
+      // Si este celular estaba registrado con otra cuenta, se crea una suscripción nueva para esta.
+      if(error){await sub.unsubscribe();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:clave});({error}=await guardar(sub));}
+      if(error)throw error;
+      setAvisosOn(true);showT('🔔 Avisos activados','success');
+    }catch(e){showT('❌ No se pudieron activar los avisos','error');console.error('push',e);}
+  }
+  async function desactivarAvisos(){
+    try{const sub=await suscripcionActual();if(sub){await db.from('push_suscripciones').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();}}catch(e){console.error('push',e);}
+    setAvisosOn(false);showT('🔕 Avisos desactivados','success');
+  }
+  async function enviarAvisoVip(){
+    if(!avisoTxt.trim()){showT('⚠ Escribí el mensaje','warning');return;}
+    if(!window.confirm('¿Mandar este aviso a todos los que tienen los avisos activados?'))return;
+    const {data,error}=await db.functions.invoke('avisos-push',{body:{tipo:'manual',titulo:avisoTit.trim(),cuerpo:avisoTxt.trim()}});
+    if(error){let m='';try{m=(await error.context.json())?.error||'';}catch(e){}showT('❌ '+(m||'No se pudo mandar'),'error');return;}
+    setAvisoTit('');setAvisoTxt('');showT(`✓ Aviso mandado a ${data?.enviados||0} celular${data?.enviados===1?'':'es'}`,'success');
+  }
   function showT(msg,type='success'){setToast({msg,type});setTimeout(()=>setToast(null),3500);}
 
   function Avatar({nombre,nreal,equipo,size=28}){
@@ -872,7 +904,8 @@ export function App(){
         h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Mi Cuenta'),
         !isVip&&h('div',{className:'sbit',onClick:()=>setShowPerf(true)},h('span',{className:'sbic'},'👤'),'Mi Perfil'),
         !isVip&&h('div',{className:'sbit',onClick:()=>setShowPass(true)},h('span',{className:'sbic'},'🔑'),'Contraseña'),
-        !yaInstalada&&(instalable||esIOS)&&h('div',{className:'sbit',onClick:instalarApp},h('span',{className:'sbic'},'📲'),'Instalar app')
+        !yaInstalada&&(instalable||esIOS)&&h('div',{className:'sbit',onClick:instalarApp},h('span',{className:'sbic'},'📲'),'Instalar app'),
+        h('div',{className:'sbit',onClick:avisosOn?desactivarAvisos:activarAvisos},h('span',{className:'sbic'},avisosOn?'🔕':'🔔'),avisosOn?'Desactivar avisos':'Activar avisos')
       ),
 
       h('main',{className:'main-content'},
@@ -1170,6 +1203,13 @@ export function App(){
               h('span',{style:{fontSize:12,color:'var(--tx2)',fontWeight:600}},fechaObj?.deadline?h('span',null,'Actual: ',h('strong',{style:{color:'var(--ac)'}},fmtDate(fechaObj.deadline))):h('span',{style:{color:'var(--tx3)'}},'Sin horario')),
               h('button',{className:'bedl',onClick:()=>{setDlVal(dtLocal(fechaObj?.deadline));setShowDl(true);}},fechaObj?.deadline?'Editar':'Configurar')
             )
+          ),
+          h('div',{className:'vsec'},
+            h('h4',null,'📣 Aviso a todos'),
+            h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:10}},'Le llega al celular a todos los que activaron los avisos.'),
+            h('input',{className:'mi',placeholder:'Título (opcional)',maxLength:60,value:avisoTit,onChange:e=>setAvisoTit(e.target.value)}),
+            h('textarea',{className:'mi',placeholder:'Mensaje',maxLength:200,rows:3,value:avisoTxt,onChange:e=>setAvisoTxt(e.target.value)}),
+            h('button',{className:'bvip',onClick:enviarAvisoVip},'📣 Mandar aviso')
           ),
           curT&&h('div',{className:'vsec'},
             h('h4',null,'🎲 Renovar Randoms'),

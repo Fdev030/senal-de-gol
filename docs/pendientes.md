@@ -24,6 +24,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **PWA instalable** (2026-11-28, en producción e instalada en el celular de Franco; D-016).
 - [ ] **Notificaciones push:** claves VAPID + Edge Function; en iPhone solo funcionan con la app instalada
       (iOS 16.4 o posterior).
+      Código listo el 2026-11-28 (D-017): cierre de fecha, fecha nueva, chat y aviso manual del VIP. Falta desplegar
+      y probar en la base de pruebas, y después en producción.
 - [ ] **Reacciones en el chat:** tabla nueva (`comentario_id`, `usuario_id`, `emoji`, único por los tres).
 - [ ] **Menciones en el chat:** autocompletar `@usuario` al escribir, resaltar la mención y avisar al mencionado.
 - [ ] **Panel "estado de la fecha":** quién pronosticó y quién no, por fecha y por grupo, con botón de recordatorio.
