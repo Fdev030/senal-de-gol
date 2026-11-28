@@ -147,3 +147,14 @@
   Sudamericana quedan en API-Football (`id`) por si algún día hay plan, y mientras tanto a mano. Copas nacionales,
   Europa/Conference League, MLS, Concacaf y Mundial de Clubes siguen a mano. Los nombres de equipo son el `shortName`
   de football-data.org; los escudos se cargan a mano en `TEAM_ASSETS` con ese nombre.
+
+### D-016 — App instalable (PWA)
+- **Fecha:** 2026-11-28
+- **Estado:** Aceptada (falta probar en el celular)
+- **Decisión:** `manifest.json`, íconos sacados del logo circular que pasó Franco (transparente para "any"; al 80 %
+  sobre `#0a3d1a` para "maskable" y para iPhone) y un `sw.js` mínimo: red primero para todo lo del sitio, con copia
+  solo para cuando no hay conexión, para no servir nunca una versión vieja. No intercepta Supabase, CDNs ni APIs.
+  En el menú aparece "📲 Instalar app": en Android/Chrome abre el aviso del navegador; en iPhone explica cómo
+  agregarla a inicio desde Safari. Las notificaciones push quedan para después.
+- **Prueba:** el service worker y la instalación necesitan HTTPS (o `localhost` en la misma compu): desde el celular
+  por la red de casa (`http://192.168…`) no se ofrecen. Se prueba en producción.

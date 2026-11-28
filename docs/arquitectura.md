@@ -27,7 +27,10 @@ public/js/componentes.js ShieldImg, TorneoIcon
 public/js/api.js        apiFetch (función partidos-api)
 public/js/app.js        componente App (casi toda la lógica y las pantallas)
 public/js/actualizacion.js aviso/recarga cuando cambia APP_VERSION
-public/js/main.js       arranque
+public/js/main.js       arranque; registra el service worker y guarda el aviso de instalación
+public/manifest.json    app instalable (nombre, colores, íconos)
+public/sw.js            service worker: siempre red primero; copia guardada solo sin conexión
+public/iconos/          íconos de la app (hechos con el logo circular de Señal de Gol)
 public/_headers     Netlify: sin caché
 netlify.toml        Netlify publica solo public/
 supabase/functions/ Edge Functions (aviso-chat, cuentas, partidos-api)

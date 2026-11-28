@@ -685,6 +685,16 @@ export function App(){
     setShowPass(false);setOldP('');setNewP('');setNewP2('');setPassErr('');showT('✓ Contraseña actualizada','success');
   }
 
+  // Botón "Instalar app": en Android/Chrome usa el aviso del navegador; en iPhone explica cómo hacerlo desde Safari.
+  const yaInstalada=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const esIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const [instalable,setInstalable]=useState(()=>!!window.sdgInstalar);
+  useEffect(()=>{const f=()=>setInstalable(!!window.sdgInstalar);addEventListener('sdg-instalable',f);return()=>removeEventListener('sdg-instalable',f);},[]);
+  async function instalarApp(){
+    if(window.sdgInstalar){const e=window.sdgInstalar;e.prompt();const r=await e.userChoice.catch(()=>null);if(r?.outcome==='accepted'){window.sdgInstalar=null;setInstalable(false);}return;}
+    if(esIOS){window.alert('Para instalar Señal de Gol en el iPhone:\n\n1. Abrí la página en Safari.\n2. Tocá el botón Compartir (el cuadrado con la flecha).\n3. Elegí "Agregar a inicio".');return;}
+    window.alert('Abrí el menú del navegador (los tres puntos) y elegí "Instalar app" o "Agregar a la pantalla principal".');
+  }
   function showT(msg,type='success'){setToast({msg,type});setTimeout(()=>setToast(null),3500);}
 
   function Avatar({nombre,nreal,equipo,size=28}){
@@ -861,7 +871,8 @@ export function App(){
         (isVip?torneos:torneos.filter(t=>t.visible!==false)).map(t=>h('div',{key:t.id,className:`sbit${curT?.id===t.id&&['prode','compare','vip'].includes(page)?' on':''}`,onClick:()=>{setCurT(t);setCurF(1);setPage(isVip?'vip':'prode');}},h('span',{className:'sbic'},h(TorneoIcon,{icono:t.icono,size:15})),h('span',{style:{fontSize:10,lineHeight:1.2}},t.nombre))),
         h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Mi Cuenta'),
         !isVip&&h('div',{className:'sbit',onClick:()=>setShowPerf(true)},h('span',{className:'sbic'},'👤'),'Mi Perfil'),
-        !isVip&&h('div',{className:'sbit',onClick:()=>setShowPass(true)},h('span',{className:'sbic'},'🔑'),'Contraseña')
+        !isVip&&h('div',{className:'sbit',onClick:()=>setShowPass(true)},h('span',{className:'sbic'},'🔑'),'Contraseña'),
+        !yaInstalada&&(instalable||esIOS)&&h('div',{className:'sbit',onClick:instalarApp},h('span',{className:'sbic'},'📲'),'Instalar app')
       ),
 
       h('main',{className:'main-content'},
