@@ -13,21 +13,16 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Códigos de grupo privados** (2026-11-23, en producción; D-011).
 - [x] **Etapa 1 de login** (pruebas 2026-11-20; producción 2026-11-23 junto con la etapa 2).
 - [x] **Limpieza de la base de pruebas** (2026-11-28; ver progreso).
-- [ ] **Proxy de RapidAPI:** Edge Function que guarde la clave como secreto y cachee respuestas para ahorrar cuota.
-      Código listo el 2026-11-28 (`supabase/functions/partidos-api/`, `sql/27-cache-api.sql`); falta desplegar en
-      pruebas, probar y desplegar en producción. API-Football dejó RapidAPI: se usa api-sports.io directo con el
-      secreto `APISPORTS_KEY`. La clave vieja de RapidAPI no tenía suscripción ("You are not subscribed", 403):
-      por eso la carga desde la API no traía partidos.
-- [ ] **Partir `index.html`:** separar estilos y componentes en archivos (módulos ES, sin build).
-      Probado en la base de pruebas el 2026-11-28 (D-014); falta publicarlo.
+- [x] **Proxy de partidos** (2026-11-28, en producción; D-015: football-data.org para las ligas europeas).
+- [x] **Partir `index.html`** (2026-11-28, en producción; D-014).
 - [ ] **Dominio propio `senaldegol.com.ar`:** al 2026-11-28 estaba libre (también .com, .ar y la versión con ñ).
       Comprarlo en nic.ar (ARS 8.500/año; requiere CUIT/CUIL con Clave Fiscal nivel 2). Opcional: `senaldegol.com`
       en Cloudflare (~USD 11/año) redirigiendo al .com.ar. Después: conectarlo en Netlify (gratis, con HTTPS) y
       agregar el dominio nuevo a las URLs de redirección del login en Supabase. Hacerlo antes del lanzamiento.
 
 ### 2. Funcionalidades
-- [ ] **PWA instalable:** `manifest.json`, íconos y service worker. Hecho el 2026-11-28 (D-016); falta probar la
-      instalación en el celular después del deploy (requiere HTTPS). Después, notificaciones push (claves VAPID +
+- [ ] **PWA instalable:** `manifest.json`, íconos y service worker. Publicada el 2026-11-28 (D-016); falta probar la
+      instalación en un celular. Después, notificaciones push (claves VAPID +
       Edge Function); en iPhone solo funcionan con la app instalada (iOS 16.4 o posterior).
 - [ ] **Reacciones en el chat:** tabla nueva (`comentario_id`, `usuario_id`, `emoji`, único por los tres).
 - [ ] **Menciones en el chat:** autocompletar `@usuario` al escribir, resaltar la mención y avisar al mencionado.

@@ -4,7 +4,7 @@
 
 ## Historial
 
-### 2026-11-28 — Proxy de partidos (football-data.org) e `index.html` partido, probados en la base de pruebas
+### 2026-11-28 — Proxy de partidos (football-data.org), `index.html` partido y app instalable, en producción
 - **Responsable:** Claude Code (función, SQL y página); Franco (SQL 27, función y secretos en pruebas; prueba en el navegador)
 - **Hecho:** función `partidos-api` (solo VIP, claves como secretos, caché de 10 min en `api_cache`): football-data.org
   para Premier, La Liga, Serie A, Bundesliga, Ligue 1, Champions y Mundial; API-Football (api-sports.io) para lo
@@ -14,7 +14,10 @@
 - **Archivos:** `supabase/functions/partidos-api/`, `sql/27-cache-api.sql`, `public/` (index.html, css/, js/), `docs/`
 - **Verificación:** TypeScript de la función; ESLint (`no-undef`) de los módulos; portada en Firefox sin ventana;
   Franco cargó partidos de la Premier desde football-data.org en localhost: anda.
-- **Falta:** SQL 27, función y `FOOTBALLDATA_KEY` en producción; después push.
+- **Producción:** Franco corrió el SQL 27 y creó la función con `FOOTBALLDATA_KEY`; después un solo push (7 commits,
+  con la app instalable de D-016 y el `ignore` de `netlify.toml`). Verificado: `APP_VERSION` 2026112803, `js/`, `css/`,
+  `manifest.json`, `sw.js` e íconos responden 200; la clave de RapidAPI ya no está; la portada carga.
+- **Falta:** probar la instalación en un celular.
 
 ### 2026-11-28 — Randoms por grupo y lista de miembros para todos (D-013), en producción
 - **Responsable:** Claude Code (SQL y página); Franco (SQL 26 en la base de pruebas y prueba en el navegador)

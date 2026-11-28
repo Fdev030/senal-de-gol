@@ -125,7 +125,7 @@
 
 ### D-014 — `index.html` partido en módulos ES
 - **Fecha:** 2026-11-28
-- **Estado:** Aceptada (falta probarla con sesión)
+- **Estado:** Aceptada (en producción desde 2026-11-28)
 - **Contexto:** toda la app estaba en un `index.html` de ~2.500 líneas.
 - **Decisión:** estilos en `css/estilos.css` y el script en módulos ES de `js/` (ver arquitectura), sin build ni
   dependencias nuevas. El corte se hizo con un script, por líneas, sin cambiar código: cada declaración de nivel
@@ -139,7 +139,7 @@
 
 ### D-015 — Partidos de ligas europeas desde football-data.org
 - **Fecha:** 2026-11-28
-- **Estado:** Aceptada (falta probar con el token)
+- **Estado:** Aceptada (en producción desde 2026-11-28)
 - **Contexto:** API-Football dejó RapidAPI y la clave vieja no tenía suscripción. Su plan gratis no incluiría la
   temporada actual, y Franco no va a pagar. El papá carga a mano las fechas argentinas; las ligas europeas no las carga.
 - **Decisión:** `partidos-api` suma football-data.org (gratis, temporada actual, sin en vivo) para Premier, La Liga,
