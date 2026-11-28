@@ -14,10 +14,13 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       con las renovaciones de su admin. Mientras tanto, solo el VIP renueva (se sacó el botón de los grupos).
 - [x] **Códigos de grupo privados** (2026-11-23, en producción; D-011).
 - [x] **Etapa 1 de login** (pruebas 2026-11-20; producción 2026-11-23 junto con la etapa 2).
-- [ ] **Limpieza de la base de pruebas:** borrar el usuario `Diagclave` (diagnóstico del 2026-11-20), desde
-      Authentication → Users y la tabla `usuarios`.
+- [x] **Limpieza de la base de pruebas** (2026-11-28; ver progreso).
 - [ ] **Proxy de RapidAPI:** Edge Function que guarde la clave como secreto y cachee respuestas para ahorrar cuota.
 - [ ] **Partir `index.html`:** separar estilos y componentes en archivos (módulos ES, sin build).
+- [ ] **Dominio propio `senaldegol.com.ar`:** al 2026-11-28 estaba libre (también .com, .ar y la versión con ñ).
+      Comprarlo en nic.ar (ARS 8.500/año; requiere CUIT/CUIL con Clave Fiscal nivel 2). Opcional: `senaldegol.com`
+      en Cloudflare (~USD 11/año) redirigiendo al .com.ar. Después: conectarlo en Netlify (gratis, con HTTPS) y
+      agregar el dominio nuevo a las URLs de redirección del login en Supabase. Hacerlo antes del lanzamiento.
 
 ### 2. Funcionalidades
 - [ ] **PWA instalable:** `manifest.json`, íconos y service worker. Después, notificaciones push (claves VAPID +

@@ -4,6 +4,14 @@
 
 ## Historial
 
+### 2026-11-28 — Base de pruebas: borrado el usuario Diagclave
+- **Responsable:** Franco (SQL Editor del proyecto de pruebas), con el SQL armado por Claude Code
+- **Hecho:** se borró el usuario de diagnóstico `Diagclave` (del 2026-11-20) de `auth.users` y de `usuarios`; sus
+  datos asociados se fueron por `ON DELETE CASCADE`. No había creado grupos ni figuraba en `temporadas`.
+- **Archivos:** `docs/pendientes.md`, `docs/progreso.md`
+- **Verificación:** antes de borrar, 1 fila con el mismo id en Auth y 0 grupos/temporadas; después, 0 filas en
+  `usuarios` y en `auth.users`.
+
 ### 2026-11-24 — Campeones sin filtro por grupo (D-012)
 - **Responsable:** Claude Code
 - **Hecho:** la sección Campeones muestra todas las temporadas juntas; se quitó el filtro por grupo, la etiqueta de
