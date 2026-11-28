@@ -21,9 +21,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       agregar el dominio nuevo a las URLs de redirección del login en Supabase. Hacerlo antes del lanzamiento.
 
 ### 2. Funcionalidades
-- [ ] **PWA instalable:** `manifest.json`, íconos y service worker. Publicada el 2026-11-28 (D-016); falta probar la
-      instalación en un celular. Después, notificaciones push (claves VAPID +
-      Edge Function); en iPhone solo funcionan con la app instalada (iOS 16.4 o posterior).
+- [x] **PWA instalable** (2026-11-28, en producción e instalada en el celular de Franco; D-016).
+- [ ] **Notificaciones push:** claves VAPID + Edge Function; en iPhone solo funcionan con la app instalada
+      (iOS 16.4 o posterior).
 - [ ] **Reacciones en el chat:** tabla nueva (`comentario_id`, `usuario_id`, `emoji`, único por los tres).
 - [ ] **Menciones en el chat:** autocompletar `@usuario` al escribir, resaltar la mención y avisar al mencionado.
 - [ ] **Panel "estado de la fecha":** quién pronosticó y quién no, por fecha y por grupo, con botón de recordatorio.

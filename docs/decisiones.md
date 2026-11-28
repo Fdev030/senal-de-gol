@@ -150,7 +150,7 @@
 
 ### D-016 — App instalable (PWA)
 - **Fecha:** 2026-11-28
-- **Estado:** Aceptada (falta probar en el celular)
+- **Estado:** Aceptada (en producción; instalada y probada en un celular)
 - **Decisión:** `manifest.json`, íconos sacados del logo circular que pasó Franco (transparente para "any"; al 80 %
   sobre `#0a3d1a` para "maskable" y para iPhone) y un `sw.js` mínimo: red primero para todo lo del sitio, con copia
   solo para cuando no hay conexión, para no servir nunca una versión vieja. No intercepta Supabase, CDNs ni APIs.

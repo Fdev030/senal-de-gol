@@ -17,7 +17,7 @@
 - **Producción:** Franco corrió el SQL 27 y creó la función con `FOOTBALLDATA_KEY`; después un solo push (7 commits,
   con la app instalable de D-016 y el `ignore` de `netlify.toml`). Verificado: `APP_VERSION` 2026112803, `js/`, `css/`,
   `manifest.json`, `sw.js` e íconos responden 200; la clave de RapidAPI ya no está; la portada carga.
-- **Falta:** probar la instalación en un celular.
+- **App instalable:** Franco la instaló en su celular desde "📲 Instalar app": anda.
 
 ### 2026-11-28 — Randoms por grupo y lista de miembros para todos (D-013), en producción
 - **Responsable:** Claude Code (SQL y página); Franco (SQL 26 en la base de pruebas y prueba en el navegador)
