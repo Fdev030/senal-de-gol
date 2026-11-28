@@ -1181,7 +1181,7 @@ export function App(){
           curT&&h('div',{className:'vsec'},
             h('h4',null,'📋 Partidos de esta Fecha'),
             h('div',{style:{background:'var(--sf2)',border:'1px solid var(--bd)',borderRadius:9,padding:'12px',marginBottom:11}},
-              h('div',{style:{fontSize:12,color:'var(--tx2)',marginBottom:7,fontWeight:700}},`🤖 API-Football ${hasApi?'✅':'— torneo manual'}`),
+              h('div',{style:{fontSize:12,color:'var(--tx2)',marginBottom:7,fontWeight:700}},`🤖 ${LEAGUE_MAP[curT?.clave]?.fd?'football-data.org':'API-Football'} ${hasApi?'✅':'— torneo manual'}`),
               hasApi&&h('div',null,
                 h('div',{style:{display:'flex',gap:7,marginBottom:7,flexWrap:'wrap'}},
                   h('div',{style:{flex:'0 0 85px'}},h('label',{className:'mlbl'},'Temporada'),h('input',{className:'mi',style:{marginBottom:0},placeholder:'2025',value:apiSeason,onChange:e=>setApiSeason(e.target.value)})),

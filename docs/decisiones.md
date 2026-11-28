@@ -136,3 +136,14 @@
 - **Verificación:** ESLint (`no-undef`) sin errores en `js/`; Firefox sin ventana carga la portada en localhost.
   Las claves repetidas de `TEAM_ASSETS` (Flamengo, Independiente Del Valle, Blooming, Boston River) ya estaban y
   apuntan a la misma imagen.
+
+### D-015 — Partidos de ligas europeas desde football-data.org
+- **Fecha:** 2026-11-28
+- **Estado:** Aceptada (falta probar con el token)
+- **Contexto:** API-Football dejó RapidAPI y la clave vieja no tenía suscripción. Su plan gratis no incluiría la
+  temporada actual, y Franco no va a pagar. El papá carga a mano las fechas argentinas; las ligas europeas no las carga.
+- **Decisión:** `partidos-api` suma football-data.org (gratis, temporada actual, sin en vivo) para Premier, La Liga,
+  Serie A, Bundesliga, Ligue 1, Champions y Mundial (`LEAGUE_MAP` con `fd`). Lo argentino, la Libertadores y la
+  Sudamericana quedan en API-Football (`id`) por si algún día hay plan, y mientras tanto a mano. Copas nacionales,
+  Europa/Conference League, MLS, Concacaf y Mundial de Clubes siguen a mano. Los nombres de equipo son el `shortName`
+  de football-data.org; los escudos se cargan a mano en `TEAM_ASSETS` con ese nombre.

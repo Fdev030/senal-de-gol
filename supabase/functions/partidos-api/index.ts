@@ -1,7 +1,9 @@
-// Proxy de API-Football (api-sports.io) para Señal de Gol.
-// - La clave vive como secreto (APISPORTS_KEY), nunca en la página. API-Football ya no se contrata por RapidAPI.
+// Proxy de APIs de partidos para Señal de Gol.
+// - Fuentes: football-data.org (ligas europeas grandes y Mundial; gratis) y API-Football (api-sports.io).
+// - Las claves viven como secretos (FOOTBALLDATA_KEY, APISPORTS_KEY), nunca en la página.
 // - Solo el Admin VIP puede usarla (la página manda la sesión del usuario en Authorization).
 // - Cachea cada respuesta 10 minutos en public.api_cache para ahorrar cuota.
+// - Devuelve los partidos ya en el formato de la tabla partidos.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const CORS = {
@@ -13,18 +15,88 @@ const CORS = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: CORS });
 const err = (message: string, status = 400) => json({ error: message }, status);
 
-const LIGAS = new Set([1, 11, 13, 112, 130, 131]); // las de LEAGUE_MAP en la página
+type Partido = {
+  equipo_local: string;
+  equipo_visitante: string;
+  posicion: number;
+  api_fixture_id: number;
+  goles_local: number | null;
+  goles_visitante: number | null;
+  horario: string | null;
+};
+type Resultado = { partidos: Partido[] } | { error: string };
+
 const CACHE_MS = 10 * 60 * 1000;
-const BASE = "https://v3.football.api-sports.io";
+const LIGAS_APISPORTS = new Set([1, 11, 13, 112, 130, 131]); // las de LEAGUE_MAP en la página
+const COMPETICIONES_FD = new Set(["PL", "PD", "SA", "BL1", "FL1", "CL", "WC"]);
+
+async function pedir(url: string, headers: Record<string, string>): Promise<Response | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  try {
+    return await fetch(url, { headers, signal: controller.signal });
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+// football-data.org. ronda: número de fecha ("5") o etapa de copa ("LAST_16", "QUARTER_FINALS", ...).
+async function footballData(key: string, comp: string, season: number, ronda: string): Promise<Resultado> {
+  const q = new URLSearchParams({ season: String(season) });
+  if (/^\d{1,2}$/.test(ronda)) q.set("matchday", ronda);
+  else q.set("stage", ronda.toUpperCase());
+  const res = await pedir(`https://api.football-data.org/v4/competitions/${comp}/matches?${q}`, { "X-Auth-Token": key });
+  if (!res) return { error: "No se pudo conectar con football-data.org" };
+  const data = await res.json().catch(() => null);
+  if (!res.ok) return { error: `football-data.org: ${data?.message || res.status}` };
+  // deno-lint-ignore no-explicit-any
+  const partidos = (data?.matches || []).map((m: any, i: number): Partido => {
+    const terminado = m.status === "FINISHED";
+    return {
+      equipo_local: m.homeTeam?.shortName || m.homeTeam?.name || "A definir",
+      equipo_visitante: m.awayTeam?.shortName || m.awayTeam?.name || "A definir",
+      posicion: i,
+      api_fixture_id: m.id,
+      goles_local: terminado ? m.score?.fullTime?.home ?? null : null,
+      goles_visitante: terminado ? m.score?.fullTime?.away ?? null : null,
+      horario: m.utcDate || null,
+    };
+  });
+  return { partidos };
+}
+
+// API-Football. ronda con el formato de la API ("Regular Season - 1", "Group Stage - 1", ...).
+async function apiSports(key: string, league: number, season: number, ronda: string): Promise<Resultado> {
+  const q = new URLSearchParams({ league: String(league), season: String(season), round: ronda });
+  const res = await pedir(`https://v3.football.api-sports.io/fixtures?${q}`, { "x-apisports-key": key });
+  if (!res) return { error: "No se pudo conectar con API-Football" };
+  if (!res.ok) return { error: `API-Football: ${res.status}` };
+  const data = await res.json().catch(() => null);
+  // api-sports contesta 200 aunque falle (clave mala, plan sin esa temporada, límite diario): el motivo va en errors.
+  const errores = data?.errors && typeof data.errors === "object" ? Object.values(data.errors).filter(Boolean) : [];
+  if (errores.length) return { error: `API-Football: ${errores.join(" · ")}` };
+  // deno-lint-ignore no-explicit-any
+  const partidos = (data?.response || []).map((f: any, i: number): Partido => ({
+    equipo_local: f.teams.home.name,
+    equipo_visitante: f.teams.away.name,
+    posicion: i,
+    api_fixture_id: f.fixture.id,
+    goles_local: f.goals.home,
+    goles_visitante: f.goals.away,
+    horario: f.fixture.date || null,
+  }));
+  return { partidos };
+}
 
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (request.method !== "POST") return err("Método no permitido", 405);
 
-  const apiKey = Deno.env.get("APISPORTS_KEY");
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!apiKey || !url || !serviceKey) return err("Falta configurar la función", 500);
+  if (!url || !serviceKey) return err("Falta configurar la función", 500);
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
 
   // 1. Solo el VIP.
@@ -35,44 +107,35 @@ Deno.serve(async (request: Request) => {
   if (!perfil?.es_admin) return err("Solo el Admin VIP", 403);
 
   // 2. Datos pedidos.
-  let body: { league?: unknown; season?: unknown; round?: unknown };
+  let body: { fuente?: unknown; liga?: unknown; season?: unknown; round?: unknown };
   try { body = await request.json(); } catch { return err("Pedido inválido"); }
-  const league = Number(body.league), season = Number(body.season);
-  const round = typeof body.round === "string" ? body.round.trim() : "";
-  if (!LIGAS.has(league)) return err("Liga no permitida");
+  const fuente = body.fuente === "fd" ? "fd" : "apisports";
+  const season = Number(body.season);
+  const ronda = typeof body.round === "string" ? body.round.trim() : "";
   if (!Number.isInteger(season) || season < 2000 || season > 2100) return err("Temporada inválida");
-  if (!round || round.length > 80) return err("Ronda inválida");
+  if (!ronda || ronda.length > 80) return err("Ronda inválida");
+  if (fuente === "fd" && !/^(\d{1,2}|[A-Za-z_]{3,30})$/.test(ronda)) return err("Ronda inválida: número de fecha o etapa");
+  const liga = String(body.liga ?? "");
+  if (fuente === "fd" ? !COMPETICIONES_FD.has(liga) : !LIGAS_APISPORTS.has(Number(liga))) return err("Liga no permitida");
+
+  const keyName = fuente === "fd" ? "FOOTBALLDATA_KEY" : "APISPORTS_KEY";
+  const apiKey = Deno.env.get(keyName);
+  if (!apiKey) return err(`Falta cargar el secreto ${keyName}`, 500);
 
   // 3. Caché.
-  const clave = `fixtures:${league}:${season}:${round}`;
+  const clave = `${fuente}:${liga}:${season}:${ronda}`;
   const { data: cache } = await admin.from("api_cache").select("respuesta,creado_en").eq("clave", clave).maybeSingle();
   if (cache && Date.now() - Date.parse(cache.creado_en) < CACHE_MS) return json({ ...cache.respuesta, cache: true });
 
-  // 4. API-Football.
-  const q = new URLSearchParams({ league: String(league), season: String(season), round });
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15_000);
-  let res: Response;
-  try {
-    res = await fetch(`${BASE}/fixtures?${q}`, {
-      headers: { "x-apisports-key": apiKey },
-      signal: controller.signal,
-    });
-  } catch {
-    return err("No se pudo conectar con API-Football", 502);
-  } finally {
-    clearTimeout(timeout);
-  }
-  if (!res.ok) return err(`Error API: ${res.status}`, 502);
-  const data = await res.json();
-  // api-sports contesta 200 aunque falle (clave mala, plan sin esa temporada, límite diario): el motivo va en errors.
-  const errores = data?.errors && typeof data.errors === "object" ? Object.values(data.errors).filter(Boolean) : [];
-  if (errores.length) return err(`API-Football: ${errores.join(" · ")}`, 502);
-  const respuesta = { response: Array.isArray(data?.response) ? data.response : [] };
+  // 4. API.
+  const r = fuente === "fd"
+    ? await footballData(apiKey, liga, season, ronda)
+    : await apiSports(apiKey, Number(liga), season, ronda);
+  if ("error" in r) return err(r.error, 502);
 
   // Solo se cachean respuestas con partidos, para poder reintentar enseguida si vino vacía.
-  if (respuesta.response.length) {
-    await admin.from("api_cache").upsert({ clave, respuesta, creado_en: new Date().toISOString() });
+  if (r.partidos.length) {
+    await admin.from("api_cache").upsert({ clave, respuesta: r, creado_en: new Date().toISOString() });
   }
-  return json({ ...respuesta, cache: false });
+  return json({ ...r, cache: false });
 });
