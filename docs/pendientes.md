@@ -19,7 +19,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       secreto `APISPORTS_KEY`. La clave vieja de RapidAPI no tenía suscripción ("You are not subscribed", 403):
       por eso la carga desde la API no traía partidos.
 - [ ] **Partir `index.html`:** separar estilos y componentes en archivos (módulos ES, sin build).
-      Hecho el 2026-11-28 (D-014); falta que Franco lo pruebe con sesión en localhost y publicarlo.
+      Probado en la base de pruebas el 2026-11-28 (D-014); falta publicarlo.
 - [ ] **Dominio propio `senaldegol.com.ar`:** al 2026-11-28 estaba libre (también .com, .ar y la versión con ñ).
       Comprarlo en nic.ar (ARS 8.500/año; requiere CUIT/CUIL con Clave Fiscal nivel 2). Opcional: `senaldegol.com`
       en Cloudflare (~USD 11/año) redirigiendo al .com.ar. Después: conectarlo en Netlify (gratis, con HTTPS) y

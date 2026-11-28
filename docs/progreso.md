@@ -4,6 +4,18 @@
 
 ## Historial
 
+### 2026-11-28 — Proxy de partidos (football-data.org) e `index.html` partido, probados en la base de pruebas
+- **Responsable:** Claude Code (función, SQL y página); Franco (SQL 27, función y secretos en pruebas; prueba en el navegador)
+- **Hecho:** función `partidos-api` (solo VIP, claves como secretos, caché de 10 min en `api_cache`): football-data.org
+  para Premier, La Liga, Serie A, Bundesliga, Ligue 1, Champions y Mundial; API-Football (api-sports.io) para lo
+  argentino, sin uso por ahora (D-015). La clave de RapidAPI salió de la página: no tenía suscripción ("You are not
+  subscribed to this API", 403). `index.html` partido en `css/estilos.css` y módulos de `js/` (D-014);
+  `APP_VERSION` vuelve a subirse en cada cambio.
+- **Archivos:** `supabase/functions/partidos-api/`, `sql/27-cache-api.sql`, `public/` (index.html, css/, js/), `docs/`
+- **Verificación:** TypeScript de la función; ESLint (`no-undef`) de los módulos; portada en Firefox sin ventana;
+  Franco cargó partidos de la Premier desde football-data.org en localhost: anda.
+- **Falta:** SQL 27, función y `FOOTBALLDATA_KEY` en producción; después push.
+
 ### 2026-11-28 — Randoms por grupo y lista de miembros para todos (D-013), en producción
 - **Responsable:** Claude Code (SQL y página); Franco (SQL 26 en la base de pruebas y prueba en el navegador)
 - **Hecho:** el relleno carga siempre aleatorios y cada tabla aplica su propio límite de 3. El VIP renueva en la
