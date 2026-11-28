@@ -1,0 +1,43 @@
+// Señal de Gol — Funciones puras: puntos, randoms por tabla, formatos de fecha, etc.
+import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,AUTO_LIMIT,db,useState,useEffect,useRef,h} from './config.js';
+import {TEAM_ASSETS,shieldUrl,LEAGUE_MAP,ROUND_HINTS,EQUIPOS_ARG,teamNameFromKey,teamLabel} from './equipos.js';
+
+export const rnd=()=>Math.floor(Math.random()*5);
+
+// Fechas aleatorias que NO suman en una tabla (grupoId null = general). Cada tabla permite AUTO_LIMIT randoms por
+// usuario y torneo; cada renovación de esa tabla empieza una cuenta nueva. Devuelve claves "usuario|torneo|fecha".
+export function randomsSinPuntos(autos,renov,grupoId){
+  const sin=new Set(),porClave={},ren={},t=x=>Date.parse(x);
+  (autos||[]).forEach(a=>{const k=a.usuario_id+'|'+a.torneo_clave;(porClave[k]=porClave[k]||[]).push(a);});
+  (renov||[]).filter(r=>(r.grupo_id||null)===(grupoId||null)).forEach(r=>{const k=r.usuario_id+'|'+r.torneo_clave;(ren[k]=ren[k]||[]).push(t(r.creado_en));});
+  Object.entries(porClave).forEach(([k,lista])=>{
+    lista.sort((a,b)=>(t(a.creado_en)-t(b.creado_en))||(a.fecha_numero-b.fecha_numero));
+    const rs=(ren[k]||[]).sort((a,b)=>a-b);
+    let seg=-1,cuenta=0;
+    lista.forEach(a=>{
+      let n=0;while(n<rs.length&&rs[n]<t(a.creado_en))n++; // renovaciones anteriores a este random
+      if(n!==seg){seg=n;cuenta=0;}
+      if(++cuenta>AUTO_LIMIT)sin.add(k+'|'+a.fecha_numero);
+    });
+  });
+  return sin;
+}
+export function calcPts(pred,partido){
+  if(!pred||pred.es_blanco||partido.goles_local==null)return null;
+  const rl=partido.goles_local,rv=partido.goles_visitante,pl=pred.goles_local,pv=pred.goles_visitante;
+  const rW=rl>rv?'L':rv>rl?'V':'E',pW=pl>pv?'L':pv>pl?'V':'E';
+  if(rW!==pW)return 0;
+  if(pl===rl&&pv===rv)return((rl+rv)>=4)?4:2;
+  return 1;
+}
+export function fmtClock(ms){const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000),s=Math.floor((ms%60000)/1000),p=n=>String(n).padStart(2,'0');return h>0?`${h}:${p(m)}:${p(s)}`:`${p(m)}:${p(s)}`;}
+export function ordinalPuesto(n){
+  const medals={1:'🥇',2:'🥈',3:'🥉'};
+  return medals[n]||`${n}°`;
+}
+export function fmtDate(iso){if(!iso)return'';return new Date(iso).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});}
+export function fmtTime(iso){if(!iso)return'';return new Date(iso).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});}
+export function dtLocal(iso){if(!iso)return'';const d=new Date(iso),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;}
+export function pCls(pts){return pts===4?'p4':pts===2?'p2':pts===1?'p1':pts===0?'p0':'';}
+export function genCode(){return Math.random().toString(36).substring(2,8).toUpperCase();}
+export function renderMd(md){if(!md)return'';return md.replace(/^# (.+)$/gm,'<h1>$1</h1>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/^[\d]+\. (.+)$/gm,'<li>$1</li>').replace(/^- (.+)$/gm,'<li>$1</li>').replace(/(<li>.*?<\/li>\n?)+/gs,s=>`<ul>${s}</ul>`).replace(/\n\n+/g,'</p><p>').replace(/\n/g,'<br>');}

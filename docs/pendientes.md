@@ -17,6 +17,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       Código listo el 2026-11-28 (`supabase/functions/partidos-api/`, `sql/27-cache-api.sql`); falta desplegar en
       pruebas, probar, desplegar en producción y cambiar la clave de RapidAPI (la vieja quedó expuesta).
 - [ ] **Partir `index.html`:** separar estilos y componentes en archivos (módulos ES, sin build).
+      Hecho el 2026-11-28 (D-014); falta que Franco lo pruebe con sesión en localhost y publicarlo.
 - [ ] **Dominio propio `senaldegol.com.ar`:** al 2026-11-28 estaba libre (también .com, .ar y la versión con ñ).
       Comprarlo en nic.ar (ARS 8.500/año; requiere CUIT/CUIL con Clave Fiscal nivel 2). Opcional: `senaldegol.com`
       en Cloudflare (~USD 11/año) redirigiendo al .com.ar. Después: conectarlo en Netlify (gratis, con HTTPS) y

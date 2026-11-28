@@ -9,7 +9,7 @@ Prode (pronósticos de partidos de fútbol) para un grupo de usuarios. Proyecto 
 ## Stack tecnológico
 | Capa | Tecnología | Versión | Estado |
 |------|------------|---------|--------|
-| Frontend | Un solo `index.html` con React 18.2 UMD (sin JSX: `h()` = `React.createElement`) | 18.2.0 (cdnjs) | En uso |
+| Frontend | `index.html` + `css/estilos.css` + módulos ES en `js/`, sin build; React 18.2 UMD (sin JSX: `h()` = `React.createElement`) | 18.2.0 (cdnjs) | En uso |
 | Base de datos | Supabase (PostgREST) con la clave `anon` | supabase-js@2 (jsdelivr) | En uso |
 | Correo | EmailJS: recuperación desde el navegador; avisos del chat desde la Edge Function | @emailjs/browser@3 / API REST | En uso |
 | WhatsApp | CallMeBot desde la Edge Function `aviso-chat` | — | En uso (puede tardar unos minutos) |
@@ -18,7 +18,16 @@ Prode (pronósticos de partidos de fútbol) para un grupo de usuarios. Proyecto 
 
 ## Estructura de carpetas
 ```
-public/index.html   toda la aplicación (estilos, credenciales públicas, componentes)
+public/index.html   esqueleto: librerías de CDN, APP_VERSION y <script type="module" src="js/main.js">
+public/css/estilos.css  todos los estilos
+public/js/config.js     ES_PRUEBAS, credenciales públicas, cliente `db`, `h` y hooks de React
+public/js/equipos.js    TEAM_ASSETS (escudos), LEAGUE_MAP, ROUND_HINTS, EQUIPOS_ARG
+public/js/utilidades.js funciones puras (calcPts, randomsSinPuntos, formatos)
+public/js/componentes.js ShieldImg, TorneoIcon
+public/js/api.js        apiFetch (función partidos-api)
+public/js/app.js        componente App (casi toda la lógica y las pantallas)
+public/js/actualizacion.js aviso/recarga cuando cambia APP_VERSION
+public/js/main.js       arranque
 public/_headers     Netlify: sin caché
 netlify.toml        Netlify publica solo public/
 supabase/functions/ Edge Functions (aviso-chat, cuentas, partidos-api)
@@ -42,9 +51,12 @@ La página inicia sesión con Supabase Auth. `usuarios.id` es el mismo UUID que 
 
 ## Cómo ejecutar y probar
 - No hay build ni dependencias: `python -m http.server 8080 --directory public` y abrir http://localhost:8080.
+  Abrir el archivo directo (`file://`) ya no funciona: los navegadores no cargan módulos ES desde `file://`.
+- **Cada cambio en la página:** subir `APP_VERSION` en `index.html` (formato `AAAAMMDDNN`). Los celulares que tienen
+  la página abierta comparan ese número cada 5 minutos y se recargan solos.
 - En `localhost`, `127.0.0.1`, la red de casa (`192.168.x.x`, `10.x.x.x`) o abriendo el archivo directo, la página usa
   la **base de pruebas** (proyecto Supabase `ptdovhnxremcssitgchk`) y muestra la etiqueta naranja "BASE DE PRUEBAS".
-  En Netlify usa producción (`fimnnijbommaskdgulbg`). La elección es la constante `ES_PRUEBAS` de `index.html`.
+  En Netlify usa producción (`fimnnijbommaskdgulbg`). La elección es la constante `ES_PRUEBAS` de `js/config.js`.
 - Base de pruebas: estructura en `sql/00-esquema.sql`, datos con `scripts/sembrar-pruebas.mjs`. Usuarios `Prueba1`,
   `Prueba2`, `Prueba3` (contraseña `prueba123`) en el "Grupo de prueba" (código `PRUEBA`). No tiene el webhook del chat.
 - Ojo: EmailJS es el real también en local. RapidAPI pasa por la función `partidos-api` de cada base, pero la cuota

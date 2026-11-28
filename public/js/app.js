@@ -1,0 +1,1400 @@
+// Señal de Gol — La aplicación (componente App).
+import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,AUTO_LIMIT,db,useState,useEffect,useRef,h} from './config.js';
+import {TEAM_ASSETS,shieldUrl,LEAGUE_MAP,ROUND_HINTS,EQUIPOS_ARG,teamNameFromKey,teamLabel} from './equipos.js';
+import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd} from './utilidades.js';
+import {ShieldImg,TorneoIcon} from './componentes.js';
+import {apiFetch} from './api.js';
+
+
+// ══════════════════════════════════════════════════════
+// APP
+// ══════════════════════════════════════════════════════
+export function App(){
+  const [screen,setScreen]=useState('landing');
+  const [user,setUser]=useState(null);
+  const [resetToken,setResetToken]=useState(()=>new URLSearchParams(location.search).get('reset')||'');
+  const [resetErr,setResetErr]=useState('');
+  const [forcePassword,setForcePassword]=useState(false);
+  const [page,setPage]=useState('prode');
+  const [torneos,setTorneos]=useState([]);
+  const [curT,setCurT]=useState(null);
+  const [curF,setCurF]=useState(1);
+  const [fechaObj,setFechaObj]=useState(null);
+  const [partidos,setPartidos]=useState([]);
+  const [myPreds,setMyPreds]=useState({});
+  const [allPreds,setAllPreds]=useState([]);
+  const [allUsers,setAllUsers]=useState([]);
+  const [autoUsed,setAutoUsed]=useState(0);
+  const [misSinPts,setMisSinPts]=useState(()=>new Set()); // fechas aleatorias mías que no suman en la general
+  const [compareSinPts,setCompareSinPts]=useState(()=>new Set()); // ídem para la comparativa (general o grupo activo)
+  const [inputs,setInputs]=useState({});
+  const [realInp,setRealInp]=useState({});
+  const [countdown,setCd]=useState(null);
+  const [toast,setToast]=useState(null);
+  const [loading,setLoading]=useState(false);
+
+  // Stats/compare filter
+  const [statsData,setStatsData]=useState([]);
+  const [statsZoom,setStatsZoom]=useState(100);
+  const [compareZoom,setCompareZoom]=useState(100);
+  const [statsT,setStatsT]=useState(null);
+  const [statsF,setStatsF]=useState(null);
+  const [activeGrupo,setActiveGrupo]=useState(()=>{try{return sessionStorage.getItem('sdg_grupo')||null;}catch(e){return null;}}); // null=Competición General (todos)
+  function chooseGrupo(id){setActiveGrupo(id);try{if(id)sessionStorage.setItem('sdg_grupo',id);else sessionStorage.removeItem('sdg_grupo');}catch(e){}}
+
+  // Champions
+  const [champData,setChampData]=useState([]);
+  const [champFilterT,setChampFilterT]=useState(null);
+  const [champFilterY,setChampFilterY]=useState(null);
+  const [champYears,setChampYears]=useState([]);
+
+  // Grupos — now private: solo mis grupos
+  const [misGrupos,setMisGrupos]=useState([]); // grupos donde el usuario es miembro
+  const [grupoMiembros,setGrupoMiembros]=useState([]); // miembros del grupo actual
+  const [showGrupoMembers,setShowGrupoMembers]=useState(false);
+  const [currentGrupo,setCurrentGrupo]=useState(null);
+
+  // Reg/chat
+  const [regTxt,setRegTxt]=useState('');
+  const [regId,setRegId]=useState(null);
+  const [regEdit,setRegEdit]=useState(false);
+  const [regDraft,setRegDraft]=useState('');
+  const [chatMsgs,setChatMsgs]=useState([]);
+  const [chatTxt,setChatTxt]=useState('');
+  const [chatBusy,setChatBusy]=useState(false);
+  const [replyTo,setReplyTo]=useState(null);
+  const [unreadCounts,setUnreadCounts]=useState({}); // chat_key -> cantidad de mensajes sin leer
+  const [chatScope,setChatScope]=useState(null); // null = torneo, grupoId = grupo
+  const [adminUsers,setAdminUsers]=useState([]);
+  const [adminGrupos,setAdminGrupos]=useState([]);
+  const [resetSelUsers,setResetSelUsers]=useState([]); // ids seleccionados para renovar randoms (VIP); vacío = todos
+  const [resetTorneoGrupo,setResetTorneoGrupo]=useState(''); // torneo elegido para renovar randoms de un grupo
+  const chatRef=useRef(null);
+  const cdRef=useRef(null);
+  const pageRef=useRef(page);
+  const chatScopeRef=useRef(chatScope);
+  pageRef.current=page;
+  chatScopeRef.current=chatScope;
+
+  // Auth
+  const [authMode,setAuthMode]=useState('login');
+  const [aUser,setAUser]=useState('');
+  const [aNReal,setANReal]=useState('');
+  const [aEmail,setAEmail]=useState('');
+  const [aPass,setAPass]=useState('');
+  const [aPass2,setAPass2]=useState('');
+  const [aLoad,setALoad]=useState(false);
+  const [aErr,setAErr]=useState('');
+  const [aOk,setAOk]=useState('');
+  const [showVipM,setShowVipM]=useState(false);
+  const [vPass,setVPass]=useState('');
+  const [vUser,setVUser]=useState('');
+  const [vipErr,setVipErr]=useState('');
+  const [showForgot,setShowForgot]=useState(false);
+  const [forgotEmail,setForgotEmail]=useState('');
+  const [forgotMsg,setForgotMsg]=useState('');
+  const [forgotErr,setForgotErr]=useState('');
+  const [forgotLoad,setForgotLoad]=useState(false);
+
+  // VIP
+  const [showDl,setShowDl]=useState(false);
+  const [dlVal,setDlVal]=useState('');
+  const [showPM,setShowPM]=useState(false);
+  const [editP,setEditP]=useState(null);
+  const [pmSaving,setPmSaving]=useState(false);
+  const [pmErr,setPmErr]=useState('');
+  const [apiSeason,setApiSeason]=useState('2025');
+  const [apiRound,setApiRound]=useState('');
+  const [apiSt,setApiSt]=useState(null);
+  const [apiMsg,setApiMsg]=useState('');
+  const [showAddF,setShowAddF]=useState(false);
+  const [addFCount,setAddFCount]=useState(1);
+
+  // Modals
+  const [showChamp,setShowChamp]=useState(false);
+  const [champForm,setChampForm]=useState({nombre:'',torneo_id:'',primer_id:'',segundo_id:'',tercer_id:'',primer_pts:0,segundo_pts:0,tercer_pts:0,anio:new Date().getFullYear()});
+  const [champEditId,setChampEditId]=useState(null);
+  const [showGrupoM,setShowGrupoM]=useState(false);
+  const [grupoMode,setGrupoMode]=useState('create'); // create|join
+  const [grupoForm,setGrupoForm]=useState({nombre:'',descripcion:'',codigo:'',joinNombre:'',joinCodigo:''});
+  const [joinCandidatos,setJoinCandidatos]=useState([]);
+  const [grupoErr,setGrupoErr]=useState('');
+  const [showPerf,setShowPerf]=useState(false);
+  const [perfTeam,setPerfTeam]=useState('');
+  const [perfNReal,setPerfNReal]=useState('');
+  const [perfUser,setPerfUser]=useState('');
+  const [perfErr,setPerfErr]=useState('');
+  const [perfTeamQ,setPerfTeamQ]=useState('');
+  const [showPass,setShowPass]=useState(false);
+  const [oldP,setOldP]=useState('');
+  const [newP,setNewP]=useState('');
+  const [newP2,setNewP2]=useState('');
+  const [passErr,setPassErr]=useState('');
+
+  const isVip=user?.isVip||false;
+  const displayName=u=>u?.nombre||'?';
+
+  // ── INIT ──
+  useEffect(()=>{
+    try{sessionStorage.removeItem('sdg_user');}catch(e){}
+    let alive=true;
+    const hydrate=async(session)=>{if(!session?.user){if(alive){setUser(null);setScreen('landing');}return;}const {data,error}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,es_admin,debe_cambiar_clave').eq('id',session.user.id).single();if(!alive)return;if(error||!data){await db.auth.signOut();setUser(null);return;}const u={...data,isVip:!!data.es_admin};setUser(u);setScreen('auth');setPerfTeam(u.equipo_favorito||'');setPerfNReal(u.nombre_real||'');setPerfUser(u.nombre||'');setForcePassword(!!data.debe_cambiar_clave);};
+    db.auth.getSession().then(({data})=>hydrate(data.session));
+    const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>{if(session)queueMicrotask(()=>hydrate(session));else if(alive){setUser(null);setScreen('landing');}});
+    loadTorneos();return()=>{alive=false;subscription.unsubscribe();};
+  },[]);
+  // Al iniciar sesión: refrescar visibilidad de torneos y no mostrar uno oculto a usuarios comunes
+  useEffect(()=>{
+    if(!user||user.isVip)return;
+    (async()=>{
+      const {data}=await db.from('torneos').select('*').order('orden');
+      if(!data?.length)return;
+      setTorneos(data);
+      setCurT(prev=>{
+        if(prev&&data.find(t=>t.id===prev.id&&t.visible!==false))return prev;
+        const v=data.find(t=>t.visible!==false);
+        return v||prev;
+      });
+    })();
+  },[user?.id]);
+  useEffect(()=>{
+    if(window.location.hash==='#sdg-portal-9236'){
+      setScreen('auth');
+      setTimeout(()=>setShowVipM(true),150);
+      history.replaceState(null,'',window.location.pathname+window.location.search);
+    }
+  },[]);
+  useEffect(()=>{
+    document.body.classList.toggle('landing-bg',screen==='landing');
+    return ()=>document.body.classList.remove('landing-bg');
+  },[screen]);
+  useEffect(()=>{if(user){loadAllUsers();loadAutoCount();loadMisGrupos();}},[user,curT]);
+  useEffect(()=>{if(user)loadUnreadCounts();},[user,misGrupos]);
+  useEffect(()=>{
+    if(!user)return;
+    const iv=setInterval(async()=>{
+      // Primero marcar como leído el chat que está abierto, después contar (evita que el badge parpadee)
+      if(pageRef.current==='chat'){
+        const ck=chatScopeRef.current||'general';
+        const msgs=await loadChat(chatScopeRef.current);
+        await markChatRead(ck,msgs);
+      }
+      await loadUnreadCounts();
+    },30000);
+    return ()=>clearInterval(iv);
+  },[user,misGrupos]);
+  useEffect(()=>{if(curT)loadFP();},[curT,curF]);
+  useEffect(()=>{if(user&&partidos.length)loadMyPreds();},[user,partidos]);
+  useEffect(()=>{if(page==='stats')loadStats();},[page,statsT,statsF,curT,activeGrupo]);
+  useEffect(()=>{if(page==='compare'&&partidos.length)loadCompare();},[page,partidos,activeGrupo]);
+  useEffect(()=>{if(page==='campeones'){loadChampions();}},[page]);
+  useEffect(()=>{if(page==='reglamento')loadReglamento();},[page]);
+  useEffect(()=>{if(page==='chat'){loadChat(chatScope).then(msgs=>markChatRead(chatScope||'general',msgs));setReplyTo(null);}},[page,curT,chatScope]);
+  useEffect(()=>{if((page==='admin_users'||page==='vip')&&isVip)loadAdminUsers();},[page]);
+  useEffect(()=>{if(page==='admin_grupos'&&isVip)loadAdminGrupos();},[page]);
+  useEffect(()=>{if(chatRef.current)chatRef.current.scrollTop=chatRef.current.scrollHeight;},[chatMsgs]);
+  const rellenarRef=useRef(null);
+  rellenarRef.current=rellenarRandoms; // siempre la versión más reciente (con partidos y torneo actuales)
+  useEffect(()=>{if(user?.id&&rellenarRef.current)rellenarRef.current();},[user?.id]);
+  // El cron del servidor puede rellenar con la página abierta: refrescar contador y pronósticos cada minuto.
+  useEffect(()=>{if(!user?.id)return;const iv=setInterval(()=>{loadAutoCountRef.current?.();loadMyPredsRef.current?.();},60000);return()=>clearInterval(iv);},[user?.id]);
+  useEffect(()=>{
+    clearInterval(cdRef.current);
+    if(!fechaObj?.deadline){setCd(null);return;}
+    // Si la fecha cierra mientras se está mirando, se pide el relleno en el momento; si ya estaba cerrada, lo hizo el cron.
+    let abierta=false;
+    const tick=()=>{const diff=new Date(fechaObj.deadline)-new Date();setCd(diff);if(diff>0){abierta=true;return;}clearInterval(cdRef.current);if(abierta&&user&&rellenarRef.current)rellenarRef.current();};
+    tick();cdRef.current=setInterval(tick,1000);
+    return()=>clearInterval(cdRef.current);
+  },[fechaObj,user,isVip]);
+
+  async function loadTorneos(){const {data}=await db.from('torneos').select('*').order('orden');if(data?.length){setTorneos(data);const vis=(isVip?data:data.filter(t=>t.visible!==false));setCurT(vis[0]||data[0]);}}
+  async function loadAllUsers(){const {data}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito').order('nombre');setAllUsers(data||[]);}
+  async function loadAdminUsers(){const {data}=await db.rpc('usuarios_admin');setAdminUsers(data||[]);} // el email solo lo ve el VIP
+  async function loadAdminGrupos(){
+    const {data}=await db.from('grupos').select('id,nombre,descripcion,creador_id,created_at').order('nombre');
+    const codigos=await codigosDeGrupos();
+    const withInfo=await Promise.all((data||[]).map(async g=>{
+      let creatorName='(desconocido)';
+      if(g.creador_id){
+        const {data:cu}=await db.from('usuarios').select('nombre').eq('id',g.creador_id).single();
+        if(cu)creatorName=cu.nombre;
+      } else {
+        creatorName='señaldegol (Admin)';
+      }
+      const {count}=await db.from('grupo_miembros').select('id',{count:'exact',head:true}).eq('grupo_id',g.id);
+      return {...g,codigo:codigos[g.id]||'',creatorName,memberCount:count||0};
+    }));
+    setAdminGrupos(withInfo);
+  }
+  const loadAutoCountRef=useRef(null);loadAutoCountRef.current=loadAutoCount;
+  const loadMyPredsRef=useRef(null);loadMyPredsRef.current=loadMyPreds;
+  // Randoms anotados y renovaciones (de a 1000 filas, el tope de Supabase). Filtra por torneo y usuario si se pasan.
+  async function cargarRandoms(torneoClave,usuarioId){
+    const todo=async(tabla,cols)=>{let filas=[];for(let from=0;from<200000;from+=1000){let q=db.from(tabla).select(cols).order('id').range(from,from+999);if(torneoClave)q=q.eq('torneo_clave',torneoClave);if(usuarioId)q=q.eq('usuario_id',usuarioId);const {data,error}=await q;if(error){console.error(tabla,error.message);break;}filas=filas.concat(data||[]);if(!data||data.length<1000)break;}return filas;};
+    const [autos,renov]=await Promise.all([todo('autos_usados','usuario_id,torneo_clave,fecha_numero,creado_en'),todo('renovaciones_randoms','usuario_id,torneo_clave,grupo_id,creado_en')]);
+    return {autos,renov};
+  }
+  // Contador de la pantalla de pronósticos: sigue a la tabla general.
+  async function loadAutoCount(){
+    if(!user||!curT)return;
+    const {autos,renov}=await cargarRandoms(curT.clave,user.id);
+    const ult=renov.filter(r=>!r.grupo_id).reduce((m,r)=>Math.max(m,Date.parse(r.creado_en)),-Infinity);
+    setAutoUsed(Math.min(AUTO_LIMIT,autos.filter(a=>Date.parse(a.creado_en)>ult).length));
+    setMisSinPts(randomsSinPuntos(autos,renov,null));
+  }
+
+  async function loadMisGrupos(){
+    if(!user)return;
+    const {data}=await db.from('grupo_miembros').select('grupo_id,is_admin,grupos(id,nombre,descripcion,creador_id)').eq('usuario_id',user.id);
+    const codigos=await codigosDeGrupos();
+    setMisGrupos((data||[]).map(m=>({...m.grupos,codigo:codigos[m.grupos?.id]||'',isAdmin:m.is_admin||m.grupos?.creador_id===user.id})));
+  }
+  // Códigos de los grupos que administra el usuario (todos, si es el VIP), por id de grupo.
+  async function codigosDeGrupos(){const {data}=await db.rpc('codigos_grupos');const m={};(data||[]).forEach(c=>{m[c.id]=c.codigo;});return m;}
+
+  async function loadGrupoMembers(grupoId){
+    const {data}=await db.from('grupo_miembros').select('usuario_id,is_admin,usuarios(nombre,nombre_real)').eq('grupo_id',grupoId);
+    setGrupoMiembros(data||[]);
+  }
+
+  async function loadFP(){
+    setLoading(true);
+    let {data:f,error}=await db.from('fechas').select('*').eq('torneo_id',curT.id).eq('numero',curF).single();
+    if(error&&error.code!=='PGRST116'){showT('Error cargando fecha','error');setLoading(false);return;}
+    if(!f&&!isVip){setFechaObj(null);setPartidos([]);setLoading(false);return;} // solo el VIP crea fechas
+    if(!f){const {data:nf,error:ie}=await db.from('fechas').insert({torneo_id:curT.id,numero:curF}).select().single();if(ie){showT('Error: '+ie.message,'error');setLoading(false);return;}f=nf;}
+    setFechaObj(f);
+    const {data:ps}=await db.from('partidos').select('*').eq('fecha_id',f.id).order('horario',{ascending:true,nullsFirst:false}).order('posicion');
+    setPartidos(ps||[]);
+    // Pre-fill realInp ONLY for VIP admin (so they can see and edit existing results)
+    // Regular users have separate 'inputs' state that is never pre-filled
+    if(isVip){
+      const ri={};(ps||[]).forEach(p=>{if(p.goles_local!=null){ri[p.id+'_l']=p.goles_local;ri[p.id+'_v']=p.goles_visitante;}});setRealInp(ri);
+    }
+    setLoading(false);
+  }
+
+  async function loadMyPreds(){
+    if(!user||!partidos.length){setMyPreds({});return;}
+    const {data}=await db.from('pronosticos').select('*').eq('usuario_id',user.id).in('partido_id',partidos.map(p=>p.id));
+    const map={};(data||[]).forEach(p=>{map[p.partido_id]=p;});setMyPreds(map);
+  }
+
+  // El relleno de randoms lo hace la base (función rellenar_randoms, corre cada 5 minutos para todos).
+  // La página solo la pide al cerrar una fecha o al entrar, para no esperar al cron, y refresca lo que se ve.
+  async function rellenarRandoms(){
+    try{await db.rpc('rellenar_randoms');}catch(e){ /* si falla, lo completa el cron */ }
+    await loadMyPreds();await loadAutoCount();
+  }
+
+  // Get user IDs for a group filter
+  async function getGroupUserIds(grupoId){
+    if(!grupoId)return null;
+    const {data}=await db.from('grupo_miembros').select('usuario_id').eq('grupo_id',grupoId);
+    return (data||[]).map(m=>m.usuario_id);
+  }
+
+  async function loadCompare(){
+    if(!partidos.length){setAllPreds([]);return;}
+    // Get users to show
+    let usersToShow=allUsers;
+    if(activeGrupo){
+      const ids=await getGroupUserIds(activeGrupo);
+      if(ids)usersToShow=allUsers.filter(u=>ids.includes(u.id));
+    }
+    const [{data},rr]=await Promise.all([db.from('pronosticos').select('*').in('partido_id',partidos.map(p=>p.id)),curT?cargarRandoms(curT.clave):{autos:[],renov:[]}]);
+    setCompareSinPts(randomsSinPuntos(rr.autos,rr.renov,activeGrupo));
+    setAllPreds(data||[]);
+    setAllUsers(usersToShow);
+    // reload all if no group filter
+    if(!activeGrupo)await loadAllUsers();
+  }
+
+  async function loadStats(){
+    // Se pagina de a 1000 filas (Supabase corta en 1000) para que la tabla general incluya a todos
+    let data=[];
+    for(let from=0;from<200000;from+=1000){
+      let q=db.from('pronosticos').select(`goles_local,goles_visitante,es_blanco,usuario_id,torneo_clave,usuarios(nombre,nombre_real,equipo_favorito),partidos(goles_local,goles_visitante,fecha_id,fechas(numero))`).order('usuario_id',{ascending:true}).order('partido_id',{ascending:true}).range(from,from+999);
+      if(statsT)q=q.eq('torneo_clave',statsT);
+      const {data:chunk,error}=await q;
+      if(error){console.error('stats error',error);break;}
+      data=data.concat(chunk||[]);
+      if(!chunk||chunk.length<1000)break;
+    }
+    if(!data.length){setStatsData([]);return;}
+    const rr=await cargarRandoms(statsT||null);
+    const sinPts=randomsSinPuntos(rr.autos,rr.renov,activeGrupo);
+    // group filter
+    let allowedIds=null;
+    if(activeGrupo){
+      const ids=await getGroupUserIds(activeGrupo);
+      allowedIds=ids;
+    }
+    const map={};
+    data.forEach(pred=>{
+      const u=pred.usuarios;if(!u)return;
+      if(allowedIds&&!allowedIds.includes(pred.usuario_id))return;
+      const dn=activeGrupo?(u.nombre_real||u.nombre):u.nombre;
+      if(!map[dn])map[dn]={nombre:dn,equipo:u.equipo_favorito||'',pts:0,aP:0,aG:0,total:0};
+      if(pred.es_blanco||sinPts.has(pred.usuario_id+'|'+pred.torneo_clave+'|'+pred.partidos?.fechas?.numero))return;
+      const r=pred.partidos;if(!r||r.goles_local==null)return;
+      if(statsF!==null&&pred.partidos?.fechas?.numero!==statsF)return;
+      map[dn].total++;const pts=calcPts(pred,r);if(pts===null)return;
+      map[dn].pts+=pts;
+      const rW=r.goles_local>r.goles_visitante?'L':r.goles_visitante>r.goles_local?'V':'E';
+      const pW=pred.goles_local>pred.goles_visitante?'L':pred.goles_visitante>pred.goles_local?'V':'E';
+      if(rW===pW)map[dn].aP++;if(pred.goles_local===r.goles_local&&pred.goles_visitante===r.goles_visitante)map[dn].aG++;
+    });
+    setStatsData(Object.values(map).sort((a,b)=>b.pts-a.pts));
+  }
+
+  async function loadChampions(){
+    const {data}=await db.from('temporadas').select(`*,torneos(nombre,icono,clave),u1:usuarios!temporadas_primer_id_fkey(nombre,nombre_real),u2:usuarios!temporadas_segundo_id_fkey(nombre,nombre_real),u3:usuarios!temporadas_tercer_id_fkey(nombre,nombre_real)`).order('anio',{ascending:false});
+    setChampData(data||[]);setChampYears([...new Set((data||[]).map(t=>t.anio).filter(Boolean))].sort((a,b)=>b-a));
+  }
+  async function loadReglamento(){const {data}=await db.from('reglamento').select('*').limit(1).single();if(data){setRegTxt(data.contenido);setRegId(data.id);setRegDraft(data.contenido);}}
+
+  // Notificaciones de chat: cuántos mensajes sin leer hay en cada chat (General + cada grupo)
+  function filterChatQuery(q,chatKey){
+    return chatKey==='general'?q.eq('torneo_clave','general').is('grupo_id',null):q.eq('grupo_id',chatKey).is('torneo_clave',null);
+  }
+  async function loadUnreadCounts(){
+    if(!user)return;
+    const myId=user.id;
+    const chatKeys=['general',...misGrupos.map(g=>g.id)];
+    if(chatKeys.length===0){setUnreadCounts({});return;}
+    const {data:reads,error:readError}=await db.from('chat_lecturas').select('chat_key,last_read_at').eq('usuario_id',myId);
+    if(readError)console.error('chat_lecturas select error',readError.message||readError);
+    const readMap={};(reads||[]).forEach(r=>{readMap[r.chat_key]=r.last_read_at;});
+    const counts={};
+    await Promise.all(chatKeys.map(async ck=>{
+      let q=db.from('comentarios').select('id',{count:'exact',head:true});
+      q=filterChatQuery(q,ck);
+      if(readMap[ck])q=q.gt('created_at',readMap[ck]);
+      q=isVip?q.not('usuario_id','is',null):q.or(`usuario_id.is.null,usuario_id.neq.${myId}`);
+      const {count,error}=await q;
+      if(error)console.error('chat unread count error',error.message||error);
+      counts[ck]=count||0;
+    }));
+    setUnreadCounts(counts);
+  }
+  async function markChatRead(chatKey,mensajesActuales){
+    if(!user)return;
+    const ck=chatKey||'general';
+    const myId=user.id;
+    let lastReadAt=(mensajesActuales||[]).reduce((max,m)=>m.created_at&&(!max||m.created_at>max)?m.created_at:max,null)||new Date().toISOString();
+    try{
+      const {data:existing,error:selectError}=await db.from('chat_lecturas').select('last_read_at').eq('usuario_id',myId).eq('chat_key',ck).maybeSingle();
+      if(selectError)console.error('chat_lecturas select error',selectError.message||selectError);
+      if(existing?.last_read_at&&existing.last_read_at>lastReadAt)lastReadAt=existing.last_read_at;
+      const {error:upsertError}=await db.from('chat_lecturas').upsert({usuario_id:myId,chat_key:ck,last_read_at:lastReadAt},{onConflict:'usuario_id,chat_key'});
+      if(upsertError)console.error('chat_lecturas upsert error',upsertError.message||upsertError);
+    }catch(e){console.error('chat_lecturas error',e?.message||e);}
+    setUnreadCounts(prev=>({...prev,[ck]:0}));
+  }
+
+  // CHAT FIX: correct column usage
+  async function loadChat(scope=chatScope){
+    try{
+      let q=db.from('comentarios').select('*,usuarios(nombre,nombre_real,equipo_favorito)').order('created_at',{ascending:false}).limit(120);
+      q=filterChatQuery(q,scope||'general');
+      const {data,error}=await q;
+      if(error)console.error('chat load error',error);
+      const ordenados=(data||[]).slice().reverse();
+      setChatMsgs(ordenados);
+      return ordenados;
+    }catch(e){console.error(e);return[];}
+  }
+
+  // AUTH
+  async function invokeCuenta(payload){
+    const {data,error}=await db.functions.invoke('cuentas',{body:payload});
+    // Con status 4xx/5xx supabase-js no devuelve el cuerpo en data: el mensaje de la función está en error.context.
+    if(error){let msg='';try{msg=(await error.context.json())?.error||'';}catch(e){}throw new Error(msg||'No se pudo conectar con el servidor. Intentá de nuevo.');}
+    if(data?.error)throw new Error(data.error);return data;}
+  function msgClaveAuth(error){return /different/i.test(error?.message||'')?'La contraseña nueva tiene que ser distinta de la actual.':'No se pudo cambiar la contraseña. Intentá de nuevo.';}
+  async function cargarPerfilAuth(email,password){const {error}=await db.auth.signInWithPassword({email,password});if(error)throw new Error('Usuario o contraseña incorrectos.');}
+  async function doLogin(){
+    if(!aUser.trim()||!aPass){setAErr('Completá usuario y contraseña.');return;}setALoad(true);setAErr('');
+    try{const data=await invokeCuenta({accion:'login',usuario:aUser.trim(),password:aPass});if(data.clave_corta){setResetToken(data.token);setResetErr('Por seguridad, elegí una contraseña nueva de al menos 6 caracteres.');setNewP('');setNewP2('');setALoad(false);return;}await cargarPerfilAuth(data.email_interno,aPass);setALoad(false);}
+    catch(e){setAErr(e.message);setALoad(false);}
+  }
+  async function submitReset(){
+    if(newP.length<6){setResetErr('La contraseña debe tener al menos 6 caracteres.');return;}if(newP!==newP2){setResetErr('Las contraseñas no coinciden.');return;}
+    setALoad(true);setResetErr('');try{const d=await invokeCuenta({accion:'restablecer',token:resetToken,password:newP});await cargarPerfilAuth(d.email_interno,newP);history.replaceState(null,'',location.pathname+location.hash);setResetToken('');setNewP('');setNewP2('');setALoad(false);}catch(e){setResetErr(e.message);setALoad(false);}
+  }
+  async function updateForcedPassword(){if(newP.length<6){setPassErr('La contraseña debe tener al menos 6 caracteres.');return;}if(newP!==newP2){setPassErr('Las contraseñas no coinciden.');return;}setPassErr('');const {error}=await db.auth.updateUser({password:newP});if(error){setPassErr(msgClaveAuth(error));return;}const {error:dbError}=await db.rpc('clave_cambiada');if(dbError){setPassErr('No se pudo actualizar el perfil. Intentá nuevamente.');return;}setUser(prev=>({...prev,debe_cambiar_clave:false}));setForcePassword(false);setNewP('');setNewP2('');}
+
+
+  async function doRegister(){
+    const nombre=aUser.trim();if(!nombre||nombre.length<2){setAErr('El usuario debe tener al menos 2 caracteres.');return;}if(!aNReal.trim()||aNReal.trim().split(' ').filter(Boolean).length<2){setAErr('Ingresá tu nombre Y apellido real (ej: Juan García).');return;}if(!aEmail.trim()||!aEmail.includes('@')){setAErr('Ingresá un email válido.');return;}if(aPass.length<6){setAErr('La contraseña debe tener al menos 6 caracteres.');return;}if(aPass!==aPass2){setAErr('Las contraseñas no coinciden.');return;}
+    setALoad(true);setAErr('');try{const data=await invokeCuenta({accion:'registro',nombre,nombre_real:aNReal.trim(),email:aEmail.trim().toLowerCase(),password:aPass});await cargarPerfilAuth(data.email_interno,aPass);await rellenarRandoms();setALoad(false);}catch(e){setAErr(e.message);setALoad(false);}
+  }
+  async function doVipLogin(){
+    if(!vUser.trim()){setVipErr('Ingresá el usuario.');return;}if(!vPass){setVipErr('Ingresá la contraseña.');return;}setVipErr('');
+    try{const data=await invokeCuenta({accion:'login',usuario:vUser.trim(),password:vPass});if(data.clave_corta){setResetToken(data.token);setResetErr('Por seguridad, elegí una contraseña nueva de al menos 6 caracteres.');setShowVipM(false);return;}await cargarPerfilAuth(data.email_interno,vPass);const {data:{user:authUser}}=await db.auth.getUser();const {data:row}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,es_admin,debe_cambiar_clave').eq('id',authUser.id).single();if(!row?.es_admin){await db.auth.signOut();setVipErr('Usuario incorrecto.');return;}setShowVipM(false);setVPass('');setVUser('');setPage('vip');}
+    catch(e){setVipErr(e.message==='Usuario o contraseña incorrectos.'?'Contraseña incorrecta.':e.message);}
+  }
+
+  async function doForgotPassword(){if(!forgotEmail.trim()||!forgotEmail.includes('@')){setForgotErr('Ingresá un email válido.');return;}setForgotLoad(true);setForgotErr('');setForgotMsg('');try{await invokeCuenta({accion:'recuperar',email:forgotEmail.trim().toLowerCase(),url_base:location.origin+location.pathname});setForgotMsg('✅ Te enviamos un email. Revisá tu bandeja (y spam).');}catch(e){setForgotErr(e.message);}setForgotLoad(false);}
+  async function logout(){await db.auth.signOut();setUser(null);setMyPreds({});setInputs({});setAErr('');setAOk('');setAPass('');setAPass2('');setANReal('');setAEmail('');setScreen('landing');}
+
+  // PRONÓSTICOS
+  const isClosed=fechaObj?.deadline&&new Date()>=new Date(fechaObj.deadline);
+  async function saveAll(){
+    if(isClosed){showT('🔒 Pronósticos cerrados','error');return;}
+    const rows=partidos.reduce((acc,p)=>{const l=inputs[p.id+'_l'],v=inputs[p.id+'_v'];if(l!==undefined&&l!==''&&v!==undefined&&v!=='')acc.push({usuario_id:user.id,partido_id:p.id,torneo_clave:curT.clave,goles_local:+l,goles_visitante:+v,es_auto:false,es_blanco:false});return acc;},[]);
+    if(!rows.length){showT('⚠ No ingresaste resultados','warning');return;}
+    const {error}=await db.from('pronosticos').upsert(rows,{onConflict:'usuario_id,partido_id'});
+    if(error){showT('❌ Error: '+error.message,'error');return;}
+    setInputs({});await loadMyPreds();showT(`✓ ${rows.length} pronóstico${rows.length>1?'s':''} guardado${rows.length>1?'s':''}`, 'success');
+  }
+  async function fillRandom(){
+    if(isClosed){showT('🔒 Cerrado','error');return;}
+    const ni={},rows=[];
+    partidos.forEach(p=>{const l=rnd(),v=rnd();ni[p.id+'_l']=l;ni[p.id+'_v']=v;rows.push({usuario_id:user.id,partido_id:p.id,torneo_clave:curT.clave,goles_local:+l,goles_visitante:+v,es_auto:false,es_blanco:false});});
+    setInputs(ni);
+    if(!rows.length)return;
+    const {error}=await db.from('pronosticos').upsert(rows,{onConflict:'usuario_id,partido_id'});
+    if(error){showT('❌ Error: '+error.message,'error');return;}
+    setInputs({});await loadMyPreds();showT('🎲 Aleatorios guardados','success');
+  }
+
+  // VIP
+  async function saveDeadline(){if(!dlVal){showT('⚠ Ingresá fecha y hora','warning');return;}const {error}=await db.from('fechas').update({deadline:new Date(dlVal).toISOString()}).eq('id',fechaObj.id);if(error){showT('❌ '+error.message,'error');return;}setFechaObj(prev=>({...prev,deadline:new Date(dlVal).toISOString()}));setShowDl(false);showT('✓ Horario guardado','success');}
+  async function savePartido(){
+    if(!editP?.local?.trim()||!editP?.visitante?.trim()){setPmErr('Completá ambos equipos.');return;}
+    if(!fechaObj?.id){setPmErr('Error: no hay fecha cargada. Seleccioná un torneo y fecha.');return;}
+    setPmSaving(true);setPmErr('');
+    let error;
+    if(editP.id){
+      ({error}=await db.from('partidos').update({equipo_local:editP.local.trim(),equipo_visitante:editP.visitante.trim(),horario:editP.horario?new Date(editP.horario).toISOString():null}).eq('id',editP.id));
+    } else {
+      ({error}=await db.from('partidos').insert({fecha_id:fechaObj.id,equipo_local:editP.local.trim(),equipo_visitante:editP.visitante.trim(),posicion:partidos.length,horario:editP.horario?new Date(editP.horario).toISOString():null}));
+    }
+    setPmSaving(false);
+    if(error){setPmErr('❌ '+error.message);return;}
+    setShowPM(false);
+    await loadFP();
+    showT('✓ Guardado','success');
+  }
+  async function deletePartido(id){
+    if(!window.confirm('¿Eliminar este partido?'))return;
+    const {error}=await db.from('partidos').delete().eq('id',id);
+    if(error){showT('❌ Error: '+error.message,'error');return;}
+    await loadFP();
+    showT('✓ Partido eliminado','success');
+  }
+  async function deleteFecha(){
+    if(!fechaObj){showT('⚠ No hay fecha seleccionada','warning');return;}
+    if(!curT){showT('⚠ No hay torneo seleccionado','warning');return;}
+    if(!window.confirm(`¿Eliminar ${curT?.label_fecha||'Fecha'} ${curF}? Esto borrará todos los partidos y pronósticos de esta fecha.`))return;
+    // 1. Eliminar pronósticos de los partidos de esta fecha
+    const partidoIds=partidos.map(p=>p.id);
+    if(partidoIds.length>0){
+      const {error:epron}=await db.from('pronosticos').delete().in('partido_id',partidoIds);
+      if(epron){showT('❌ Error al eliminar pronósticos: '+epron.message,'error');return;}
+    }
+    // 2. Eliminar partidos de esta fecha
+    const {error:ep}=await db.from('partidos').delete().eq('fecha_id',fechaObj.id);
+    if(ep){showT('❌ Error al eliminar partidos: '+ep.message,'error');return;}
+    // 3. Eliminar la fecha
+    const {error:ef}=await db.from('fechas').delete().eq('id',fechaObj.id);
+    if(ef){showT('❌ Error al eliminar fecha: '+ef.message,'error');return;}
+    // 4. Reducir total_fechas del torneo
+    const newTotal=Math.max(1,curT.total_fechas-1);
+    const {error:et}=await db.from('torneos').update({total_fechas:newTotal}).eq('id',curT.id);
+    if(et){showT('❌ Error al actualizar torneo: '+et.message,'error');return;}
+    // 5. Actualizar estado local
+    const newF=Math.max(1,curF-1);
+    setCurT(prev=>({...prev,total_fechas:newTotal}));
+    setTorneos(prev=>prev.map(t=>t.id===curT.id?{...t,total_fechas:newTotal}:t));
+    setFechaObj(null);
+    setPartidos([]);
+    setRealInp({});
+    setCurF(newF);
+    showT(`✓ ${curT?.label_fecha||'Fecha'} ${curF} eliminada`,'success');
+  }
+
+  async function resetRandomsVip(scopeAllTorneos){
+    const ids=resetSelUsers.length>0?resetSelUsers:adminUsers.map(u=>u.id);
+    if(ids.length===0){showT('⚠ No hay usuarios para renovar','warning');return;}
+    const quienes=resetSelUsers.length>0?`${resetSelUsers.length} usuario${resetSelUsers.length!==1?'s':''} seleccionado${resetSelUsers.length!==1?'s':''}`:'TODOS los usuarios';
+    const donde=scopeAllTorneos?'en TODOS los torneos':`en ${curT?.nombre||'este torneo'}`;
+    if(!window.confirm(`¿Renovar los randoms de ${quienes} ${donde}? Van a volver a tener sus 3 randoms disponibles.`))return;
+    if(!scopeAllTorneos&&!curT){showT('⚠ Elegí un torneo primero','warning');return;}
+    const claves=scopeAllTorneos?torneos.map(t=>t.clave).filter(Boolean):[curT.clave];
+    const filas=ids.flatMap(id=>claves.map(c=>({usuario_id:id,torneo_clave:c,grupo_id:null})));
+    const {error}=await db.from('renovaciones_randoms').insert(filas);
+    if(error){showT('❌ '+error.message,'error');return;}
+    await loadAutoCount();
+    showT('✓ Randoms renovados en la tabla general','success');
+  }
+
+  // Admin de un grupo: renueva los randoms de todos los miembros, solo para las tablas de ese grupo.
+  async function resetRandomsGrupo(){
+    if(!resetTorneoGrupo){showT('⚠ Elegí un torneo','warning');return;}
+    const ids=grupoMiembros.map(m=>m.usuario_id);
+    if(ids.length===0){showT('⚠ El grupo no tiene miembros','warning');return;}
+    const tNom=torneos.find(t=>t.clave===resetTorneoGrupo)?.nombre||resetTorneoGrupo;
+    if(!window.confirm(`¿Renovar los randoms de los ${ids.length} miembros de "${currentGrupo?.nombre}" en ${tNom}? Solo cambia las tablas de este grupo.`))return;
+    const {error}=await db.from('renovaciones_randoms').insert(ids.map(id=>({usuario_id:id,torneo_clave:resetTorneoGrupo,grupo_id:currentGrupo.id})));
+    if(error){showT('❌ '+error.message,'error');return;}
+    showT('✓ Randoms renovados para el grupo','success');
+  }
+
+  async function addFechas(){
+    if(!addFCount||addFCount<1)return;
+    if(!curT){showT('⚠ Seleccioná un torneo primero','warning');return;}
+    const newT=curT.total_fechas+addFCount;
+    const {error}=await db.from('torneos').update({total_fechas:newT}).eq('id',curT.id);
+    if(error){showT('❌ Error: '+error.message,'error');return;}
+    setCurT(prev=>({...prev,total_fechas:newT}));
+    setTorneos(prev=>prev.map(t=>t.id===curT.id?{...t,total_fechas:newT}:t));
+    setShowAddF(false);
+    showT(`✓ ${addFCount} fecha${addFCount>1?'s':''} agregada${addFCount>1?'s':''}. Total: ${newT}`,'success');
+  }
+  async function saveReal(){
+    // Save ALL partidos that have values in realInp (pre-filled or manually entered)
+    const toUp=partidos.filter(p=>realInp[p.id+'_l']!==undefined&&realInp[p.id+'_l']!=='');
+    if(!toUp.length){showT('⚠ Ingresá al menos un resultado antes de guardar.','warning');return;}
+    const results=await Promise.all(toUp.map(p=>
+      db.from('partidos').update({
+        goles_local:+realInp[p.id+'_l'],
+        goles_visitante:+(realInp[p.id+'_v']??0)
+      }).eq('id',p.id)
+    ));
+    const err=results.find(r=>r.error);
+    if(err){showT('❌ Error: '+err.error.message,'error');return;}
+    setRealInp({});await loadFP();
+    showT('✓ Resultados guardados. Los puntos se calculan automáticamente para todos los participantes.','success');
+  }
+  async function fetchApiPartidos(){if(!LEAGUE_MAP[curT.clave]){showT('Torneo manual','warning');return;}if(!apiRound.trim()){showT('⚠ Ingresá la ronda','warning');return;}setApiSt('loading');setApiMsg('');const {fixtures,msg}=await apiFetch(curT.clave,apiSeason,apiRound);if(!fixtures){setApiSt('err');setApiMsg(msg);return;}const rows=fixtures.map(f=>({...f,fecha_id:fechaObj.id}));let {error}=await db.from('partidos').upsert(rows,{onConflict:'api_fixture_id,fecha_id'});if(error){const {error:e2}=await db.from('partidos').insert(rows.map(({api_fixture_id,...r})=>r));if(e2){setApiSt('err');setApiMsg('Error: '+e2.message);return;}}setApiSt('ok');await loadFP();showT(`✓ ${fixtures.length} partidos cargados`,'success');}
+
+  // CHAMPIONS
+  async function saveChampion(){
+    if(!champForm.nombre.trim()){showT('⚠ Ingresá un nombre','warning');return;}
+    const row={nombre:champForm.nombre,torneo_id:champForm.torneo_id||null,grupo_id:null,primer_id:champForm.primer_id||null,segundo_id:champForm.segundo_id||null,tercer_id:champForm.tercer_id||null,primer_pts:+champForm.primer_pts,segundo_pts:+champForm.segundo_pts,tercer_pts:+champForm.tercer_pts,anio:+champForm.anio||new Date().getFullYear()};
+    const {error}=champEditId?await db.from('temporadas').update(row).eq('id',champEditId):await db.from('temporadas').insert(row);
+    if(error){showT('❌ '+error.message,'error');return;}
+    setShowChamp(false);setChampEditId(null);await loadChampions();showT(champEditId?'✓ Temporada actualizada':'✓ Temporada guardada','success');
+  }
+  async function deleteChampion(id,nombre){
+    if(!window.confirm(`¿Eliminar la temporada "${nombre}"? Esta acción no se puede deshacer.`))return;
+    const {error}=await db.from('temporadas').delete().eq('id',id);
+    if(error){showT('❌ '+error.message,'error');return;}
+    await loadChampions();showT('✓ Temporada eliminada','success');
+  }
+
+  // GRUPOS — private, with name+code join
+  async function createGrupo(){
+    if(!grupoForm.nombre.trim()){setGrupoErr('Ingresá un nombre.');return;}
+    if(!grupoForm.codigo.trim()||grupoForm.codigo.trim().length<4){setGrupoErr('El código debe tener al menos 4 caracteres.');return;}
+    const code=grupoForm.codigo.trim().toUpperCase();
+    const {data:g,error}=await db.from('grupos').insert({nombre:grupoForm.nombre.trim(),descripcion:grupoForm.descripcion.trim(),codigo:code,creador_id:user.id}).select('id,nombre').single();
+    if(error){setGrupoErr('Error: '+error.message);return;}
+    await db.from('grupo_miembros').insert({grupo_id:g.id,usuario_id:user.id,is_admin:true});
+    setShowGrupoM(false);setGrupoErr('');await loadMisGrupos();
+    showT('✓ Grupo "'+g.nombre+'" creado — Código: '+code,'success');
+  }
+
+  // Sumarse a un grupo: el servidor verifica nombre y código (los códigos no se pueden leer desde la página).
+  async function joinGrupo(grupoId){
+    const nombre=grupoForm.joinNombre.trim();
+    const code=grupoForm.joinCodigo.trim().toUpperCase();
+    if(!nombre){setGrupoErr('Ingresá el nombre del grupo.');return;}
+    if(!code){setGrupoErr('Ingresá el código.');return;}
+    const {data:r,error}=await db.rpc('unirse_grupo',{p_nombre:nombre,p_codigo:code,p_grupo:grupoId||null});
+    if(error){setGrupoErr('Error: '+error.message);return;}
+    if(r?.error==='no_encontrado'){setGrupoErr('No se encontró ningún grupo con ese nombre y código. Verificá ambos datos.');return;}
+    if(r?.error==='ya_miembro'){setGrupoErr('Ya sos miembro de ese grupo.');return;}
+    // Mismo nombre + mismo código en más de un grupo: mostrar el creador de cada uno para elegir el correcto
+    if(r?.candidatos){setJoinCandidatos(r.candidatos.map(g=>({...g,creatorName:g.creador})));setGrupoErr('');return;}
+    setShowGrupoM(false);setGrupoErr('');setJoinCandidatos([]);await loadMisGrupos();
+    showT('✓ Te uniste a "'+r.nombre+'"','success');
+  }
+
+  async function leaveGrupo(grupoId,grupoNombre){
+    if(!window.confirm(`¿Abandonar el grupo "${grupoNombre}"?`))return;
+    await db.from('grupo_miembros').delete().eq('grupo_id',grupoId).eq('usuario_id',user.id);
+    await loadMisGrupos();showT(`✓ Abandonaste "${grupoNombre}"`,'success');
+    if(chatScope===grupoId)setChatScope(null);
+  }
+
+  async function deleteGrupo(grupoId,grupoNombre){
+    if(!window.confirm(`¿Eliminar el grupo "${grupoNombre}" definitivamente? Esta acción no se puede deshacer y van a perder acceso todos sus miembros.`))return;
+    await db.from('grupo_miembros').delete().eq('grupo_id',grupoId);
+    const {error}=await db.from('grupos').delete().eq('id',grupoId);
+    if(error){showT('❌ '+error.message,'error');return;}
+    if(isVip){await loadAdminGrupos();}else{await loadMisGrupos();}
+    showT(`✓ Grupo "${grupoNombre}" eliminado`,'success');
+    if(chatScope===grupoId)setChatScope(null);
+  }
+
+  async function kickMember(grupoId,usuarioId,nombreUsuario){
+    if(!window.confirm(`¿Eliminar a ${nombreUsuario} del grupo?`))return;
+    await db.from('grupo_miembros').delete().eq('grupo_id',grupoId).eq('usuario_id',usuarioId);
+    await loadGrupoMembers(grupoId);showT(`✓ ${nombreUsuario} fue removido del grupo`,'success');
+  }
+
+  // REGLAMENTO
+  async function saveReglamento(){await db.from('reglamento').update({contenido:regDraft,updated_at:new Date().toISOString(),updated_by:user.nombre}).eq('id',regId);setRegTxt(regDraft);setRegEdit(false);showT('✓ Reglamento actualizado','success');}
+
+  // CHAT — FIXED: uses correct column structure
+  async function sendChat(){
+    if(!chatTxt.trim()||!user)return;
+    setChatBusy(true);
+    // Build the row correctly
+    const row={texto:chatTxt.trim()};
+    if(isVip){
+      row.usuario_id=null; // admin has no user row
+    } else {
+      row.usuario_id=user.id;
+    }
+    if(chatScope){
+      row.grupo_id=chatScope;
+      // torneo_clave stays null for group chats
+    } else {
+      row.torneo_clave='general';
+      // grupo_id stays null for the general chat
+    }
+    if(replyTo)row.reply_to=String(replyTo.id);
+    const {error}=await db.from('comentarios').insert(row);
+    if(error){showT('❌ '+error.message,'error');setChatBusy(false);return;}
+    // El aviso al Admin VIP lo manda la Edge Function aviso-chat.
+    setChatTxt('');setReplyTo(null);const msgs=await loadChat(chatScope);await markChatRead(chatScope||'general',msgs);setChatBusy(false);
+  }
+
+  // PERFIL
+  async function savePerfil(){
+    setPerfErr('');
+    if(!perfNReal.trim()||perfNReal.trim().split(' ').filter(Boolean).length<2){setPerfErr('Ingresá nombre Y apellido.');return;}
+    const normUser=perfUser.trim().charAt(0).toUpperCase()+perfUser.trim().slice(1);
+    if(normUser!==user.nombre){
+      const {data:ex}=await db.from('usuarios').select('id').eq('nombre',normUser).single();
+      if(ex){setPerfErr('Ese nombre de usuario ya existe.');return;}
+    }
+    await db.from('usuarios').update({equipo_favorito:perfTeam,nombre_real:perfNReal.trim(),nombre:normUser}).eq('id',user.id);
+    setUser(prev=>({...prev,equipo_favorito:perfTeam,nombre_real:perfNReal.trim(),nombre:normUser}));
+    setShowPerf(false);setPerfErr('');showT('✓ Perfil actualizado','success');
+  }
+  async function changePassword(){
+    if(newP.length<6){setPassErr('Mínimo 6 caracteres.');return;}if(newP!==newP2){setPassErr('Las contraseñas no coinciden.');return;}
+    const email=`${user.id}@cuentas.senaldegol.netlify.app`;const {error:loginError}=await db.auth.signInWithPassword({email,password:oldP});if(loginError){setPassErr('Contraseña actual incorrecta.');return;}const {error}=await db.auth.updateUser({password:newP});if(error){setPassErr(msgClaveAuth(error));return;}
+    setShowPass(false);setOldP('');setNewP('');setNewP2('');setPassErr('');showT('✓ Contraseña actualizada','success');
+  }
+
+  function showT(msg,type='success'){setToast({msg,type});setTimeout(()=>setToast(null),3500);}
+
+  function Avatar({nombre,nreal,equipo,size=28}){
+    const eqN=teamNameFromKey(equipo);
+    if(eqN&&equipo!=='otra'){
+      const url=shieldUrl(eqN);
+      const [err,setErr]=useState(false);
+      if(url&&!err)return h('img',{src:url,style:{width:size,height:size,borderRadius:'50%',objectFit:'contain',background:'#f0f4f0',border:'1px solid var(--bd)',flexShrink:0},onError:()=>setErr(true),loading:'lazy'});
+    }
+    const init=(nreal||nombre||'?')[0].toUpperCase();
+    return h('div',{style:{width:size,height:size,borderRadius:'50%',background:'var(--ac)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,color:'#fff',flexShrink:0,fontSize:Math.round(size*.4)}},init);
+  }
+
+  function FechaTabs(){return h('div',{className:'fn'},Array.from({length:curT?.total_fechas||1},(_,i)=>i+1).map(f=>h('button',{key:f,className:`ft${f===curF?' on':''}`,onClick:()=>setCurF(f)},`${curT?.label_fecha||'F'} ${f}`)));}
+
+  function CdBanner(){
+    if(!fechaObj?.deadline)return h('div',{className:'cd none'},h('span',null,'⏰'),h('div',null,h('div',{className:'cdt'},'Sin horario — Admin VIP debe configurarlo')));
+    const ds=fmtDate(fechaObj.deadline);
+    if(countdown!==null&&countdown<=0)return h('div',{className:'cd closed'},h('span',null,'🔒'),h('div',null,h('div',{className:'cdt'},'Pronósticos cerrados'),h('div',{className:'cds'},ds)));
+    const warn=countdown!==null&&countdown<600000;
+    return h('div',{className:`cd ${warn?'warn':'open'}`},h('span',null,warn?'⚠':'✅'),h('div',null,h('div',{className:'cdt'},warn?'¡Cerrando pronto!':'Pronósticos abiertos'),h('div',{className:'cds'},`Cierre: ${ds}`)),countdown!==null&&countdown>0&&h('div',{className:`cdclock${warn?' w':''}`},fmtClock(countdown)));
+  }
+
+  // ════════════════════════════════
+  // LANDING
+  // ════════════════════════════════
+  if(resetToken)return h('div',{className:'auth-screen'},h('div',{className:'auth-card'},h('div',{className:'auth-logo'},'⚽ Nueva contraseña'),h('div',{className:'auth-sub'},resetErr||'Elegí una contraseña nueva.'),h('label',{className:'flbl'},'Nueva contraseña'),h('input',{className:'fi',type:'password',value:newP,onChange:e=>setNewP(e.target.value)}),h('label',{className:'flbl'},'Repetir contraseña'),h('input',{className:'fi',type:'password',value:newP2,onChange:e=>setNewP2(e.target.value),onKeyDown:e=>e.key==='Enter'&&submitReset()}),h('button',{className:'bp',onClick:submitReset,disabled:aLoad},aLoad?'Guardando...':'Guardar contraseña')));
+    if(screen==='landing')return h('div',{className:'landing'},
+    h('div',{className:'land-lines'}),
+    h('div',{className:'land-circle land-c1'}),
+    h('div',{className:'land-circle land-c2'}),
+    h('div',{className:'land-arc'}),
+    h('div',{className:'land-inner'},
+      h('img',{className:'land-ball',src:'https://res.cloudinary.com/cdupojuy/image/upload/v1784859796/IMG_9731_ncminc.webp',alt:'pelota'}),
+      h('div',{className:'land-title'},'Señal de Gol'),
+      h('div',{className:'land-slogan'},'Pasión de Multitudes'),
+      h('div',{className:'land-btns'},
+        h('button',{className:'btn-lp',onClick:()=>setScreen('auth')},'JUGAR AHORA')
+      ),
+    )
+  );
+
+  // ════════════════════════════════
+  // AUTH
+  // ════════════════════════════════
+  if(!user)return h('div',{className:'auth-screen'},
+    h('div',{className:'auth-card'},
+      h('div',{className:'auth-logo'},'⚽ Señal de Gol'),
+      h('div',{className:'auth-sub'},'Pasión de Multitudes'),
+      h('div',{className:'auth-tabs'},
+        h('button',{className:`auth-tab${authMode==='login'?' on':''}`,onClick:()=>{setAuthMode('login');setAErr('');setAOk('');}},
+          'Iniciar Sesión'),
+        h('button',{className:`auth-tab${authMode==='register'?' on':''}`,onClick:()=>{setAuthMode('register');setAErr('');setAOk('');}},
+          'Registrarse')
+      ),
+      aErr&&h('div',{className:'err-box'},aErr),
+      aOk&&h('div',{className:'ok-box'},aOk),
+      authMode==='register'&&h('div',null,
+        h('label',{className:'flbl'},'Nombre y Apellido'),
+        h('input',{className:'fi',value:aNReal,placeholder:'Ej: Juan García',maxLength:60,autoComplete:'name',onChange:e=>{setANReal(e.target.value);setAErr('');}})
+      ),
+      h('label',{className:'flbl'},authMode==='login'?'Usuario o Email':'Usuario'),
+      h('input',{className:'fi',value:aUser,placeholder:authMode==='login'?'Tu usuario o email':'Tu nombre de usuario',maxLength:40,autoComplete:'username',onChange:e=>{setAUser(e.target.value);setAErr('');},onKeyDown:e=>e.key==='Enter'&&(authMode==='login'?doLogin():doRegister())}),
+      authMode==='register'&&h('div',null,
+        h('label',{className:'flbl'},'Email'),
+        h('input',{className:'fi',type:'email',value:aEmail,placeholder:'tucorreo@email.com',autoComplete:'email',onChange:e=>{setAEmail(e.target.value);setAErr('');}})
+      ),
+      h('label',{className:'flbl'},'Contraseña'),
+      h('input',{className:'fi',type:'password',value:aPass,placeholder:'••••••••',autoComplete:authMode==='login'?'current-password':'new-password',onChange:e=>{setAPass(e.target.value);setAErr('');},onKeyDown:e=>e.key==='Enter'&&(authMode==='login'?doLogin():doRegister())}),
+      authMode==='register'&&h('div',null,
+        h('label',{className:'flbl'},'Repetir Contraseña'),
+        h('input',{className:'fi',type:'password',value:aPass2,placeholder:'••••••••',autoComplete:'new-password',onChange:e=>{setAPass2(e.target.value);setAErr('');},onKeyDown:e=>e.key==='Enter'&&doRegister()})
+      ),
+      h('button',{className:'bp',onClick:authMode==='login'?doLogin:doRegister,disabled:aLoad},
+        aLoad?h('span',null,h('span',{className:'spin'}),'Cargando...')
+          :authMode==='login'?'INICIAR SESIÓN':'REGISTRARSE'),
+      authMode==='login'&&h('div',{className:'txt-lnk',onClick:()=>setShowForgot(true)},'¿Olvidaste tu contraseña?'),
+      h('div',{className:'vip-lnk',onClick:()=>setShowVipM(true)},'👑 Acceso Admin VIP'),
+      h('div',{className:'txt-lnk',onClick:()=>setScreen('landing')},'← Volver al inicio')
+    ),
+    showVipM&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'){setShowVipM(false);setVipErr('');setVUser('');setVPass('');}}},
+      h('div',{className:'mdl vip-mdl'},h('h3',{style:{color:'var(--vip)'}},'👑 Acceso Admin VIP'),vipErr&&h('div',{className:'mdl-err'},vipErr),h('label',{className:'mlbl'},'Usuario'),h('input',{type:'text',className:'mi',value:vUser,placeholder:'Usuario',autoFocus:true,onChange:e=>{setVUser(e.target.value);setVipErr('');}}),h('label',{className:'mlbl'},'Contraseña'),h('input',{type:'password',className:'mi',value:vPass,placeholder:'••••••••',onChange:e=>{setVPass(e.target.value);setVipErr('');},onKeyDown:e=>e.key==='Enter'&&doVipLogin()}),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setShowVipM(false);setVipErr('');setVUser('');setVPass('');}},'Cancelar'),h('button',{className:'btn-v',onClick:doVipLogin},'ENTRAR')))
+    ),
+    showForgot&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'){setShowForgot(false);setForgotEmail('');setForgotMsg('');setForgotErr('');}}},
+      h('div',{className:'mdl'},h('h3',null,'🔑 Recuperar Contraseña'),forgotErr&&h('div',{className:'mdl-err'},forgotErr),forgotMsg&&h('div',{className:'mdl-ok'},forgotMsg),!forgotMsg&&h('div',null,h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:12}},`Ingresá el email con el que te registraste.`),h('label',{className:'mlbl'},'Email'),h('input',{type:'email',className:'mi',placeholder:'tucorreo@email.com',value:forgotEmail,onChange:e=>{setForgotEmail(e.target.value);setForgotErr('');},onKeyDown:e=>e.key==='Enter'&&doForgotPassword()})),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setShowForgot(false);setForgotEmail('');setForgotMsg('');setForgotErr('');}},'Cerrar'),!forgotMsg&&h('button',{className:'btn-g',onClick:doForgotPassword,disabled:forgotLoad},forgotLoad?h('span',null,h('span',{className:'spin'}),'Enviando...'):'Enviar Email')))
+    )
+  );
+
+  // ════════════════════════════════
+  // MAIN APP
+  if(forcePassword&&user)return h('div',{className:'ovl',style:{zIndex:100000}},h('div',{className:'mdl'},h('h3',null,'Elegí tu contraseña nueva'),h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:12}},'Por seguridad, actualizá tu contraseña para continuar.'),passErr&&h('div',{className:'mdl-err'},passErr),h('label',{className:'mlbl'},'Nueva contraseña'),h('input',{className:'mi',type:'password',value:newP,onChange:e=>setNewP(e.target.value)}),h('label',{className:'mlbl'},'Repetir contraseña'),h('input',{className:'mi',type:'password',value:newP2,onChange:e=>setNewP2(e.target.value)}),h('div',{className:'mda'},h('button',{className:'btn-g',onClick:updateForcedPassword},'Guardar'))));
+  // ════════════════════════════════
+  const autoBanned=autoUsed>=AUTO_LIMIT;
+  const sinPtsCmp=pred=>pred.es_blanco||compareSinPts.has(pred.usuario_id+'|'+pred.torneo_clave+'|'+curF);
+  const hasApi=!!LEAGUE_MAP[curT?.clave];
+  const filteredChamps=champData.filter(c=>{if(champFilterT&&c.torneos?.clave!==champFilterT)return false;if(champFilterY&&c.anio!==champFilterY)return false;return true;});
+
+  const sbItems=[
+    {id:'prode',ic:'🎯',lb:'Pronósticos'},
+    {id:'grupos',ic:'👥',lb:'Grupos'},
+    {id:'stats',ic:'📊',lb:'Estadísticas'},
+    {id:'compare',ic:'🔍',lb:'Comparativa'},
+    {id:'campeones',ic:'🏆',lb:'Campeones'},
+    {id:'reglamento',ic:'📋',lb:'Reglamento'},
+    {id:'chat',ic:'💬',lb:'Chat'},
+  ];
+  const mobileItems=[...sbItems,...(isVip?[{id:'vip',ic:'⚙️',lb:'Admin',vip:true},{id:'admin_users',ic:'👤',lb:'Usuarios',vip:true}]:[]),'sep',...torneos.map(t=>({id:'t:'+t.id,ic:t.icono,lb:t.nombre,torneo:t}))];
+
+  // Control de zoom para tablas (para que cada usuario pueda agrandar/achicar, útil para sacar capturas)
+  function ZoomControl({zoom,setZoom}){
+    return h('div',{className:'zoom-ctrl'},
+      h('button',{className:'zoom-btn',onClick:()=>setZoom(z=>Math.max(60,z-10))},'−'),
+      h('span',{className:'zoom-lbl'},zoom+'%'),
+      h('button',{className:'zoom-btn',onClick:()=>setZoom(z=>Math.min(180,z+10))},'+'),
+      zoom!==100&&h('button',{className:'zoom-reset',onClick:()=>setZoom(100)},'Restablecer')
+    );
+  }
+
+  // Group filter tabs for stats/compare
+  function GrupoFilterTabs({current,onChange}){
+    return h('div',null,
+      h('div',{className:'filter-label',style:{marginTop:8}},'Filtrar por grupo'),
+      h('div',{className:'filter-row'},
+        h('button',{className:`ftab${!current?' on':''}`,onClick:()=>onChange(null)},'🌍 Tabla general (todos)'),
+        misGrupos.map(g=>h('button',{key:g.id,className:`ftab${current===g.id?' on':''}`,onClick:()=>onChange(g.id)},`👥 ${g.nombre}`))
+      )
+    );
+  }
+
+  // Barra global: elegir entre Competición General o uno de mis grupos (afecta Estadísticas y Comparativa en toda la app)
+  function ActiveGrupoBar(){
+    if(misGrupos.length===0)return null;
+    const activeName=activeGrupo?misGrupos.find(g=>g.id===activeGrupo)?.nombre:null;
+    return h('div',{className:'grupo-activo-bar'},
+      h('span',{className:'gab-lbl'},'📍 Viendo:'),
+      h('div',{className:'gab-tabs'},
+        h('button',{className:`gab-tab${!activeGrupo?' on':''}`,onClick:()=>chooseGrupo(null)},'🌍 Competición General'),
+        misGrupos.map(g=>h('button',{key:g.id,className:`gab-tab${activeGrupo===g.id?' on':''}`,onClick:()=>chooseGrupo(g.id)},`👥 ${g.nombre}`))
+      )
+    );
+  }
+
+  return h('div',null,
+    h('header',null,
+      h('div',{className:'logo-hdr',onClick:()=>setScreen('landing')},'⚽ Señal de Gol'),
+      h('div',{className:'hdr-r'},
+        isVip&&h('span',{className:'vip-bdg'},'👑 ADMIN'),
+        h('div',{className:'u-pill',onClick:()=>!isVip&&setShowPerf(true)},
+          h(Avatar,{nombre:user.nombre,nreal:user.nombre_real,equipo:user.equipo_favorito,size:22}),
+          h('span',null,user.nombre)
+        ),
+        h('button',{className:'btn-out',onClick:logout},'Salir')
+      )
+    ),
+
+    h('div',{className:'mobile-nav'},
+      h('div',{className:'mn-inner'},
+        mobileItems.map((it,i)=>{
+          if(it==='sep')return h('div',{key:'s'+i,className:'mn-sep'});
+          if(it.torneo)return h('button',{key:it.id,className:`mn-btn${curT?.id===it.torneo.id&&['prode','compare','vip'].includes(page)?' on':''}`,onClick:()=>{setCurT(it.torneo);setCurF(1);setPage(isVip?'vip':'prode');}},`${it.ic} ${it.lb}`);
+          return h('button',{key:it.id,className:`mn-btn${it.vip?' von':''} ${page===it.id?' on':''}`,onClick:()=>setPage(it.id)},`${it.ic} ${it.lb}`);
+        })
+      )
+    ),
+
+    h(ActiveGrupoBar,null),
+
+    h('div',{className:'app-body'},
+      h('nav',{className:'sidebar'},
+        h('div',{className:'sblbl'},'Navegación'),
+        sbItems.map(it=>h('div',{key:it.id,className:`sbit${page===it.id?' on':''}`,onClick:()=>setPage(it.id)},h('span',{className:'sbic'},it.ic),it.lb,it.id==='chat'&&Object.values(unreadCounts).reduce((a,b)=>a+b,0)>0&&h('span',{className:'chat-badge'},Object.values(unreadCounts).reduce((a,b)=>a+b,0)))),
+        isVip&&h('div',null,h('hr',{className:'sbdiv'}),h('div',{className:'sblbl vip-l'},'👑 Admin'),h('div',{className:`sbit von${page==='vip'?' on':''}`,onClick:()=>setPage('vip')},h('span',{className:'sbic'},'⚙️'),'Panel Admin'),h('div',{className:`sbit von${page==='admin_users'?' on':''}`,onClick:()=>setPage('admin_users')},h('span',{className:'sbic'},'👤'),'Ver Usuarios'),h('div',{className:`sbit von${page==='admin_grupos'?' on':''}`,onClick:()=>setPage('admin_grupos')},h('span',{className:'sbic'},'👥'),'Ver Grupos')),
+        h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Torneos'),
+        (isVip?torneos:torneos.filter(t=>t.visible!==false)).map(t=>h('div',{key:t.id,className:`sbit${curT?.id===t.id&&['prode','compare','vip'].includes(page)?' on':''}`,onClick:()=>{setCurT(t);setCurF(1);setPage(isVip?'vip':'prode');}},h('span',{className:'sbic'},h(TorneoIcon,{icono:t.icono,size:15})),h('span',{style:{fontSize:10,lineHeight:1.2}},t.nombre))),
+        h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Mi Cuenta'),
+        !isVip&&h('div',{className:'sbit',onClick:()=>setShowPerf(true)},h('span',{className:'sbic'},'👤'),'Mi Perfil'),
+        !isVip&&h('div',{className:'sbit',onClick:()=>setShowPass(true)},h('span',{className:'sbic'},'🔑'),'Contraseña')
+      ),
+
+      h('main',{className:'main-content'},
+
+        // ══ PRONÓSTICOS ══
+        page==='prode'&&h('div',{className:'pg'},
+          h('div',{className:'stitle'},(curT?.nombre||'PRONÓSTICOS').toUpperCase()),
+          h('div',{className:'ssub',style:{display:'flex',alignItems:'center',gap:6}},h(TorneoIcon,{icono:curT?.icono,size:16}),curT?.nombre||''),
+          h('div',{className:'legend'},
+            [{c:'var(--gold)',t:'4 pts: exacto con 4 goles o más (ej: 4-0, 3-1, 2-2, 3-2, 3-3)'},{c:'var(--ac)',t:'2 pts: exacto (3 goles o menos) (ej: 2-1, 1-1, 3-0, 2-0, 1-0)'},{c:'var(--lo)',t:'1 pt: solo acertó ganador o empate'},{c:'var(--dg)',t:'Nada = 0 pts'}]
+            .map((l,i)=>h('div',{key:i,className:'lgit'},h('div',{className:'lgdot',style:{background:l.c}}),l.t))
+          ),
+          h('div',{className:'albar'},
+            h('span',null,`Autos en ${curT?.nombre||''}:`),
+            h('div',{className:'alpips'},[0,1,2].map(i=>h('div',{key:i,className:`alpip${i<autoUsed?(autoBanned?' ban':' used'):''}`}))),
+            h('span',{style:{color:autoBanned?'var(--dg)':'var(--tx3)'}},autoBanned?'⛔ Límite alcanzado':`${AUTO_LIMIT-autoUsed} auto${AUTO_LIMIT-autoUsed!==1?'s':''} disponible${AUTO_LIMIT-autoUsed!==1?'s':''}`)
+          ),
+          h(FechaTabs,null),h(CdBanner,null),
+          loading?h('div',{className:'empty'},h('span',{className:'spin'}),'Cargando...')
+          :partidos.length===0?h('div',{className:'empty'},h('div',{className:'empty-ico'},'📋'),h('p',null,'El Admin VIP debe cargar los partidos.'))
+          :h('div',{className:'ptbl'},
+              h('div',{className:'ptblh',style:{gridTemplateColumns:'1fr 110px 100px 80px'}},h('span',{style:{textAlign:'left'}},'Partido'),h('span',null,'Pronóstico'),h('span',null,'Guardado'),h('span',null,'Real')),
+              partidos.map(p=>{
+                const pred=myPreds[p.id];
+                let saved=h('span',{style:{color:'var(--tx3)',fontSize:11,fontWeight:600}},'—');
+                if(pred){if(pred.es_blanco||misSinPts.has(user.id+'|'+curT.clave+'|'+curF))saved=h('span',{className:'sblank'},'SIN PTS');else if(pred.es_auto)saved=h('span',{className:'sauto'},`${pred.goles_local}-${pred.goles_visitante} 🎲`);else saved=h('span',{className:'ssaved'},`${pred.goles_local}-${pred.goles_visitante}`);}
+                return h('div',{key:p.id,className:'prow',style:{gridTemplateColumns:'1fr 110px 100px 80px'}},
+                  h('div',{className:'eqs'},
+                    h(ShieldImg,{nombre:p.equipo_local,size:26}),h('span',{className:'eql'},p.equipo_local),h('span',{className:'vs'},'vs'),h('span',{className:'eqv'},p.equipo_visitante),h(ShieldImg,{nombre:p.equipo_visitante,size:26}),
+                    isClosed&&h('span',{className:'lkico'},'🔒'),
+                    p.horario&&h('span',{style:{display:'block',width:'100%',fontSize:11,color:'var(--tx3)',fontWeight:600,marginTop:2}},'🕒 '+fmtDate(p.horario))
+                  ),
+                  h('div',{className:'cc'},h('input',{className:'si',type:'number',min:0,max:9,placeholder:'0',disabled:!!isClosed,value:inputs[p.id+'_l']??'',onChange:e=>setInputs(prev=>({...prev,[p.id+'_l']:e.target.value}))}),h('span',{className:'sp'},'-'),h('input',{className:'si',type:'number',min:0,max:9,placeholder:'0',disabled:!!isClosed,value:inputs[p.id+'_v']??'',onChange:e=>setInputs(prev=>({...prev,[p.id+'_v']:e.target.value}))})),
+                  h('div',{className:'cc'},saved),
+                  h('div',{className:'cc'},p.goles_local!=null?h('span',{className:'ssaved',style:{color:'var(--ac)'}},`${p.goles_local}-${p.goles_visitante}`):h('span',{style:{color:'var(--tx3)',fontSize:11,fontWeight:600}},'—'))
+                );
+              })
+            ),
+          h('div',{className:'ab'},h('button',{className:'bsave',onClick:saveAll,disabled:!!isClosed},'💾 Guardar'),h('button',{className:'brnd',onClick:fillRandom,disabled:!!isClosed},'🎲 Aleatorio'),h('button',{className:'bol',onClick:()=>setInputs({})},'✕ Limpiar'))
+        ),
+
+        // ══ ESTADÍSTICAS ══
+        page==='stats'&&h('div',{className:'pg'},
+          h('div',{className:'stitle'},'ESTADÍSTICAS'),h('div',{className:'ssub'},'Puntos, aciertos de partido y de goles'),
+          h('div',{className:'filter-label'},'Filtrar por torneo'),
+          h('div',{className:'filter-row'},h('button',{className:`ftab${!statsT?' on':''}`,onClick:()=>setStatsT(null)},'Todos'),torneos.map(t=>h('button',{key:t.id,className:`ftab${statsT===t.clave?' on':''}`,style:{display:'inline-flex',alignItems:'center',gap:5},onClick:()=>setStatsT(t.clave)},h(TorneoIcon,{icono:t.icono,size:14}),t.nombre))),
+          statsT&&h('div',null,h('div',{className:'filter-label',style:{marginTop:8}},'Filtrar por fecha'),h('div',{className:'filter-row'},h('button',{className:`ftab${statsF===null?' on':''}`,onClick:()=>setStatsF(null)},'Todas'),Array.from({length:torneos.find(t=>t.clave===statsT)?.total_fechas||14},(_,i)=>i+1).map(f=>h('button',{key:f,className:`ftab${statsF===f?' on':''}`,onClick:()=>setStatsF(f)},`${torneos.find(t=>t.clave===statsT)?.label_fecha||'F'} ${f}`)))),
+          misGrupos.length>0&&h(GrupoFilterTabs,{current:activeGrupo,onChange:chooseGrupo}),
+          h('div',{className:'divider'}),
+          h('div',{className:'info-box',style:{background:'#f0fdf4',border:'1px solid #86efac',borderRadius:10,padding:'9px 14px',marginBottom:12,fontSize:11,lineHeight:1.7}},
+            h('strong',{style:{color:'var(--ac)'}},'Sistema de puntos: '),
+            '🟡 4 pts (exacto, 4 goles o más entre ambos)  🟢 2 pts (exacto, 3 goles o menos)  🔵 1 pt (solo ganador o empate)  🔴 0 pts'
+          ),
+          statsData.length===0?h('div',{className:'empty'},h('div',{className:'empty-ico'},'📊'),h('p',null,'Sin datos todavía.'))
+          :h(React.Fragment,null,
+            h(ZoomControl,{zoom:statsZoom,setZoom:setStatsZoom}),
+            h('div',{className:'stbl',style:{zoom:statsZoom+'%'}},h('table',null,
+              h('thead',null,h('tr',null,h('th',null,'Puesto'),h('th',null,'Participante'),h('th',{className:'c'},'Pts'),h('th',null,'Acierto Partido'),h('th',null,'Acierto Goles'))),
+              h('tbody',null,(()=>{let rank=0,prevPts=null;return statsData.map((u,i)=>{
+                if(u.pts!==prevPts){rank++;prevPts=u.pts;}
+                const pctP=u.total>0?Math.round(u.aP/u.total*100):0,pctG=u.total>0?Math.round(u.aG/u.total*100):0;
+                const esVos=u.nombre===(activeGrupo?(user.nombre_real||user.nombre):displayName(user));
+                return h('tr',{key:u.nombre,className:i%2===1?'stbl-alt':''},
+                  h('td',null,h('span',{style:{fontWeight:800,color:'var(--tx2)',whiteSpace:'nowrap'}},ordinalPuesto(rank))),
+                  h('td',null,h('div',{style:{display:'flex',alignItems:'center',gap:8}},h(Avatar,{nombre:u.nombre,nreal:u.nombre,equipo:u.equipo,size:26}),h('span',{style:{fontWeight:esVos?800:700,fontSize:13,color:esVos?'var(--ac)':'var(--tx)'}},u.nombre,esVos&&h('span',{style:{fontSize:10,color:'var(--ac)',marginLeft:6}},'(vos)')))),
+                  h('td',{className:'c'},h('span',{className:'pts-n'},u.pts)),
+                  h('td',null,h('div',{className:'pct-row'},h('div',{className:'pct-bar'},h('div',{className:'pct-fill',style:{width:pctP+'%',background:'var(--lo)'}})),h('span',{className:'pct-txt'},`${u.aP}/${u.total} (${pctP}%)`))),
+                  h('td',null,h('div',{className:'pct-row'},h('div',{className:'pct-bar'},h('div',{className:'pct-fill',style:{width:pctG+'%',background:'var(--ac)'}})),h('span',{className:'pct-txt'},`${u.aG}/${u.total} (${pctG}%)`)))
+                );
+              });})())
+            ))
+        )),
+
+        // ══ COMPARATIVA (estilo Picci Prode) ══
+        page==='compare'&&h('div',{className:'pg'},
+          h('div',{className:'stitle'},'COMPARATIVA'),
+          h('div',{className:'ssub'},'Todos los pronósticos de cada fecha'),
+          h(FechaTabs,null),
+          misGrupos.length>0&&h(GrupoFilterTabs,{current:activeGrupo,onChange:chooseGrupo}),
+          h('div',{className:'divider'}),
+          !isClosed&&h('div',{style:{background:'#fff8e6',border:'1px solid #f5d982',borderRadius:10,padding:'10px 14px',marginBottom:12,fontSize:12,fontWeight:600,color:'#8a6d1f'}},
+            '🔒 La fecha todavía no cerró — por ahora solo ves tus propios pronósticos. Los del resto de los participantes se van a poder ver una vez que cierre la fecha.'
+          ),
+          h('div',{style:{background:'#f0fdf4',border:'1px solid #86efac',borderRadius:10,padding:'10px 14px',marginBottom:12,lineHeight:1.8,fontSize:11}},
+            h('div',{style:{fontWeight:700,color:'var(--ac)',marginBottom:3,fontSize:12}},'📊 Cómo se calculan los puntos:'),
+            h('div',{style:{display:'flex',flexWrap:'wrap',gap:'4px 18px'}},
+              h('span',null,'🟡 ',h('b',null,'4 pts'),' — Resultado exacto + 3 o más goles'),
+              h('span',null,'🟢 ',h('b',null,'2 pts'),' — Resultado exacto (2 goles o menos)'),
+              h('span',null,'🔵 ',h('b',null,'1 pt'),' — Solo acertó el ganador'),
+              h('span',null,'🔴 ',h('b',null,'0 pts'),' — No acertó'),
+              h('span',null,'🎲 Aleatorio automático'),
+              h('span',null,'✗ Sin puntaje (límite de autos superado)')
+            )
+          ),
+          partidos.length===0?h('div',{className:'empty'},h('p',null,'No hay partidos.'))
+          :h(React.Fragment,null,
+          h(ZoomControl,{zoom:compareZoom,setZoom:setCompareZoom}),
+          h('div',{className:'compare-wrap',style:{zoom:compareZoom+'%'}},
+            h('table',{className:'compare-tbl'},
+              // Header row 1: partido names
+              h('thead',null,
+                h('tr',null,
+                  h('th',null,'Puesto'),
+                  h('th',null,'Participante'),
+                  h('th',{style:{minWidth:60,textAlign:'center'}},'Total'),
+                  partidos.map(p=>h('th',{key:p.id,style:{textAlign:'center',minWidth:80}},
+                    h('div',{className:'match-header'},
+                      h('div',{className:'match-teams'},
+                        h(ShieldImg,{nombre:p.equipo_local,size:34}),
+                        h('span',null,' vs '),
+                        h(ShieldImg,{nombre:p.equipo_visitante,size:34})
+                      ),
+                      p.goles_local!=null&&h('div',{style:{fontSize:13,fontWeight:700,letterSpacing:1}},`${p.goles_local} - ${p.goles_visitante}`)
+                    )
+                  ))
+                )
+              ),
+              h('tbody',null,(()=>{
+                const visibleUsers=isClosed?allUsers:allUsers.filter(u=>u.id===user.id);
+                const withPts=visibleUsers.map(u=>({u,pts:partidos.reduce((a,p)=>{const pred=allPreds.find(pr=>pr.partido_id===p.id&&pr.usuario_id===u.id);if(!pred||sinPtsCmp(pred)||p.goles_local==null)return a;return a+(calcPts(pred,p)||0);},0)}));
+                withPts.sort((a,b)=>b.pts-a.pts);
+                let rank=0,prevPts=null;
+                return withPts.map(({u,pts:userPts})=>{
+                  if(userPts!==prevPts){rank++;prevPts=userPts;}
+                  return h('tr',{key:u.id},
+                    h('td',null,h('span',{style:{fontWeight:800,color:'var(--tx2)',fontSize:11,whiteSpace:'nowrap'}},ordinalPuesto(rank))),
+                    h('td',null,
+                      h('div',{style:{display:'flex',alignItems:'center',gap:6}},
+                        h(Avatar,{nombre:u.nombre,nreal:u.nombre_real,equipo:u.equipo_favorito,size:22}),
+                        h('span',{style:{fontSize:12,fontWeight:700}},activeGrupo?(u.nombre_real||u.nombre):displayName(u),u.id===user.id&&h('span',{style:{fontSize:9,color:'var(--ac)',marginLeft:4}},'⭐'))
+                      )
+                    ),
+                    h('td',{style:{textAlign:'center'}},h('span',{style:{fontFamily:"'Bebas Neue'",fontSize:18,color:'var(--ac)'}},userPts)),
+                    partidos.map(p=>{
+                      const pred=allPreds.find(pr=>pr.partido_id===p.id&&pr.usuario_id===u.id);
+                      if(!pred)return h('td',{key:p.id,style:{textAlign:'center'}},h('span',{style:{color:'var(--tx3)',fontSize:12}},'—'));
+                      if(sinPtsCmp(pred))return h('td',{key:p.id,style:{textAlign:'center'}},h('div',{className:'pred-cell'},h('div',{className:'pred-badge blank'},'✗ sin pts')));
+                      const pts=p.goles_local!=null?calcPts(pred,p):null;
+                      const pc=pCls(pts);
+                      return h('td',{key:p.id,style:{textAlign:'center'}},
+                        h('div',{className:'pred-cell'},
+                          h('div',{className:'pred-score',style:{color:pts===4?'var(--gold)':pts===2?'var(--ac)':pts===1?'var(--lo)':pts===0?'var(--dg)':'var(--tx)'}},`${pred.goles_local}-${pred.goles_visitante}`),
+                          pred.es_auto?h('div',{className:'pred-badge auto'},'🎲 auto')
+                            :pts!==null?h('div',{className:`pred-badge ${pc}`},`${pts} pt${pts!==1?'s':''}`)
+                            :null
+                        )
+                      );
+                    })
+                  );
+                })
+              })()),
+              h('tfoot',null,h('tr',null,
+                h('td',null,'TOTAL POR FECHA'),
+                h('td',null,''),
+                partidos.map(p=>{
+                  return h('td',{key:p.id},
+                    p.goles_local!=null
+                      ? h('span',{style:{fontFamily:"'Bebas Neue'",fontSize:15,color:'#fff',letterSpacing:1}},`${p.goles_local}-${p.goles_visitante}`)
+                      : h('span',{style:{fontSize:10,color:'rgba(255,255,255,.5)'}},'Sin resultado')
+                  );
+                })
+              ))
+            )
+          )
+        )
+      ),
+
+        // ══ CAMPEONES ══
+        page==='campeones'&&h('div',{className:'pg'},
+          h('div',{className:'stitle'},'TABLA DE CAMPEONES'),h('div',{className:'ssub'},'Podio por temporada'),
+          h('div',{className:'filter-label'},'Filtrar por torneo'),h('div',{className:'filter-row'},h('button',{className:`ftab${!champFilterT?' on':''}`,onClick:()=>setChampFilterT(null)},'Todos'),torneos.map(t=>h('button',{key:t.id,className:`ftab${champFilterT===t.clave?' on':''}`,style:{display:'inline-flex',alignItems:'center',gap:5},onClick:()=>setChampFilterT(t.clave)},h(TorneoIcon,{icono:t.icono,size:14}),t.nombre))),
+          champYears.length>0&&h('div',null,h('div',{className:'filter-label',style:{marginTop:8}},'Filtrar por año'),h('div',{className:'filter-row'},h('button',{className:`ftab${!champFilterY?' on':''}`,onClick:()=>setChampFilterY(null)},'Todos'),champYears.map(y=>h('button',{key:y,className:`ftab${champFilterY===y?' on':''}`,onClick:()=>setChampFilterY(y)},y)))),
+          h('div',{className:'divider'}),
+          isVip&&h('button',{className:'bvip',style:{marginBottom:14},onClick:()=>{setChampForm({nombre:'',torneo_id:'',primer_id:'',segundo_id:'',tercer_id:'',primer_pts:0,segundo_pts:0,tercer_pts:0,anio:new Date().getFullYear()});setChampEditId(null);setShowChamp(true);}},
+            '+ Registrar Temporada'),
+          filteredChamps.length===0?h('div',{className:'empty'},h('div',{className:'empty-ico'},'🏆'),h('p',null,'Sin temporadas para los filtros seleccionados.'))
+          :h('div',{className:'champ-grid'},filteredChamps.map(t=>h('div',{key:t.id,className:'champ-card'},
+              h('div',{className:'champ-hd'},h('span',{style:{fontSize:18}},h(TorneoIcon,{icono:t.torneos?.icono,size:20})),h('div',null,h('div',{className:'champ-hd-title'},t.nombre),h('div',{style:{fontSize:11,color:'rgba(255,255,255,.7)',fontWeight:600}},`${t.torneos?.nombre||''} ${t.anio?'· '+t.anio:''}`))),
+              [{pos:'🥇',u:t.u1,pts:t.primer_pts},{pos:'🥈',u:t.u2,pts:t.segundo_pts},{pos:'🥉',u:t.u3,pts:t.tercer_pts}].filter(r=>r.u?.nombre)
+              .map((r,i)=>h('div',{key:i,className:'champ-row'},h('span',{className:'champ-pos'},r.pos),h('span',{className:'champ-name'},displayName(r.u)),h('span',{className:'champ-pts'},`${r.pts} pts`))),
+              isVip&&h('div',{style:{display:'flex',gap:6,marginTop:10}},
+                h('button',{className:'bedl',style:{fontSize:11,padding:'5px 10px'},onClick:()=>{setChampForm({nombre:t.nombre,torneo_id:t.torneo_id||'',primer_id:t.primer_id||'',segundo_id:t.segundo_id||'',tercer_id:t.tercer_id||'',primer_pts:t.primer_pts||0,segundo_pts:t.segundo_pts||0,tercer_pts:t.tercer_pts||0,anio:t.anio||new Date().getFullYear()});setChampEditId(t.id);setShowChamp(true);}},'✏️ Editar'),
+                h('button',{className:'bdel',style:{fontSize:11,padding:'5px 10px'},onClick:()=>deleteChampion(t.id,t.nombre)},'🗑️ Eliminar')
+              )
+            )))
+        ),
+
+        // ══ GRUPOS — PRIVADOS ══
+        page==='grupos'&&h('div',{className:'pg'},
+          h('div',{className:'stitle'},'GRUPOS / PRODES'),
+          h('div',{className:'ssub'},'Tus grupos privados de pronósticos'),
+          h('div',{className:'grupos-actions'},
+            h('button',{className:'bsave',onClick:()=>{setGrupoMode('create');setGrupoForm({nombre:'',descripcion:'',codigo:'',joinNombre:'',joinCodigo:''});setGrupoErr('');setShowGrupoM(true);}},'+ Crear Grupo'),
+            h('button',{className:'brnd',onClick:()=>{setGrupoMode('join');setGrupoForm({nombre:'',descripcion:'',codigo:'',joinNombre:'',joinCodigo:''});setGrupoErr('');setJoinCandidatos([]);setShowGrupoM(true);}},
+              '🔑 Unirse con Código')
+          ),
+          misGrupos.length===0?h('div',{className:'empty'},h('div',{className:'empty-ico'},'👥'),h('p',null,'Todavía no pertenecés a ningún grupo.'),h('p',null,'Creá uno nuevo o pedile el código al creador.'))
+          :h('div',{className:'mis-grupos-list'},
+              misGrupos.map(g=>h('div',{key:g.id,className:'mg-card'},
+                h('div',{className:'mg-icon'},'👥'),
+                h('div',{style:{flex:1,minWidth:0}},
+                  h('div',{className:'mg-name'},g.nombre),
+                  h('div',{className:'mg-role'},g.isAdmin?'👑 Creador / Admin':'Miembro'),
+                  g.isAdmin&&h('div',{className:'mg-code'},'🔑 Código: ',h('b',null,g.codigo))
+                ),
+                h('div',{className:'mg-actions'},
+                  h('button',{className:'bol',style:{padding:'4px 10px',fontSize:11},onClick:()=>{setChatScope(g.id);setPage('chat');}},
+                    '💬 Chat'),
+                  h('button',{className:'bedl',onClick:async()=>{await loadGrupoMembers(g.id);setCurrentGrupo(g);setResetTorneoGrupo('');setShowGrupoMembers(true);}},
+                    '👤 Miembros'),
+                  g.isAdmin&&h('button',{className:'bdel',onClick:()=>deleteGrupo(g.id,g.nombre)},'🗑 Eliminar'),
+                  h('button',{className:'bdel',onClick:()=>leaveGrupo(g.id,g.nombre)},'🚪 Salir')
+                )
+              ))
+            )
+        ),
+
+        // ══ REGLAMENTO ══
+        page==='reglamento'&&h('div',{className:'pg'},
+          h('div',{className:'stitle'},'REGLAMENTO'),h('div',{className:'ssub'},'Reglas y sistema de puntos del prode'),
+          isVip&&!regEdit&&h('button',{className:'bedl',style:{marginBottom:12},onClick:()=>{setRegDraft(regTxt);setRegEdit(true);}},'✏ Editar Reglamento'),
+          regEdit&&h('div',{style:{marginBottom:14}},h('textarea',{className:'mta',style:{height:280,marginBottom:8},value:regDraft,onChange:e=>setRegDraft(e.target.value)}),h('div',{className:'ab'},h('button',{className:'bsave',onClick:saveReglamento},'💾 Guardar'),h('button',{className:'bol',onClick:()=>setRegEdit(false)},'Cancelar'))),
+          !regEdit&&h('div',{className:'reg-body',dangerouslySetInnerHTML:{__html:'<p>'+renderMd(regTxt)+'</p>'}})
+        ),
+
+        // ══ CHAT ══
+        page==='chat'&&h('div',{className:'pg'},
+          h('div',{className:'stitle'},'CHAT'),
+          h('div',{className:'ssub'},chatScope?`Chat: ${misGrupos.find(g=>g.id===chatScope)?.nombre||''}`:'🌍 Chat General (todos los usuarios)'),
+          h('div',{className:'filter-row',style:{marginBottom:12}},
+            h('div',{className:'filter-label',style:{width:'100%',marginBottom:5}},'Elegí el chat:'),
+            h('button',{className:`ftab${!chatScope?' on':''}`,onClick:()=>setChatScope(null)},'🌍 General',unreadCounts.general>0&&h('span',{className:'chat-badge'},unreadCounts.general)),
+            misGrupos.map(g=>h('button',{key:g.id,className:`ftab${chatScope===g.id?' on':''}`,onClick:()=>setChatScope(g.id)},`👥 ${g.nombre}`,unreadCounts[g.id]>0&&h('span',{className:'chat-badge'},unreadCounts[g.id])))
+          ),
+          h('div',{className:'chat-wrap'},
+            h('div',{className:'chat-msgs',ref:chatRef},
+              chatMsgs.length===0&&h('div',{className:'empty'},h('p',null,'Sin mensajes. ¡Sé el primero!')),
+              chatMsgs.map(msg=>{
+                const isMe=(!isVip&&msg.usuario_id===user.id)||(isVip&&!msg.usuario_id);
+                const uName=!msg.usuario_id?'Admin 👑':displayName(msg.usuarios);
+                const quoted=msg.reply_to?chatMsgs.find(m=>String(m.id)===String(msg.reply_to)):null;
+                const quotedName=quoted?(!quoted.usuario_id?'Admin 👑':displayName(quoted.usuarios)):null;
+                return h('div',{key:msg.id,className:`chat-msg${isMe?' mine':''}`},
+                  h('div',{className:'chat-av',style:{background:!msg.usuario_id?'var(--vip)':msg.usuario_id===user.id?'var(--ac)':'var(--lo)'}},
+                    !msg.usuario_id?'👑':(uName[0]?.toUpperCase()||'?')
+                  ),
+                  h('div',{className:'chat-bub'},
+                    h('div',{className:'chat-un',style:{color:!msg.usuario_id?'var(--vip)':''}},uName),
+                    quoted&&h('div',{className:'chat-quote'},h('div',{className:'chat-quote-name'},quotedName),h('div',{className:'chat-quote-txt'},quoted.texto)),
+                    !quoted&&msg.reply_to&&h('div',{className:'chat-quote'},h('div',{className:'chat-quote-txt',style:{fontStyle:'italic'}},'Mensaje original no disponible')),
+                    h('div',{className:'chat-txt'},msg.texto),
+                    h('div',{className:'chat-msg-foot'},
+                      h('div',{className:'chat-ts'},fmtTime(msg.created_at)),
+                      h('button',{className:'chat-reply-btn',onClick:()=>setReplyTo(msg)},'↩ Responder')
+                    )
+                  )
+                );
+              })
+            ),
+            replyTo&&h('div',{className:'chat-replying'},
+              h('div',{className:'chat-replying-info'},
+                h('div',{className:'chat-quote-name'},'Respondiendo a ',!replyTo.usuario_id?'Admin 👑':displayName(replyTo.usuarios)),
+                h('div',{className:'chat-quote-txt'},replyTo.texto)
+              ),
+              h('button',{className:'chat-replying-x',onClick:()=>setReplyTo(null)},'✕')
+            ),
+            h('div',{className:'chat-inp-row'},
+              h('input',{className:'chat-inp',value:chatTxt,placeholder:isVip?'Escribí como Admin...':'Escribí un mensaje...',maxLength:500,onChange:e=>setChatTxt(e.target.value),onKeyDown:e=>e.key==='Enter'&&!e.shiftKey&&sendChat()}),
+              h('button',{className:'chat-send',onClick:sendChat,disabled:chatBusy||!chatTxt.trim()},'Enviar')
+            )
+          ),
+          h('button',{className:'bol',onClick:loadChat},'🔄 Actualizar')
+        ),
+
+        // ══ VIP PANEL ══
+        page==='vip'&&isVip&&h('div',{className:'pg'},
+          h('div',{className:'stitle',style:{color:'#d9aefb'}},'👑 PANEL ADMIN VIP'),
+          h('div',{className:'ssub',style:curT?{display:'flex',alignItems:'center',gap:6}:{}},curT?h(React.Fragment,null,h(TorneoIcon,{icono:curT.icono,size:16}),curT.nombre):'← Seleccioná un torneo del menú lateral'),
+          !curT&&h('div',{style:{background:'#f6edfc',border:'1px solid rgba(106,26,154,.3)',borderRadius:10,padding:'18px',textAlign:'center',color:'var(--vip)',fontWeight:700,fontSize:14,marginTop:12}},'👈 Elegí un torneo del menú lateral para comenzar a administrar'),
+          curT&&h(FechaTabs,null),
+          curT&&h('div',{className:'ab',style:{marginBottom:14}},
+            h('button',{className:'bvip',onClick:()=>{setAddFCount(1);setShowAddF(true);}},'+ Agregar Fechas'),
+            h('button',{className:'bdanger',onClick:deleteFecha},`✕ Eliminar ${curT?.label_fecha||'Fecha'} ${curF}`)
+          ),
+          curT&&h('div',{className:'vsec'},
+            h('h4',null,'👁 Visibilidad para Usuarios'),
+            h('div',{style:{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}},
+              h('span',{style:{fontSize:12,color:'var(--tx2)',fontWeight:600}},curT.visible!==false?'✅ Visible para todos los usuarios':'🚫 Oculto para los usuarios (vos igual lo seguís viendo)'),
+              h('button',{className:'bedl',onClick:async()=>{const nuevoValor=!(curT.visible!==false);const {error}=await db.from('torneos').update({visible:nuevoValor}).eq('id',curT.id);if(error){showT('❌ '+error.message,'error');return;}setTorneos(prev=>prev.map(t=>t.id===curT.id?{...t,visible:nuevoValor}:t));setCurT(prev=>({...prev,visible:nuevoValor}));showT(nuevoValor?'✓ Torneo visible para todos':'✓ Torneo oculto para los usuarios','success');}},curT.visible!==false?'Ocultar':'Mostrar')
+            )
+          ),
+          curT&&h('div',{className:'vsec'},
+            h('h4',null,'⏰ Horario de Cierre'),
+            h('div',{style:{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}},
+              h('span',{style:{fontSize:12,color:'var(--tx2)',fontWeight:600}},fechaObj?.deadline?h('span',null,'Actual: ',h('strong',{style:{color:'var(--ac)'}},fmtDate(fechaObj.deadline))):h('span',{style:{color:'var(--tx3)'}},'Sin horario')),
+              h('button',{className:'bedl',onClick:()=>{setDlVal(dtLocal(fechaObj?.deadline));setShowDl(true);}},fechaObj?.deadline?'Editar':'Configurar')
+            )
+          ),
+          curT&&h('div',{className:'vsec'},
+            h('h4',null,'🎲 Renovar Randoms'),
+            h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:10}},'Le devuelve a cada usuario elegido sus 3 randoms disponibles para este torneo en la tabla general (las tablas de cada grupo las maneja su admin). Si no elegís a nadie de la lista, se renuevan para TODOS los usuarios.'),
+            h('div',{style:{display:'flex',gap:8,marginBottom:8,flexWrap:'wrap'}},
+              h('button',{className:'bol',style:{fontSize:11},onClick:()=>setResetSelUsers(adminUsers.map(u=>u.id))},'Seleccionar todos'),
+              h('button',{className:'bol',style:{fontSize:11},onClick:()=>setResetSelUsers([])},'Deseleccionar todos')
+            ),
+            h('div',{className:'reset-user-list'},
+              adminUsers.map(u=>h('label',{key:u.id,className:'reset-user-row'},
+                h('input',{type:'checkbox',checked:resetSelUsers.includes(u.id),onChange:e=>setResetSelUsers(prev=>e.target.checked?[...prev,u.id]:prev.filter(id=>id!==u.id))}),
+                h('span',null,u.nombre)
+              ))
+            ),
+            h('div',{className:'ab',style:{marginTop:10}},
+              h('button',{className:'bvip',onClick:()=>resetRandomsVip(false)},`🎲 Renovar en ${curT.nombre}`),
+              h('button',{className:'bdanger',onClick:()=>resetRandomsVip(true)},'🎲 Renovar en TODOS los torneos')
+            )
+          ),
+          curT&&h('div',{className:'vsec'},
+            h('h4',null,'📋 Partidos de esta Fecha'),
+            h('div',{style:{background:'var(--sf2)',border:'1px solid var(--bd)',borderRadius:9,padding:'12px',marginBottom:11}},
+              h('div',{style:{fontSize:12,color:'var(--tx2)',marginBottom:7,fontWeight:700}},`🤖 API-Football ${hasApi?'✅':'— torneo manual'}`),
+              hasApi&&h('div',null,
+                h('div',{style:{display:'flex',gap:7,marginBottom:7,flexWrap:'wrap'}},
+                  h('div',{style:{flex:'0 0 85px'}},h('label',{className:'mlbl'},'Temporada'),h('input',{className:'mi',style:{marginBottom:0},placeholder:'2025',value:apiSeason,onChange:e=>setApiSeason(e.target.value)})),
+                  h('div',{style:{flex:1,minWidth:140}},h('label',{className:'mlbl'},'Ronda'),h('input',{className:'mi',style:{marginBottom:0},placeholder:ROUND_HINTS[curT?.clave]||'',value:apiRound,onChange:e=>setApiRound(e.target.value)}))
+                ),
+                apiSt&&h('div',{className:`api-st ${apiSt}`},h('div',{className:`api-dot ${apiSt}`}),apiSt==='loading'?'Buscando...':apiSt==='ok'?'Cargados ✓':apiMsg),
+                h('button',{className:'bvip',onClick:fetchApiPartidos,disabled:apiSt==='loading'},apiSt==='loading'?h('span',null,h('span',{className:'spin'}),'...'):'🤖 Traer Partidos')
+              )
+            ),
+            partidos.length===0?h('div',{style:{color:'var(--tx3)',fontSize:12,fontWeight:600}},'Sin partidos.')
+            :partidos.map(p=>h('div',{key:p.id,className:'pvr'},
+                h('div',{className:'eqs',style:{flex:1}},h(ShieldImg,{nombre:p.equipo_local,size:22}),h('span',{className:'eql'},p.equipo_local),h('span',{className:'vs'},'vs'),h('span',{className:'eqv'},p.equipo_visitante),h(ShieldImg,{nombre:p.equipo_visitante,size:22}),h('span',{style:{display:'block',width:'100%',fontSize:11,color:'var(--tx3)',fontWeight:600,marginTop:2}},p.horario?'🕒 '+fmtDate(p.horario):'⚠ Sin horario')),
+                h('button',{className:'bedl',onClick:()=>{setEditP({id:p.id,local:p.equipo_local,visitante:p.equipo_visitante,horario:dtLocal(p.horario)});setPmErr('');setShowPM(true);}},'✏'),
+                h('button',{className:'bdel',onClick:()=>deletePartido(p.id)},'✕')
+              )),
+            h('button',{className:'bvip',style:{marginTop:10},onClick:()=>{setEditP({local:'',visitante:'',horario:''});setPmErr('');setShowPM(true);}},'+ Agregar Manualmente')
+          ),
+          curT&&h('div',{className:'vsec'},
+            h('h4',null,'⚽ Resultados Reales'),
+            partidos.length===0?h('div',{style:{color:'var(--tx3)',fontSize:12,fontWeight:600}},'Sin partidos.')
+            :h('div',null,
+                h('div',{className:'ptbl'},
+                  h('div',{className:'ptblh',style:{gridTemplateColumns:'1fr 130px'}},h('span',{style:{textAlign:'left'}},'Partido'),h('span',null,'Real')),
+                  partidos.map(p=>h('div',{key:p.id,className:'prow',style:{gridTemplateColumns:'1fr 130px'}},
+                    h('div',{className:'eqs'},h(ShieldImg,{nombre:p.equipo_local,size:20}),h('span',{className:'eql'},p.equipo_local),h('span',{className:'vs'},'vs'),h('span',{className:'eqv'},p.equipo_visitante),h(ShieldImg,{nombre:p.equipo_visitante,size:20})),
+                    h('div',{className:'cc'},
+                      h('input',{className:'ri',type:'number',min:0,max:30,placeholder:'0',value:realInp[p.id+'_l']??(p.goles_local!=null?p.goles_local:''),onChange:e=>setRealInp(prev=>({...prev,[p.id+'_l']:e.target.value}))}),
+                      h('span',{className:'sp',style:{color:'var(--vip)'}},'-'),
+                      h('input',{className:'ri',type:'number',min:0,max:30,placeholder:'0',value:realInp[p.id+'_v']??(p.goles_visitante!=null?p.goles_visitante:''),onChange:e=>setRealInp(prev=>({...prev,[p.id+'_v']:e.target.value}))})
+                    )
+                  ))
+                ),
+                h('button',{className:'bvip',style:{marginTop:10},onClick:saveReal},'💾 Guardar Resultados')
+              )
+          )
+        ),
+
+        // ══ ADMIN USUARIOS ══
+        page==='admin_users'&&isVip&&h('div',{className:'pg'},
+          h('div',{className:'stitle',style:{color:'#d9aefb'}},'👤 PARTICIPANTES'),
+          h('div',{className:'ssub'},'Todos los usuarios registrados'),
+          adminUsers.length===0?h('div',{className:'empty'},h('p',null,'Sin usuarios.'))
+          :h('div',{className:'admin-tbl'},
+              h('table',null,
+                h('thead',null,h('tr',null,h('th',null,'Usuario'),h('th',null,'Nombre'),h('th',null,'Email'),h('th',null,'Equipo'))),
+                h('tbody',null,adminUsers.map(u=>h('tr',{key:u.id},
+                  h('td',null,h('div',{style:{display:'flex',alignItems:'center',gap:7}},h(Avatar,{nombre:u.nombre,nreal:u.nombre_real,equipo:u.equipo_favorito,size:24}),h('span',{style:{fontWeight:700,color:'var(--tx)'}},u.nombre))),
+                  h('td',null,h('span',{style:{color:'var(--tx)',fontWeight:600}},u.nombre_real||h('span',{style:{color:'var(--tx3)'}},'-'))),
+                  h('td',null,h('span',{style:{color:'var(--lo)',fontWeight:600}},u.email||h('span',{style:{color:'var(--tx3)'}},'-'))),
+                  h('td',null,teamLabel(EQUIPOS_ARG.find(e=>e.k===u.equipo_favorito)?.n)||h('span',{style:{color:'var(--tx3)'}},'-'))
+                )))
+              )
+            )
+        ),
+
+        // ══ ADMIN: VER GRUPOS ══
+        page==='admin_grupos'&&isVip&&h('div',{className:'pg'},
+          h('div',{className:'stitle',style:{color:'#d9aefb'}},'👥 GRUPOS'),
+          h('div',{className:'ssub'},'Todos los grupos creados en la página'),
+          adminGrupos.length===0?h('div',{className:'empty'},h('p',null,'Sin grupos creados todavía.'))
+          :h('div',{className:'admin-tbl'},
+              h('table',null,
+                h('thead',null,h('tr',null,h('th',null,'Nombre'),h('th',null,'Código'),h('th',null,'Creado por'),h('th',null,'Miembros'),h('th',null,'Descripción'),h('th',null,''))),
+                h('tbody',null,adminGrupos.map(g=>h('tr',{key:g.id},
+                  h('td',null,h('span',{style:{fontWeight:700,color:'var(--tx)'}},g.nombre)),
+                  h('td',null,h('span',{style:{fontFamily:"'Bebas Neue'",fontSize:15,letterSpacing:1,color:'var(--ac)'}},g.codigo)),
+                  h('td',null,h('span',{style:{color:'var(--tx2)',fontWeight:600}},g.creatorName)),
+                  h('td',null,h('span',{style:{color:'var(--tx2)'}},g.memberCount)),
+                  h('td',null,h('span',{style:{color:'var(--tx3)',fontSize:11}},g.descripcion||'-')),
+                  h('td',null,h('button',{className:'bdel',style:{padding:'4px 10px',fontSize:11},onClick:()=>deleteGrupo(g.id,g.nombre)},'🗑 Eliminar'))
+                )))
+              )
+            )
+        )
+      )
+    ),
+
+    // ════ MODALES ════
+
+    showDl&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setShowDl(false);}},
+      h('div',{className:'mdl vip-mdl'},h('h3',{style:{color:'var(--vip)'}},`⏰ Cierre — ${curT?.label_fecha||'F'} ${curF}`),h('label',{className:'mlbl'},'Fecha y hora del primer partido'),h('input',{type:'datetime-local',className:'mi',value:dlVal,onChange:e=>setDlVal(e.target.value)}),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>setShowDl(false)},'Cancelar'),h('button',{className:'btn-v',onClick:saveDeadline},'Guardar')))
+    ),
+
+    showPM&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setShowPM(false);}},
+      h('div',{className:'mdl vip-mdl'},h('h3',{style:{color:'var(--vip)'}},editP?.id?'✏ Editar Partido':'➕ Nuevo Partido'),pmErr&&h('div',{className:'mdl-err'},pmErr),h('label',{className:'mlbl'},'Equipo Local'),h('input',{type:'text',className:'mi',placeholder:'Ej: River Plate',value:editP?.local||'',onChange:e=>{setEditP(p=>({...p,local:e.target.value}));setPmErr('');}}),h('label',{className:'mlbl'},'Equipo Visitante'),h('input',{type:'text',className:'mi',placeholder:'Ej: Boca Juniors',value:editP?.visitante||'',onChange:e=>{setEditP(p=>({...p,visitante:e.target.value}));setPmErr('');},onKeyDown:e=>e.key==='Enter'&&!pmSaving&&savePartido()}),h('label',{className:'mlbl'},'Fecha y horario del partido (opcional)'),h('input',{type:'datetime-local',className:'mi',value:editP?.horario||'',onChange:e=>{setEditP(p=>({...p,horario:e.target.value}));setPmErr('');}}),h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:8}},'Los partidos se ordenan solos según este horario, del más próximo al más lejano. Si lo dejás vacío, ese partido queda al final de la lista.'),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>setShowPM(false)},'Cancelar'),h('button',{className:'btn-v',onClick:savePartido,disabled:pmSaving},pmSaving?h('span',{className:'spin'}):'Guardar')))
+    ),
+
+    showAddF&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setShowAddF(false);}},
+      h('div',{className:'mdl vip-mdl'},h('h3',{style:{color:'var(--vip)'}},'➕ Agregar Fechas'),h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:12}},`${curT?.nombre} tiene ${curT?.total_fechas} fechas actualmente.`),h('label',{className:'mlbl'},'¿Cuántas fechas agregar?'),h('input',{type:'number',className:'mi',min:1,max:50,value:addFCount,onChange:e=>setAddFCount(+e.target.value),onKeyDown:e=>e.key==='Enter'&&addFechas()}),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>setShowAddF(false)},'Cancelar'),h('button',{className:'btn-v',onClick:addFechas},`Agregar ${addFCount} fecha${addFCount!==1?'s':''}`)))
+    ),
+
+    showChamp&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'){setShowChamp(false);setChampEditId(null);}}},
+      h('div',{className:'mdl vip-mdl'},
+        h('h3',{style:{color:'var(--vip)'}},champEditId?'✏️ Editar Temporada':'🏆 Registrar Temporada'),
+        h('label',{className:'mlbl'},'Nombre'),h('input',{type:'text',className:'mi',placeholder:'Ej: Apertura 2025',value:champForm.nombre,onChange:e=>setChampForm(p=>({...p,nombre:e.target.value}))}),
+        h('label',{className:'mlbl'},'Año'),h('input',{type:'number',className:'mi',value:champForm.anio,onChange:e=>setChampForm(p=>({...p,anio:+e.target.value}))}),
+        h('label',{className:'mlbl'},'Torneo'),h('select',{className:'mse',value:champForm.torneo_id,onChange:e=>setChampForm(p=>({...p,torneo_id:e.target.value}))},h('option',{value:''},'-- Seleccioná --'),torneos.map(t=>h('option',{key:t.id,value:t.id},t.icono&&t.icono.startsWith('http')?t.nombre:`${t.icono} ${t.nombre}`))),
+        ['1°','2°','3°'].map((pos,idx)=>{const[ik,pk]=[['primer_id','primer_pts'],['segundo_id','segundo_pts'],['tercer_id','tercer_pts']][idx];return h('div',{key:idx},h('label',{className:'mlbl'},`${pos} Puesto`),h('select',{className:'mse',value:champForm[ik],onChange:e=>setChampForm(p=>({...p,[ik]:e.target.value}))},h('option',{value:''},'-- Jugador --'),allUsers.map(u=>h('option',{key:u.id,value:u.id},displayName(u)))),h('input',{type:'number',className:'mi',placeholder:'Puntos',value:champForm[pk],onChange:e=>setChampForm(p=>({...p,[pk]:+e.target.value}))}));}),
+        h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setShowChamp(false);setChampEditId(null);}},'Cancelar'),h('button',{className:'btn-v',onClick:saveChampion},champEditId?'Guardar Cambios':'Guardar'))
+      )
+    ),
+
+    // Modal: Crear / Unirse a grupo
+    showGrupoM&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'){setShowGrupoM(false);setGrupoErr('');}}},
+      h('div',{className:'mdl'},
+        grupoMode==='create'&&h('div',null,
+          h('h3',null,'👥 Crear Grupo / Prode'),
+          grupoErr&&h('div',{className:'mdl-err'},grupoErr),
+          h('label',{className:'mlbl'},'Nombre del grupo'),
+          h('input',{type:'text',className:'mi',placeholder:'Ej: Los Cracks de la Oficina',value:grupoForm.nombre,onChange:e=>{setGrupoForm(p=>({...p,nombre:e.target.value}));setGrupoErr('');}}),
+          h('label',{className:'mlbl'},'Descripción (opcional)'),
+          h('input',{type:'text',className:'mi',placeholder:'Descripción breve',value:grupoForm.descripcion,onChange:e=>setGrupoForm(p=>({...p,descripcion:e.target.value}))}),
+          h('label',{className:'mlbl'},'Código de acceso (mínimo 4 caracteres, lo elegís vos)'),
+          h('input',{type:'text',className:'mi',placeholder:'Ej: CRACKS25',value:grupoForm.codigo,maxLength:12,style:{textTransform:'uppercase',letterSpacing:2,fontFamily:"'Bebas Neue'",fontSize:18},onChange:e=>{setGrupoForm(p=>({...p,codigo:e.target.value.toUpperCase()}));setGrupoErr('');}}),
+          h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:10}},'💡 Solo vos y los que invites sabrán este código.'),
+          h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setShowGrupoM(false);setGrupoErr('');}},'Cancelar'),h('button',{className:'btn-g',onClick:createGrupo},'Crear Grupo'))
+        ),
+        grupoMode==='join'&&h('div',null,
+          h('h3',null,'🔑 Unirse a un Grupo'),
+          grupoErr&&h('div',{className:'mdl-err'},grupoErr),
+          joinCandidatos.length===0?h(React.Fragment,null,
+            h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:12}},'Pedile al creador del grupo el nombre exacto y el código de acceso.'),
+            h('label',{className:'mlbl'},'Nombre del grupo (exacto)'),
+            h('input',{type:'text',className:'mi',placeholder:'Nombre exacto del grupo',value:grupoForm.joinNombre,onChange:e=>{setGrupoForm(p=>({...p,joinNombre:e.target.value}));setGrupoErr('');}}),
+            h('label',{className:'mlbl'},'Código de acceso'),
+            h('input',{type:'text',className:'mi',placeholder:'Código del creador',value:grupoForm.joinCodigo,maxLength:12,style:{textTransform:'uppercase',letterSpacing:2,fontFamily:"'Bebas Neue'",fontSize:18},onChange:e=>{setGrupoForm(p=>({...p,joinCodigo:e.target.value.toUpperCase()}));setGrupoErr('');},onKeyDown:e=>e.key==='Enter'&&joinGrupo()}),
+            h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setShowGrupoM(false);setGrupoErr('');}},'Cancelar'),h('button',{className:'btn-g',onClick:()=>joinGrupo()},'Unirse'))
+          ):h(React.Fragment,null,
+            h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:12}},'Encontramos ',h('b',null,joinCandidatos.length),' grupos con ese mismo nombre y código. Elegí el que corresponde según quién lo creó:'),
+            h('div',{style:{display:'flex',flexDirection:'column',gap:8,marginBottom:12}},
+              joinCandidatos.map((g,i)=>h('div',{key:g.id,className:'team-btn',style:{textAlign:'left',cursor:'pointer'},onClick:()=>joinGrupo(g.id)},
+                h('div',{style:{fontWeight:700,fontSize:13}},`Opción ${i+1}`),
+                h('div',{style:{fontSize:11,color:'var(--tx3)'}},`👤 Creado por: ${g.creatorName}`,g.descripcion&&` — ${g.descripcion}`)
+              ))
+            ),
+            h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setJoinCandidatos([]);setGrupoErr('');}},'← Volver'))
+          )
+        )
+      )
+    ),
+
+    // Modal: Miembros del grupo (para el creador)
+    showGrupoMembers&&currentGrupo&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setShowGrupoMembers(false);}},
+      h('div',{className:'mdl'},
+        h('h3',null,`👥 Miembros de "${currentGrupo.nombre}"`),
+        h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:12}},`${grupoMiembros.length} miembro${grupoMiembros.length!==1?'s':''} en este grupo`),
+        h('div',{className:'mg-members-modal'},
+          grupoMiembros.map(m=>{
+            const mName=displayName(m.usuarios);
+            const isCreator=m.usuario_id===currentGrupo.creador_id;
+            const isMe=m.usuario_id===user.id;
+            return h('div',{key:m.usuario_id,className:'mg-member-row'},
+              h('div',{style:{flex:1}},
+                h('span',{style:{fontWeight:700,color:'var(--tx)'}},mName),
+                isCreator&&h('span',{style:{fontSize:10,color:'var(--vip)',marginLeft:6,fontWeight:700}},' 👑 Creador'),
+                isMe&&h('span',{style:{fontSize:10,color:'var(--ac)',marginLeft:6}},' (vos)')
+              ),
+              currentGrupo.isAdmin&&!isCreator&&!isMe&&h('button',{className:'bdel',onClick:()=>kickMember(currentGrupo.id,m.usuario_id,mName)},'Eliminar')
+            );
+          })
+        ),
+        currentGrupo.isAdmin&&h('div',{className:'vsec',style:{marginTop:14}},
+          h('h4',null,'🎲 Renovar Randoms del Grupo'),
+          h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:8}},`Le devuelve a los ${grupoMiembros.length} miembros de este grupo sus 3 randoms disponibles en el torneo que elijas. Solo cambia las tablas de este grupo; la general no se toca.`),
+          h('select',{className:'mse',value:resetTorneoGrupo,onChange:e=>setResetTorneoGrupo(e.target.value)},
+            h('option',{value:''},'-- Elegí un torneo --'),
+            torneos.map(t=>h('option',{key:t.id,value:t.clave},t.nombre))
+          ),
+          h('button',{className:'bvip',style:{marginTop:8},onClick:resetRandomsGrupo},'🎲 Renovar Randoms')
+        ),
+        h('div',{className:'mda',style:{marginTop:10}},
+          h('button',{className:'btn-c',onClick:()=>setShowGrupoMembers(false)},'Cerrar')
+        )
+      )
+    ),
+
+    // Perfil
+    showPerf&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'){setShowPerf(false);setPerfErr('');}}},
+      h('div',{className:'mdl'},
+        h('h3',null,'👤 Mi Perfil'),
+        perfErr&&h('div',{className:'mdl-err'},perfErr),
+        h('label',{className:'mlbl'},'Nombre de Usuario'),
+        h('input',{type:'text',className:'mi',placeholder:'Tu usuario',value:perfUser,maxLength:20,onChange:e=>{setPerfUser(e.target.value);setPerfErr('');}}),
+        h('div',{style:{fontSize:10,color:'var(--tx3)',marginBottom:10}},'El usuario debe ser único.'),
+        h('label',{className:'mlbl'},'Nombre y Apellido Real'),
+        h('input',{type:'text',className:'mi',placeholder:'Juan García',value:perfNReal,maxLength:60,onChange:e=>{setPerfNReal(e.target.value);setPerfErr('');}}),
+        h('label',{className:'mlbl',style:{marginBottom:10}},'Equipo Favorito'),
+        h('input',{type:'text',className:'mi',placeholder:'🔎 Buscar equipo...',value:perfTeamQ,style:{marginBottom:10},onChange:e=>setPerfTeamQ(e.target.value)}),
+        h('div',{className:'team-grid'},
+          EQUIPOS_ARG.filter(eq=>!perfTeamQ.trim()||eq.n.toLowerCase().includes(perfTeamQ.trim().toLowerCase())||(eq.lbl||'').toLowerCase().includes(perfTeamQ.trim().toLowerCase())).map(eq=>h('div',{key:eq.k,className:`team-btn${(perfTeam||user.equipo_favorito)===eq.k?' sel':''}`,onClick:()=>setPerfTeam(eq.k)},
+            h(ShieldImg,{nombre:eq.n,size:28}),
+            h('span',{style:{display:'block',marginTop:3,fontSize:10}},eq.lbl||teamLabel(eq.n))
+          ))
+        ),
+        h('div',{className:'mda',style:{marginTop:12}},
+          h('button',{className:'btn-c',onClick:()=>{setShowPerf(false);setPerfErr('');}},'Cancelar'),
+          h('button',{className:'btn-g',onClick:savePerfil},'Guardar')
+        )
+      )
+    ),
+
+    // Cambiar contraseña
+    showPass&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'){setShowPass(false);setPassErr('');}}},
+      h('div',{className:'mdl'},
+        h('h3',null,'🔑 Cambiar Contraseña'),
+        passErr&&h('div',{className:'mdl-err'},passErr),
+        h('label',{className:'mlbl'},'Contraseña actual'),h('input',{type:'password',className:'mi',value:oldP,placeholder:'••••••••',onChange:e=>{setOldP(e.target.value);setPassErr('');}}),
+        h('label',{className:'mlbl'},'Nueva contraseña'),h('input',{type:'password',className:'mi',value:newP,placeholder:'Mínimo 6 caracteres',onChange:e=>{setNewP(e.target.value);setPassErr('');}}),
+        h('label',{className:'mlbl'},'Repetir nueva contraseña'),h('input',{type:'password',className:'mi',value:newP2,placeholder:'Repetí la nueva',onChange:e=>{setNewP2(e.target.value);setPassErr('');},onKeyDown:e=>e.key==='Enter'&&changePassword()}),
+        h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setShowPass(false);setOldP('');setNewP('');setNewP2('');setPassErr('');}},'Cancelar'),h('button',{className:'btn-g',onClick:changePassword},'Cambiar'))
+      )
+    ),
+
+    toast&&h('div',{className:`toast ${toast.type}`},toast.msg)
+  );
+}

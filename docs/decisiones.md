@@ -122,3 +122,17 @@
   `randomsSinPuntos()` qué fechas aleatorias no suman en cada tabla: por usuario y torneo, cada renovación de esa tabla
   empieza una cuenta nueva de 3. La pantalla de pronósticos (contador y "SIN PTS") sigue a la tabla general.
   Las fechas que ya estaban en blanco (`es_blanco`) siguen sin sumar en todas las tablas.
+
+### D-014 — `index.html` partido en módulos ES
+- **Fecha:** 2026-11-28
+- **Estado:** Aceptada (falta probarla con sesión)
+- **Contexto:** toda la app estaba en un `index.html` de ~2.500 líneas.
+- **Decisión:** estilos en `css/estilos.css` y el script en módulos ES de `js/` (ver arquitectura), sin build ni
+  dependencias nuevas. El corte se hizo con un script, por líneas, sin cambiar código: cada declaración de nivel
+  superior pasó a `export` y cada módulo importa lo de los anteriores. `App` sigue en un solo archivo (`app.js`):
+  partirlo más exige sacar estado afuera y conviene hacerlo de a una pantalla. `APP_VERSION` pasa a
+  `window.APP_VERSION` en `index.html` (sigue con el formato que buscan las versiones viejas, para que se
+  actualicen solas) y se sube en cada cambio; antes se había quedado en `2026070922`.
+- **Verificación:** ESLint (`no-undef`) sin errores en `js/`; Firefox sin ventana carga la portada en localhost.
+  Las claves repetidas de `TEAM_ASSETS` (Flamengo, Independiente Del Valle, Blooming, Boston River) ya estaban y
+  apuntan a la misma imagen.
