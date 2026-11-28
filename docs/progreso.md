@@ -4,7 +4,7 @@
 
 ## Historial
 
-### 2026-11-28 — Randoms por grupo y lista de miembros para todos (D-013), probado en la base de pruebas
+### 2026-11-28 — Randoms por grupo y lista de miembros para todos (D-013), en producción
 - **Responsable:** Claude Code (SQL y página); Franco (SQL 26 en la base de pruebas y prueba en el navegador)
 - **Hecho:** el relleno carga siempre aleatorios y cada tabla aplica su propio límite de 3. El VIP renueva en la
   general y el admin de cada grupo, en las tablas de su grupo (tabla nueva `renovaciones_randoms`; `autos_usados`
@@ -14,7 +14,8 @@
 - **Archivos:** `sql/26-randoms-por-grupo.sql`, `public/index.html`, `docs/decisiones.md`, `docs/pendientes.md`
 - **Verificación:** `node --check` del script; prueba aparte de `randomsSinPuntos()` (sin renovación, renovación del
   grupo, de otro grupo y de la general); Franco lo probó en localhost contra la base de pruebas: funciona.
-- **Falta:** correr el SQL 26 en producción y después hacer push.
+- **Producción:** Franco corrió el SQL 26 (políticas `autos_ver`, `renov_admin_grupo`, `renov_ver`,
+  `renov_vip_general`; ya no está `autos_vip_renovar`); después push y Netlify publicó la página nueva.
 
 ### 2026-11-28 — Base de pruebas: borrado el usuario Diagclave
 - **Responsable:** Franco (SQL Editor del proyecto de pruebas), con el SQL armado por Claude Code

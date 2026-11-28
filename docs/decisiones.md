@@ -111,7 +111,7 @@
 
 ### D-013 — Randoms por grupo
 - **Fecha:** 2026-11-28
-- **Estado:** Aceptada (probada en la base de pruebas; falta producción)
+- **Estado:** Aceptada (en producción desde 2026-11-28)
 - **Contexto:** había un solo contador de 3 randoms por usuario y torneo; al pasarlo, el relleno cargaba la fecha en
   blanco para todas las tablas. Desde la etapa 2 solo el VIP podía renovar. Franco quiere que el VIP renueve en la
   tabla general (a quien quiera, en el torneo que quiera) y que el admin de cada grupo maneje los randoms de su grupo,

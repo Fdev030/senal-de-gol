@@ -9,10 +9,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 
 ### 1. Técnico y seguridad
 - [x] **Etapa 2 de seguridad y login** (2026-11-23, en producción; ver progreso).
-- [ ] **Randoms por grupo:** que el admin de cada grupo renueve randoms solo dentro de su grupo. Requiere que el
-      relleno cargue siempre aleatorios y que cada tabla (general y de cada grupo) aplique su propio límite de 3,
-      con las renovaciones de su admin. Mientras tanto, solo el VIP renueva (se sacó el botón de los grupos).
-      Probado en la base de pruebas el 2026-11-28 (D-013, `sql/26-randoms-por-grupo.sql`); falta producción.
+- [x] **Randoms por grupo** (2026-11-28, en producción; D-013).
 - [x] **Códigos de grupo privados** (2026-11-23, en producción; D-011).
 - [x] **Etapa 1 de login** (pruebas 2026-11-20; producción 2026-11-23 junto con la etapa 2).
 - [x] **Limpieza de la base de pruebas** (2026-11-28; ver progreso).
