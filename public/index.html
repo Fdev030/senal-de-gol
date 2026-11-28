@@ -2164,7 +2164,7 @@ function App(){
                 h('div',{className:'mg-actions'},
                   h('button',{className:'bol',style:{padding:'4px 10px',fontSize:11},onClick:()=>{setChatScope(g.id);setPage('chat');}},
                     '💬 Chat'),
-                  g.isAdmin&&h('button',{className:'bedl',onClick:async()=>{await loadGrupoMembers(g.id);setCurrentGrupo(g);setResetTorneoGrupo('');setShowGrupoMembers(true);}},
+                  h('button',{className:'bedl',onClick:async()=>{await loadGrupoMembers(g.id);setCurrentGrupo(g);setResetTorneoGrupo('');setShowGrupoMembers(true);}},
                     '👤 Miembros'),
                   g.isAdmin&&h('button',{className:'bdel',onClick:()=>deleteGrupo(g.id,g.nombre)},'🗑 Eliminar'),
                   h('button',{className:'bdel',onClick:()=>leaveGrupo(g.id,g.nombre)},'🚪 Salir')
@@ -2433,11 +2433,11 @@ function App(){
                 isCreator&&h('span',{style:{fontSize:10,color:'var(--vip)',marginLeft:6,fontWeight:700}},' 👑 Creador'),
                 isMe&&h('span',{style:{fontSize:10,color:'var(--ac)',marginLeft:6}},' (vos)')
               ),
-              !isCreator&&!isMe&&h('button',{className:'bdel',onClick:()=>kickMember(currentGrupo.id,m.usuario_id,mName)},'Eliminar')
+              currentGrupo.isAdmin&&!isCreator&&!isMe&&h('button',{className:'bdel',onClick:()=>kickMember(currentGrupo.id,m.usuario_id,mName)},'Eliminar')
             );
           })
         ),
-        h('div',{className:'vsec',style:{marginTop:14}},
+        currentGrupo.isAdmin&&h('div',{className:'vsec',style:{marginTop:14}},
           h('h4',null,'🎲 Renovar Randoms del Grupo'),
           h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:8}},`Le devuelve a los ${grupoMiembros.length} miembros de este grupo sus 3 randoms disponibles en el torneo que elijas. Solo cambia las tablas de este grupo; la general no se toca.`),
           h('select',{className:'mse',value:resetTorneoGrupo,onChange:e=>setResetTorneoGrupo(e.target.value)},
