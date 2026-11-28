@@ -14,6 +14,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Etapa 1 de login** (pruebas 2026-11-20; producción 2026-11-23 junto con la etapa 2).
 - [x] **Limpieza de la base de pruebas** (2026-11-28; ver progreso).
 - [ ] **Proxy de RapidAPI:** Edge Function que guarde la clave como secreto y cachee respuestas para ahorrar cuota.
+      Código listo el 2026-11-28 (`supabase/functions/partidos-api/`, `sql/27-cache-api.sql`); falta desplegar en
+      pruebas, probar, desplegar en producción y cambiar la clave de RapidAPI (la vieja quedó expuesta).
 - [ ] **Partir `index.html`:** separar estilos y componentes en archivos (módulos ES, sin build).
 - [ ] **Dominio propio `senaldegol.com.ar`:** al 2026-11-28 estaba libre (también .com, .ar y la versión con ñ).
       Comprarlo en nic.ar (ARS 8.500/año; requiere CUIT/CUIL con Clave Fiscal nivel 2). Opcional: `senaldegol.com`

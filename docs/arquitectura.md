@@ -14,14 +14,14 @@ Prode (pronósticos de partidos de fútbol) para un grupo de usuarios. Proyecto 
 | Correo | EmailJS: recuperación desde el navegador; avisos del chat desde la Edge Function | @emailjs/browser@3 / API REST | En uso |
 | WhatsApp | CallMeBot desde la Edge Function `aviso-chat` | — | En uso (puede tardar unos minutos) |
 | Hosting | Netlify, sitio `senaldegol.netlify.app` | — | En uso |
-| Datos de partidos | RapidAPI | — | En uso |
+| Datos de partidos | API-Football (RapidAPI) por la Edge Function `partidos-api` (clave como secreto, caché de 10 min en `api_cache`, solo VIP) | — | En uso |
 
 ## Estructura de carpetas
 ```
 public/index.html   toda la aplicación (estilos, credenciales públicas, componentes)
 public/_headers     Netlify: sin caché
 netlify.toml        Netlify publica solo public/
-supabase/functions/ Edge Functions (aviso-chat)
+supabase/functions/ Edge Functions (aviso-chat, cuentas, partidos-api)
 sql/         scripts que se ejecutan a mano en Supabase → SQL Editor (00-esquema.sql = estructura completa)
 scripts/     herramientas de Node (sembrar-pruebas.mjs)
 docs/        memoria del proyecto
@@ -47,5 +47,6 @@ La página inicia sesión con Supabase Auth. `usuarios.id` es el mismo UUID que 
   En Netlify usa producción (`fimnnijbommaskdgulbg`). La elección es la constante `ES_PRUEBAS` de `index.html`.
 - Base de pruebas: estructura en `sql/00-esquema.sql`, datos con `scripts/sembrar-pruebas.mjs`. Usuarios `Prueba1`,
   `Prueba2`, `Prueba3` (contraseña `prueba123`) en el "Grupo de prueba" (código `PRUEBA`). No tiene el webhook del chat.
-- Ojo: RapidAPI y EmailJS son los reales también en local.
+- Ojo: EmailJS es el real también en local. RapidAPI pasa por la función `partidos-api` de cada base, pero la cuota
+  de RapidAPI es una sola.
 - Publicar: Netlify enlazado a GitHub (rama `main`), publica `public/` según `netlify.toml`. Hasta enlazarlo: arrastrar la carpeta `public/` en Deploys.

@@ -449,7 +449,6 @@ const ES_PRUEBAS = location.protocol==='file:' || /^(localhost|127\.0\.0\.1|192\
 const SUPA_URL  = ES_PRUEBAS ? "https://ptdovhnxremcssitgchk.supabase.co" : "https://fimnnijbommaskdgulbg.supabase.co";
 const SUPA_KEY  = ES_PRUEBAS ? "sb_publishable_e0SV9gOcDvLbVTzTEJNdpg_NKaI9JZ-" : "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZpbW5uaWpib21tYXNrZGd1bGJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4NTYwMjIsImV4cCI6MjA5MDQzMjAyMn0.4vHQ3st2g-ddSrD3IcgfcieakFY2LTdX8CwQgpZwBB8";
 if(ES_PRUEBAS)addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='BASE DE PRUEBAS';b.style.cssText='position:fixed;bottom:6px;left:6px;z-index:99999;background:#f59e0b;color:#000;font:700 11px sans-serif;padding:3px 8px;border-radius:4px;pointer-events:none';document.body.appendChild(b);});
-const RAPID_KEY = "2e7d846514msh6400270f3f52255p1586c2jsncee29bc104c6";
 
 const AUTO_LIMIT  = 3;
 
@@ -1093,9 +1092,10 @@ function TorneoIcon({icono,size=16}){
 
 async function apiFetch(key,season,round){
   const lg=LEAGUE_MAP[key];if(!lg)return{fixtures:null,msg:'Torneo manual.'};
-  try{const res=await fetch(`https://api-football-v1.p.rapidapi.com/v3/fixtures?league=${lg.id}&season=${season}&round=${encodeURIComponent(round)}`,{headers:{'x-rapidapi-host':'api-football-v1.p.rapidapi.com','x-rapidapi-key':RAPID_KEY}});
-  if(!res.ok)return{fixtures:null,msg:`Error API: ${res.status}`};
-  const data=await res.json();if(!data.response?.length)return{fixtures:null,msg:'No se encontraron partidos.'};
+  // La clave de RapidAPI la tiene la función partidos-api (solo para el VIP, con caché de 10 minutos).
+  try{const {data,error}=await db.functions.invoke('partidos-api',{body:{league:lg.id,season:+season,round}});
+  if(error){let m='';try{m=(await error.context.json())?.error||'';}catch(e){}return{fixtures:null,msg:m||'No se pudo conectar con el servidor.'};}
+  if(!data?.response?.length)return{fixtures:null,msg:'No se encontraron partidos.'};
   return{fixtures:data.response.map((f,i)=>({equipo_local:f.teams.home.name,equipo_visitante:f.teams.away.name,posicion:i,api_fixture_id:f.fixture.id,goles_local:f.goals.home,goles_visitante:f.goals.away,horario:f.fixture.date||null})),msg:null};
   }catch(e){return{fixtures:null,msg:`Error: ${e.message}`};}
 }
