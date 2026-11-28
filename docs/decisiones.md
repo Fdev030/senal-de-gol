@@ -108,3 +108,17 @@
 - **Decisión:** se quita el filtro por grupo, la etiqueta de grupo de cada tarjeta y el selector del formulario; las
   temporadas se guardan con `grupo_id = null`. La columna `temporadas.grupo_id` queda en la base (no se borra nada);
   las temporadas viejas que tenían grupo se muestran igual, mezcladas con las demás, y al editarlas pasan a generales.
+
+### D-013 — Randoms por grupo
+- **Fecha:** 2026-11-28
+- **Estado:** Aceptada (falta probarla en la base de pruebas)
+- **Contexto:** había un solo contador de 3 randoms por usuario y torneo; al pasarlo, el relleno cargaba la fecha en
+  blanco para todas las tablas. Desde la etapa 2 solo el VIP podía renovar. Franco quiere que el VIP renueve en la
+  tabla general (a quien quiera, en el torneo que quiera) y que el admin de cada grupo maneje los randoms de su grupo,
+  con estadística y comparativa propias.
+- **Decisión:** `sql/26-randoms-por-grupo.sql`. El relleno carga siempre aleatorios y anota cada fecha en
+  `autos_usados` (con `creado_en`; ya no se borra). Renovar agrega filas en `renovaciones_randoms` (`grupo_id` null =
+  general, solo el VIP; con grupo, solo su admin y para miembros del grupo). La página calcula con
+  `randomsSinPuntos()` qué fechas aleatorias no suman en cada tabla: por usuario y torneo, cada renovación de esa tabla
+  empieza una cuenta nueva de 3. La pantalla de pronósticos (contador y "SIN PTS") sigue a la tabla general.
+  Las fechas que ya estaban en blanco (`es_blanco`) siguen sin sumar en todas las tablas.

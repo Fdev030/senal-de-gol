@@ -1034,6 +1034,24 @@ const {useState,useEffect,useRef}=React;
 const h=React.createElement;
 const rnd=()=>Math.floor(Math.random()*5);
 
+// Fechas aleatorias que NO suman en una tabla (grupoId null = general). Cada tabla permite AUTO_LIMIT randoms por
+// usuario y torneo; cada renovación de esa tabla empieza una cuenta nueva. Devuelve claves "usuario|torneo|fecha".
+function randomsSinPuntos(autos,renov,grupoId){
+  const sin=new Set(),porClave={},ren={},t=x=>Date.parse(x);
+  (autos||[]).forEach(a=>{const k=a.usuario_id+'|'+a.torneo_clave;(porClave[k]=porClave[k]||[]).push(a);});
+  (renov||[]).filter(r=>(r.grupo_id||null)===(grupoId||null)).forEach(r=>{const k=r.usuario_id+'|'+r.torneo_clave;(ren[k]=ren[k]||[]).push(t(r.creado_en));});
+  Object.entries(porClave).forEach(([k,lista])=>{
+    lista.sort((a,b)=>(t(a.creado_en)-t(b.creado_en))||(a.fecha_numero-b.fecha_numero));
+    const rs=(ren[k]||[]).sort((a,b)=>a-b);
+    let seg=-1,cuenta=0;
+    lista.forEach(a=>{
+      let n=0;while(n<rs.length&&rs[n]<t(a.creado_en))n++; // renovaciones anteriores a este random
+      if(n!==seg){seg=n;cuenta=0;}
+      if(++cuenta>AUTO_LIMIT)sin.add(k+'|'+a.fecha_numero);
+    });
+  });
+  return sin;
+}
 function calcPts(pred,partido){
   if(!pred||pred.es_blanco||partido.goles_local==null)return null;
   const rl=partido.goles_local,rv=partido.goles_visitante,pl=pred.goles_local,pv=pred.goles_visitante;
@@ -1101,6 +1119,8 @@ function App(){
   const [allPreds,setAllPreds]=useState([]);
   const [allUsers,setAllUsers]=useState([]);
   const [autoUsed,setAutoUsed]=useState(0);
+  const [misSinPts,setMisSinPts]=useState(()=>new Set()); // fechas aleatorias mías que no suman en la general
+  const [compareSinPts,setCompareSinPts]=useState(()=>new Set()); // ídem para la comparativa (general o grupo activo)
   const [inputs,setInputs]=useState({});
   const [realInp,setRealInp]=useState({});
   const [countdown,setCd]=useState(null);
@@ -1142,6 +1162,7 @@ function App(){
   const [adminUsers,setAdminUsers]=useState([]);
   const [adminGrupos,setAdminGrupos]=useState([]);
   const [resetSelUsers,setResetSelUsers]=useState([]); // ids seleccionados para renovar randoms (VIP); vacío = todos
+  const [resetTorneoGrupo,setResetTorneoGrupo]=useState(''); // torneo elegido para renovar randoms de un grupo
   const chatRef=useRef(null);
   const cdRef=useRef(null);
   const pageRef=useRef(page);
@@ -1302,7 +1323,20 @@ function App(){
   }
   const loadAutoCountRef=useRef(null);loadAutoCountRef.current=loadAutoCount;
   const loadMyPredsRef=useRef(null);loadMyPredsRef.current=loadMyPreds;
-  async function loadAutoCount(){if(!user||!curT)return;const {data}=await db.from('autos_usados').select('*').eq('usuario_id',user.id).eq('torneo_clave',curT.clave);setAutoUsed(data?.length||0);}
+  // Randoms anotados y renovaciones (de a 1000 filas, el tope de Supabase). Filtra por torneo y usuario si se pasan.
+  async function cargarRandoms(torneoClave,usuarioId){
+    const todo=async(tabla,cols)=>{let filas=[];for(let from=0;from<200000;from+=1000){let q=db.from(tabla).select(cols).order('id').range(from,from+999);if(torneoClave)q=q.eq('torneo_clave',torneoClave);if(usuarioId)q=q.eq('usuario_id',usuarioId);const {data,error}=await q;if(error){console.error(tabla,error.message);break;}filas=filas.concat(data||[]);if(!data||data.length<1000)break;}return filas;};
+    const [autos,renov]=await Promise.all([todo('autos_usados','usuario_id,torneo_clave,fecha_numero,creado_en'),todo('renovaciones_randoms','usuario_id,torneo_clave,grupo_id,creado_en')]);
+    return {autos,renov};
+  }
+  // Contador de la pantalla de pronósticos: sigue a la tabla general.
+  async function loadAutoCount(){
+    if(!user||!curT)return;
+    const {autos,renov}=await cargarRandoms(curT.clave,user.id);
+    const ult=renov.filter(r=>!r.grupo_id).reduce((m,r)=>Math.max(m,Date.parse(r.creado_en)),-Infinity);
+    setAutoUsed(Math.min(AUTO_LIMIT,autos.filter(a=>Date.parse(a.creado_en)>ult).length));
+    setMisSinPts(randomsSinPuntos(autos,renov,null));
+  }
 
   async function loadMisGrupos(){
     if(!user)return;
@@ -1363,7 +1397,8 @@ function App(){
       const ids=await getGroupUserIds(activeGrupo);
       if(ids)usersToShow=allUsers.filter(u=>ids.includes(u.id));
     }
-    const {data}=await db.from('pronosticos').select('*').in('partido_id',partidos.map(p=>p.id));
+    const [{data},rr]=await Promise.all([db.from('pronosticos').select('*').in('partido_id',partidos.map(p=>p.id)),curT?cargarRandoms(curT.clave):{autos:[],renov:[]}]);
+    setCompareSinPts(randomsSinPuntos(rr.autos,rr.renov,activeGrupo));
     setAllPreds(data||[]);
     setAllUsers(usersToShow);
     // reload all if no group filter
@@ -1382,6 +1417,8 @@ function App(){
       if(!chunk||chunk.length<1000)break;
     }
     if(!data.length){setStatsData([]);return;}
+    const rr=await cargarRandoms(statsT||null);
+    const sinPts=randomsSinPuntos(rr.autos,rr.renov,activeGrupo);
     // group filter
     let allowedIds=null;
     if(activeGrupo){
@@ -1394,7 +1431,7 @@ function App(){
       if(allowedIds&&!allowedIds.includes(pred.usuario_id))return;
       const dn=activeGrupo?(u.nombre_real||u.nombre):u.nombre;
       if(!map[dn])map[dn]={nombre:dn,equipo:u.equipo_favorito||'',pts:0,aP:0,aG:0,total:0};
-      if(pred.es_blanco)return;
+      if(pred.es_blanco||sinPts.has(pred.usuario_id+'|'+pred.torneo_clave+'|'+pred.partidos?.fechas?.numero))return;
       const r=pred.partidos;if(!r||r.goles_local==null)return;
       if(statsF!==null&&pred.partidos?.fechas?.numero!==statsF)return;
       map[dn].total++;const pts=calcPts(pred,r);if(pts===null)return;
@@ -1580,15 +1617,25 @@ function App(){
     const quienes=resetSelUsers.length>0?`${resetSelUsers.length} usuario${resetSelUsers.length!==1?'s':''} seleccionado${resetSelUsers.length!==1?'s':''}`:'TODOS los usuarios';
     const donde=scopeAllTorneos?'en TODOS los torneos':`en ${curT?.nombre||'este torneo'}`;
     if(!window.confirm(`¿Renovar los randoms de ${quienes} ${donde}? Van a volver a tener sus 3 randoms disponibles.`))return;
-    let q=db.from('autos_usados').delete().in('usuario_id',ids);
-    if(!scopeAllTorneos){
-      if(!curT){showT('⚠ Elegí un torneo primero','warning');return;}
-      q=q.eq('torneo_clave',curT.clave);
-    }
-    const {error}=await q;
+    if(!scopeAllTorneos&&!curT){showT('⚠ Elegí un torneo primero','warning');return;}
+    const claves=scopeAllTorneos?torneos.map(t=>t.clave).filter(Boolean):[curT.clave];
+    const filas=ids.flatMap(id=>claves.map(c=>({usuario_id:id,torneo_clave:c,grupo_id:null})));
+    const {error}=await db.from('renovaciones_randoms').insert(filas);
     if(error){showT('❌ '+error.message,'error');return;}
     await loadAutoCount();
-    showT('✓ Randoms renovados','success');
+    showT('✓ Randoms renovados en la tabla general','success');
+  }
+
+  // Admin de un grupo: renueva los randoms de todos los miembros, solo para las tablas de ese grupo.
+  async function resetRandomsGrupo(){
+    if(!resetTorneoGrupo){showT('⚠ Elegí un torneo','warning');return;}
+    const ids=grupoMiembros.map(m=>m.usuario_id);
+    if(ids.length===0){showT('⚠ El grupo no tiene miembros','warning');return;}
+    const tNom=torneos.find(t=>t.clave===resetTorneoGrupo)?.nombre||resetTorneoGrupo;
+    if(!window.confirm(`¿Renovar los randoms de los ${ids.length} miembros de "${currentGrupo?.nombre}" en ${tNom}? Solo cambia las tablas de este grupo.`))return;
+    const {error}=await db.from('renovaciones_randoms').insert(ids.map(id=>({usuario_id:id,torneo_clave:resetTorneoGrupo,grupo_id:currentGrupo.id})));
+    if(error){showT('❌ '+error.message,'error');return;}
+    showT('✓ Randoms renovados para el grupo','success');
   }
 
   async function addFechas(){
@@ -1825,6 +1872,7 @@ function App(){
   if(forcePassword&&user)return h('div',{className:'ovl',style:{zIndex:100000}},h('div',{className:'mdl'},h('h3',null,'Elegí tu contraseña nueva'),h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:12}},'Por seguridad, actualizá tu contraseña para continuar.'),passErr&&h('div',{className:'mdl-err'},passErr),h('label',{className:'mlbl'},'Nueva contraseña'),h('input',{className:'mi',type:'password',value:newP,onChange:e=>setNewP(e.target.value)}),h('label',{className:'mlbl'},'Repetir contraseña'),h('input',{className:'mi',type:'password',value:newP2,onChange:e=>setNewP2(e.target.value)}),h('div',{className:'mda'},h('button',{className:'btn-g',onClick:updateForcedPassword},'Guardar'))));
   // ════════════════════════════════
   const autoBanned=autoUsed>=AUTO_LIMIT;
+  const sinPtsCmp=pred=>pred.es_blanco||compareSinPts.has(pred.usuario_id+'|'+pred.torneo_clave+'|'+curF);
   const hasApi=!!LEAGUE_MAP[curT?.clave];
   const filteredChamps=champData.filter(c=>{if(champFilterT&&c.torneos?.clave!==champFilterT)return false;if(champFilterY&&c.anio!==champFilterY)return false;return true;});
 
@@ -1933,7 +1981,7 @@ function App(){
               partidos.map(p=>{
                 const pred=myPreds[p.id];
                 let saved=h('span',{style:{color:'var(--tx3)',fontSize:11,fontWeight:600}},'—');
-                if(pred){if(pred.es_blanco)saved=h('span',{className:'sblank'},'SIN PTS');else if(pred.es_auto)saved=h('span',{className:'sauto'},`${pred.goles_local}-${pred.goles_visitante} 🎲`);else saved=h('span',{className:'ssaved'},`${pred.goles_local}-${pred.goles_visitante}`);}
+                if(pred){if(pred.es_blanco||misSinPts.has(user.id+'|'+curT.clave+'|'+curF))saved=h('span',{className:'sblank'},'SIN PTS');else if(pred.es_auto)saved=h('span',{className:'sauto'},`${pred.goles_local}-${pred.goles_visitante} 🎲`);else saved=h('span',{className:'ssaved'},`${pred.goles_local}-${pred.goles_visitante}`);}
                 return h('div',{key:p.id,className:'prow',style:{gridTemplateColumns:'1fr 110px 100px 80px'}},
                   h('div',{className:'eqs'},
                     h(ShieldImg,{nombre:p.equipo_local,size:26}),h('span',{className:'eql'},p.equipo_local),h('span',{className:'vs'},'vs'),h('span',{className:'eqv'},p.equipo_visitante),h(ShieldImg,{nombre:p.equipo_visitante,size:26}),
@@ -2027,7 +2075,7 @@ function App(){
               ),
               h('tbody',null,(()=>{
                 const visibleUsers=isClosed?allUsers:allUsers.filter(u=>u.id===user.id);
-                const withPts=visibleUsers.map(u=>({u,pts:partidos.reduce((a,p)=>{const pred=allPreds.find(pr=>pr.partido_id===p.id&&pr.usuario_id===u.id);if(!pred||pred.es_blanco||p.goles_local==null)return a;return a+(calcPts(pred,p)||0);},0)}));
+                const withPts=visibleUsers.map(u=>({u,pts:partidos.reduce((a,p)=>{const pred=allPreds.find(pr=>pr.partido_id===p.id&&pr.usuario_id===u.id);if(!pred||sinPtsCmp(pred)||p.goles_local==null)return a;return a+(calcPts(pred,p)||0);},0)}));
                 withPts.sort((a,b)=>b.pts-a.pts);
                 let rank=0,prevPts=null;
                 return withPts.map(({u,pts:userPts})=>{
@@ -2044,7 +2092,7 @@ function App(){
                     partidos.map(p=>{
                       const pred=allPreds.find(pr=>pr.partido_id===p.id&&pr.usuario_id===u.id);
                       if(!pred)return h('td',{key:p.id,style:{textAlign:'center'}},h('span',{style:{color:'var(--tx3)',fontSize:12}},'—'));
-                      if(pred.es_blanco)return h('td',{key:p.id,style:{textAlign:'center'}},h('div',{className:'pred-cell'},h('div',{className:'pred-badge blank'},'✗ sin pts')));
+                      if(sinPtsCmp(pred))return h('td',{key:p.id,style:{textAlign:'center'}},h('div',{className:'pred-cell'},h('div',{className:'pred-badge blank'},'✗ sin pts')));
                       const pts=p.goles_local!=null?calcPts(pred,p):null;
                       const pc=pCls(pts);
                       return h('td',{key:p.id,style:{textAlign:'center'}},
@@ -2208,7 +2256,7 @@ function App(){
           ),
           curT&&h('div',{className:'vsec'},
             h('h4',null,'🎲 Renovar Randoms'),
-            h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:10}},'Le devuelve a cada usuario elegido sus 3 randoms disponibles para este torneo. Si no elegís a nadie de la lista, se renuevan para TODOS los usuarios.'),
+            h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:10}},'Le devuelve a cada usuario elegido sus 3 randoms disponibles para este torneo en la tabla general (las tablas de cada grupo las maneja su admin). Si no elegís a nadie de la lista, se renuevan para TODOS los usuarios.'),
             h('div',{style:{display:'flex',gap:8,marginBottom:8,flexWrap:'wrap'}},
               h('button',{className:'bol',style:{fontSize:11},onClick:()=>setResetSelUsers(adminUsers.map(u=>u.id))},'Seleccionar todos'),
               h('button',{className:'bol',style:{fontSize:11},onClick:()=>setResetSelUsers([])},'Deseleccionar todos')
@@ -2388,6 +2436,15 @@ function App(){
               !isCreator&&!isMe&&h('button',{className:'bdel',onClick:()=>kickMember(currentGrupo.id,m.usuario_id,mName)},'Eliminar')
             );
           })
+        ),
+        h('div',{className:'vsec',style:{marginTop:14}},
+          h('h4',null,'🎲 Renovar Randoms del Grupo'),
+          h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:8}},`Le devuelve a los ${grupoMiembros.length} miembros de este grupo sus 3 randoms disponibles en el torneo que elijas. Solo cambia las tablas de este grupo; la general no se toca.`),
+          h('select',{className:'mse',value:resetTorneoGrupo,onChange:e=>setResetTorneoGrupo(e.target.value)},
+            h('option',{value:''},'-- Elegí un torneo --'),
+            torneos.map(t=>h('option',{key:t.id,value:t.clave},t.nombre))
+          ),
+          h('button',{className:'bvip',style:{marginTop:8},onClick:resetRandomsGrupo},'🎲 Renovar Randoms')
         ),
         h('div',{className:'mda',style:{marginTop:10}},
           h('button',{className:'btn-c',onClick:()=>setShowGrupoMembers(false)},'Cerrar')
