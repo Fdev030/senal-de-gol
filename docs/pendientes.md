@@ -15,7 +15,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Limpieza de la base de pruebas** (2026-11-28; ver progreso).
 - [ ] **Proxy de RapidAPI:** Edge Function que guarde la clave como secreto y cachee respuestas para ahorrar cuota.
       Código listo el 2026-11-28 (`supabase/functions/partidos-api/`, `sql/27-cache-api.sql`); falta desplegar en
-      pruebas, probar, desplegar en producción y cambiar la clave de RapidAPI (la vieja quedó expuesta).
+      pruebas, probar y desplegar en producción. API-Football dejó RapidAPI: se usa api-sports.io directo con el
+      secreto `APISPORTS_KEY`. La clave vieja de RapidAPI no tenía suscripción ("You are not subscribed", 403):
+      por eso la carga desde la API no traía partidos.
 - [ ] **Partir `index.html`:** separar estilos y componentes en archivos (módulos ES, sin build).
       Hecho el 2026-11-28 (D-014); falta que Franco lo pruebe con sesión en localhost y publicarlo.
 - [ ] **Dominio propio `senaldegol.com.ar`:** al 2026-11-28 estaba libre (también .com, .ar y la versión con ñ).

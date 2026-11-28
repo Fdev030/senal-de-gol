@@ -1,6 +1,6 @@
 # Función `partidos-api`
 
-Proxy de API-Football (RapidAPI). La página ya no tiene la clave: le pide los partidos a esta función, que solo
+Proxy de API-Football (api-sports.io; ya no está en RapidAPI). La página ya no tiene la clave: le pide los partidos a esta función, que solo
 atiende al Admin VIP y guarda cada respuesta 10 minutos en `public.api_cache`.
 
 ## Despliegue desde el panel de Supabase
@@ -8,12 +8,13 @@ atiende al Admin VIP y guarda cada respuesta 10 minutos en `public.api_cache`.
 1. Ejecutá en el SQL Editor `sql/27-cache-api.sql` (crea `api_cache`).
 2. En **Edge Functions → Deploy a new function → Via Editor**, creá `partidos-api` y pegá el contenido de `index.ts`.
 3. Apagá **Verify JWT** (igual que en `cuentas`): la función valida la sesión por su cuenta y exige que sea el VIP.
-4. En **Edge Functions → Secrets**, cargá `RAPIDAPI_KEY` con la clave de RapidAPI. `SUPABASE_URL` y
+4. En **Edge Functions → Secrets**, cargá `APISPORTS_KEY` con la clave de https://dashboard.api-football.com
+   (Account → My Access). Plan gratis: 100 pedidos por día. `SUPABASE_URL` y
    `SUPABASE_SERVICE_ROLE_KEY` ya están como secretos del sistema.
 
 Primero en la base de pruebas y después en producción.
 
-## Después del despliegue en producción
+## Clave vieja de RapidAPI
 
-La clave vieja estuvo escrita en la página publicada y queda en el historial de git: generá una clave nueva en
-RapidAPI, cargala en `RAPIDAPI_KEY` (en las dos bases) y dejá de usar la vieja.
+La clave de RapidAPI que estaba escrita en la página no tiene suscripción a API-Football ("You are not subscribed to
+this API"), así que no da acceso a nada. Ya no se usa; si existe el secreto `RAPIDAPI_KEY`, se puede borrar.

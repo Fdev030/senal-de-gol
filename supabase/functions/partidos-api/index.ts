@@ -1,5 +1,5 @@
-// Proxy de API-Football (RapidAPI) para Señal de Gol.
-// - La clave de RapidAPI vive como secreto (RAPIDAPI_KEY), nunca en la página.
+// Proxy de API-Football (api-sports.io) para Señal de Gol.
+// - La clave vive como secreto (APISPORTS_KEY), nunca en la página. API-Football ya no se contrata por RapidAPI.
 // - Solo el Admin VIP puede usarla (la página manda la sesión del usuario en Authorization).
 // - Cachea cada respuesta 10 minutos en public.api_cache para ahorrar cuota.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -15,16 +15,16 @@ const err = (message: string, status = 400) => json({ error: message }, status);
 
 const LIGAS = new Set([1, 11, 13, 112, 130, 131]); // las de LEAGUE_MAP en la página
 const CACHE_MS = 10 * 60 * 1000;
-const HOST = "api-football-v1.p.rapidapi.com";
+const BASE = "https://v3.football.api-sports.io";
 
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (request.method !== "POST") return err("Método no permitido", 405);
 
-  const rapidKey = Deno.env.get("RAPIDAPI_KEY");
+  const apiKey = Deno.env.get("APISPORTS_KEY");
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!rapidKey || !url || !serviceKey) return err("Falta configurar la función", 500);
+  if (!apiKey || !url || !serviceKey) return err("Falta configurar la función", 500);
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
 
   // 1. Solo el VIP.
@@ -48,14 +48,14 @@ Deno.serve(async (request: Request) => {
   const { data: cache } = await admin.from("api_cache").select("respuesta,creado_en").eq("clave", clave).maybeSingle();
   if (cache && Date.now() - Date.parse(cache.creado_en) < CACHE_MS) return json({ ...cache.respuesta, cache: true });
 
-  // 4. RapidAPI.
+  // 4. API-Football.
   const q = new URLSearchParams({ league: String(league), season: String(season), round });
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15_000);
   let res: Response;
   try {
-    res = await fetch(`https://${HOST}/v3/fixtures?${q}`, {
-      headers: { "x-rapidapi-host": HOST, "x-rapidapi-key": rapidKey },
+    res = await fetch(`${BASE}/fixtures?${q}`, {
+      headers: { "x-apisports-key": apiKey },
       signal: controller.signal,
     });
   } catch {
@@ -65,6 +65,9 @@ Deno.serve(async (request: Request) => {
   }
   if (!res.ok) return err(`Error API: ${res.status}`, 502);
   const data = await res.json();
+  // api-sports contesta 200 aunque falle (clave mala, plan sin esa temporada, límite diario): el motivo va en errors.
+  const errores = data?.errors && typeof data.errors === "object" ? Object.values(data.errors).filter(Boolean) : [];
+  if (errores.length) return err(`API-Football: ${errores.join(" · ")}`, 502);
   const respuesta = { response: Array.isArray(data?.response) ? data.response : [] };
 
   // Solo se cachean respuestas con partidos, para poder reintentar enseguida si vino vacía.
