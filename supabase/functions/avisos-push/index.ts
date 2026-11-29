@@ -28,12 +28,14 @@ function iguales(a: string, b: string) {
 }
 
 // Manda un aviso a cada usuario de la lista (a todos sus celulares). Borra las suscripciones vencidas.
-async function mandar(db: SupabaseClient, porUsuario: Map<string, Aviso>) {
-  if (!porUsuario.size) return 0;
+type Envio = { enviados: number; intentos: number; errores: string[] };
+async function mandar(db: SupabaseClient, porUsuario: Map<string, Aviso>): Promise<Envio> {
+  if (!porUsuario.size) return { enviados: 0, intentos: 0, errores: [] };
   const { data } = await db.from("push_suscripciones").select("id,usuario_id,endpoint,p256dh,auth")
     .in("usuario_id", [...porUsuario.keys()]);
   let enviados = 0;
   const vencidas: string[] = [];
+  const errores: string[] = [];
   await Promise.all(((data || []) as Suscripcion[]).map(async (s) => {
     const a = porUsuario.get(s.usuario_id)!;
     try {
@@ -46,11 +48,12 @@ async function mandar(db: SupabaseClient, porUsuario: Map<string, Aviso>) {
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
       if (code === 404 || code === 410) vencidas.push(s.id);
-      else console.error("push", code, (e as Error).message);
+      errores.push(`${code ?? "sin código"}: ${String((e as Error).message).slice(0, 120)}`);
+      console.error("push", code, (e as Error).message);
     }
   }));
   if (vencidas.length) await db.from("push_suscripciones").delete().in("id", vencidas);
-  return enviados;
+  return { enviados, intentos: (data || []).length, errores };
 }
 
 // Trae todas las filas de a 1000 (el tope de Supabase por pedido).
@@ -88,7 +91,7 @@ const nombreFecha = (f: Fecha) => `${f.torneos?.nombre} · ${f.torneos?.label_fe
 
 async function revisar(db: SupabaseClient) {
   const usuarios = await suscriptos(db);
-  if (!usuarios.length) return { cierre: 0, nueva: 0 };
+  if (!usuarios.length) return { cierre: 0, nueva: 0, detalle: "nadie tiene los avisos activados" };
   const ahora = Date.now();
   const { data } = await db.from("fechas")
     .select("id,numero,deadline,torneos(nombre,label_fecha,visible),partidos(id,created_at,horario)")
@@ -137,13 +140,26 @@ async function revisar(db: SupabaseClient) {
     for (const u of usuarios) avisosNueva.set(u, a);
   }
 
-  return { cierre: await mandar(db, avisosCierre), nueva: await mandar(db, avisosNueva) };
+  const c = await mandar(db, avisosCierre), n = await mandar(db, avisosNueva);
+  return {
+    cierre: c.enviados,
+    nueva: n.enviados,
+    // Para diagnosticar (sin datos personales): qué se intentó y qué contestó el servicio de avisos.
+    detalle: {
+      suscriptos: usuarios.length,
+      fechas_abiertas: fechas.length,
+      cierran: cierran.map(nombreFecha),
+      nuevas: nuevas.map(nombreFecha),
+      intentos: c.intentos + n.intentos,
+      errores: [...c.errores, ...n.errores],
+    },
+  };
 }
 
-async function chat(db: SupabaseClient, comentarioId: string) {
+async function chat(db: SupabaseClient, comentarioId: string): Promise<Envio> {
   const { data: c } = await db.from("comentarios").select("id,texto,usuario_id,grupo_id,torneo_clave")
     .eq("id", comentarioId).single();
-  if (!c) return 0;
+  if (!c) return { enviados: 0, intentos: 0, errores: ["mensaje no encontrado"] };
   let autor = "Admin";
   if (c.usuario_id) {
     const { data: u } = await db.from("usuarios").select("nombre").eq("id", c.usuario_id).single();
@@ -196,7 +212,7 @@ Deno.serve(async (request: Request) => {
   if (header) {
     if (!iguales(header, secreto)) return err("No autorizado", 401);
     if (body.tipo === "revisar") return json(await revisar(db));
-    if (body.tipo === "chat" && typeof body.comentario_id === "string") return json({ enviados: await chat(db, body.comentario_id) });
+    if (body.tipo === "chat" && typeof body.comentario_id === "string") return json(await chat(db, body.comentario_id));
     return err("Tipo inválido");
   }
 
@@ -212,5 +228,5 @@ Deno.serve(async (request: Request) => {
   if (!cuerpo) return err("Escribí el mensaje");
   const usuarios = await suscriptos(db);
   const a: Aviso = { titulo: titulo || "📣 Señal de Gol", cuerpo, tag: `manual-${Date.now()}` };
-  return json({ enviados: await mandar(db, new Map(usuarios.map((u) => [u, a]))) });
+  return json(await mandar(db, new Map(usuarios.map((u) => [u, a]))));
 });
