@@ -4,6 +4,19 @@
 
 ## Historial
 
+### 2026-11-29 — Avisos push probados en la base de pruebas; filas de partidos en el celular
+- **Responsable:** Claude Code; Franco (función, secretos y SQL 28 en pruebas; pruebas en Firefox)
+- **Hecho:** avisos push (D-017). El aviso de fecha nueva espera a que todos los partidos tengan horario (pedido del
+  papá de Franco). En el celular cada partido de la pantalla de pronósticos (y de "Resultados" del panel VIP) ocupa dos
+  renglones: arriba los equipos completos, abajo pronóstico, guardado y real; antes los nombres largos cortaban las
+  columnas (el menú lateral deja ~220 px).
+- **Problemas encontrados:** la función, los secretos y el SQL 28 se cargaron primero en producción por error (la
+  función ahí da error interno; se rehace al pasar a producción). En pruebas, el secreto de vault no coincidía con
+  `AVISOS_SECRET` (las llamadas de la base volvían 401); se corrigió con `vault.update_secret`.
+- **Verificación:** aviso manual y aviso del chat llegan a Firefox en la compu; `net._http_response` sin errores.
+  Maqueta de la fila con los estilos reales a 360 px y a 1100 px de ancho. TypeScript y ESLint sin errores nuevos.
+- **Falta:** probar los avisos de cierre y de fecha nueva (cron), pasar a producción y probar en el celular.
+
 ### 2026-11-28 — Proxy de partidos (football-data.org), `index.html` partido y app instalable, en producción
 - **Responsable:** Claude Code (función, SQL y página); Franco (SQL 27, función y secretos en pruebas; prueba en el navegador)
 - **Hecho:** función `partidos-api` (solo VIP, claves como secretos, caché de 10 min en `api_cache`): football-data.org

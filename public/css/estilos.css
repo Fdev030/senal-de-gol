@@ -216,6 +216,21 @@ header{background:#fff;border-bottom:2px solid var(--bd);padding:0 16px;display:
 .prow:last-child{border-bottom:none;}
 .prow:hover{background:var(--sf2);}
 .eqs{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;flex-wrap:wrap;}
+/* Filas de partidos: en la compu, equipos a la izquierda y columnas fijas a la derecha. */
+.pron{grid-template-columns:1fr 110px 100px 80px;}
+.real{grid-template-columns:1fr 130px;}
+.eqs span{overflow-wrap:anywhere;}
+/* En el celular no entran: cada partido ocupa dos renglones (arriba los equipos completos, abajo las columnas). */
+@media(max-width:680px){
+  .prow.pron{grid-template-columns:96px 1fr 1fr;row-gap:8px;column-gap:4px;padding:10px 10px;}
+  .ptblh.pron{grid-template-columns:96px 1fr 1fr;column-gap:4px;padding:8px 10px;}
+  .ptblh.pron span{font-size:9px;letter-spacing:.5px;}
+  .prow.pron .si{width:36px;}
+  .ptblh.pron span:first-child{display:none;}
+  .prow.pron .eqs,.prow.real .eqs{grid-column:1/-1;font-size:13px;}
+  .ptblh.real,.prow.real{grid-template-columns:1fr;row-gap:8px;padding:10px 10px;}
+  .ptblh.real span:last-child{display:none;}
+}
 .eql{color:var(--lo);}
 .vs{color:var(--tx3);font-size:11px;font-weight:700;}
 .eqv{color:var(--vi);}

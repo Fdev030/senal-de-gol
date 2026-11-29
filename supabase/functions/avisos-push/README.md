@@ -5,7 +5,7 @@ Manda los avisos al celular (Web Push):
 | Aviso | Cuándo | Quién lo recibe | Lo dispara |
 |-------|--------|-----------------|------------|
 | ⏰ Cierre de fecha | falta menos de 1 hora | quien tiene pronósticos sin cargar en esa fecha | cron cada 10 min (`{tipo:"revisar"}`) |
-| ⚽ Fecha nueva | 15 min después del último partido cargado | todos | el mismo cron |
+| ⚽ Fecha nueva | cuando todos los partidos tienen día y horario (y 15 min después del último cargado) | todos | el mismo cron |
 | 💬 Chat | mensaje nuevo | chat general: todos; grupo: sus miembros; nunca quien escribió | trigger en `comentarios` |
 | 📣 Aviso manual | lo manda el VIP desde el panel | todos | la página, con la sesión del VIP |
 

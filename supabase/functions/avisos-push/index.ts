@@ -82,7 +82,7 @@ type Fecha = {
   numero: number;
   deadline: string | null;
   torneos: { nombre: string; label_fecha: string | null; visible: boolean } | null;
-  partidos: { id: string; created_at: string }[];
+  partidos: { id: string; created_at: string; horario: string | null }[];
 };
 const nombreFecha = (f: Fecha) => `${f.torneos?.nombre} · ${f.torneos?.label_fecha || "Fecha"} ${f.numero}`;
 
@@ -91,7 +91,7 @@ async function revisar(db: SupabaseClient) {
   if (!usuarios.length) return { cierre: 0, nueva: 0 };
   const ahora = Date.now();
   const { data } = await db.from("fechas")
-    .select("id,numero,deadline,torneos(nombre,label_fecha,visible),partidos(id,created_at)")
+    .select("id,numero,deadline,torneos(nombre,label_fecha,visible),partidos(id,created_at,horario)")
     .or(`deadline.is.null,deadline.gt.${new Date(ahora).toISOString()}`);
   const fechas = ((data || []) as unknown as Fecha[]).filter((f) => f.torneos?.visible && f.partidos?.length);
   const ya = await todas<{ clave: string }>((a, b) => db.from("avisos_enviados").select("clave").order("clave").range(a, b));
@@ -120,11 +120,13 @@ async function revisar(db: SupabaseClient) {
     }
   }
 
-  // Fecha nueva: tiene partidos, el último se cargó hace más de 15 min y no cierra en la próxima hora.
+  // Fecha nueva: todos sus partidos tienen día y horario (el VIP puede cargar el fixture sin horarios y completarlos
+  // después), el último partido se cargó hace más de 15 min y la fecha no cierra en la próxima hora.
   const nuevas: Fecha[] = [];
   for (const f of fechas) {
     if (enviados.has(`nueva:${f.id}`)) continue;
     if (f.deadline && Date.parse(f.deadline) - ahora <= HORA) continue;
+    if (f.partidos.some((p) => !p.horario)) continue;
     const ultimo = Math.max(...f.partidos.map((p) => Date.parse(p.created_at)));
     if (ahora - ultimo < ESPERA_FECHA_NUEVA) continue;
     if (await marcar(db, `nueva:${f.id}`)) nuevas.push(f);

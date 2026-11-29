@@ -168,7 +168,7 @@
   `avisos-push` (`npm:web-push`). Cada usuario los activa desde el menú (`push_suscripciones`, una fila por celular;
   al cerrar sesión se borra la del celular). La base llama a la función con `pg_net`; dirección y secreto en vault
   (`sql/28-avisos-push.sql`). Cron cada 10 minutos: cierre (deadline en menos de 1 hora, solo a quien le faltan
-  pronósticos, todas las fechas que cierran en un aviso) y fecha nueva (15 minutos después del último partido
-  cargado, para no avisar mientras el VIP carga de a uno; las fechas que ya tenían partidos se marcaron como
-  avisadas). Chat por trigger en `comentarios`, sin avisar a quien escribió; el `tag` por chat hace que los avisos
+  pronósticos, todas las fechas que cierran en un aviso) y fecha nueva (cuando todos los partidos de la fecha tienen día y horario —el VIP carga
+  el fixture sin horarios una semana antes y los completa a medida que se conocen— y 15 minutos después del último
+  partido cargado; las fechas que ya tenían partidos se marcaron como avisadas). Chat por trigger en `comentarios`, sin avisar a quien escribió; el `tag` por chat hace que los avisos
   del mismo chat se reemplacen. Solo torneos visibles.

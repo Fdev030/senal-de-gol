@@ -927,12 +927,12 @@ export function App(){
           loading?h('div',{className:'empty'},h('span',{className:'spin'}),'Cargando...')
           :partidos.length===0?h('div',{className:'empty'},h('div',{className:'empty-ico'},'📋'),h('p',null,'El Admin VIP debe cargar los partidos.'))
           :h('div',{className:'ptbl'},
-              h('div',{className:'ptblh',style:{gridTemplateColumns:'1fr 110px 100px 80px'}},h('span',{style:{textAlign:'left'}},'Partido'),h('span',null,'Pronóstico'),h('span',null,'Guardado'),h('span',null,'Real')),
+              h('div',{className:'ptblh pron'},h('span',{style:{textAlign:'left'}},'Partido'),h('span',null,'Pronóstico'),h('span',null,'Guardado'),h('span',null,'Real')),
               partidos.map(p=>{
                 const pred=myPreds[p.id];
                 let saved=h('span',{style:{color:'var(--tx3)',fontSize:11,fontWeight:600}},'—');
                 if(pred){if(pred.es_blanco||misSinPts.has(user.id+'|'+curT.clave+'|'+curF))saved=h('span',{className:'sblank'},'SIN PTS');else if(pred.es_auto)saved=h('span',{className:'sauto'},`${pred.goles_local}-${pred.goles_visitante} 🎲`);else saved=h('span',{className:'ssaved'},`${pred.goles_local}-${pred.goles_visitante}`);}
-                return h('div',{key:p.id,className:'prow',style:{gridTemplateColumns:'1fr 110px 100px 80px'}},
+                return h('div',{key:p.id,className:'prow pron'},
                   h('div',{className:'eqs'},
                     h(ShieldImg,{nombre:p.equipo_local,size:26}),h('span',{className:'eql'},p.equipo_local),h('span',{className:'vs'},'vs'),h('span',{className:'eqv'},p.equipo_visitante),h(ShieldImg,{nombre:p.equipo_visitante,size:26}),
                     isClosed&&h('span',{className:'lkico'},'🔒'),
@@ -1255,8 +1255,8 @@ export function App(){
             partidos.length===0?h('div',{style:{color:'var(--tx3)',fontSize:12,fontWeight:600}},'Sin partidos.')
             :h('div',null,
                 h('div',{className:'ptbl'},
-                  h('div',{className:'ptblh',style:{gridTemplateColumns:'1fr 130px'}},h('span',{style:{textAlign:'left'}},'Partido'),h('span',null,'Real')),
-                  partidos.map(p=>h('div',{key:p.id,className:'prow',style:{gridTemplateColumns:'1fr 130px'}},
+                  h('div',{className:'ptblh real'},h('span',{style:{textAlign:'left'}},'Partido'),h('span',null,'Real')),
+                  partidos.map(p=>h('div',{key:p.id,className:'prow real'},
                     h('div',{className:'eqs'},h(ShieldImg,{nombre:p.equipo_local,size:20}),h('span',{className:'eql'},p.equipo_local),h('span',{className:'vs'},'vs'),h('span',{className:'eqv'},p.equipo_visitante),h(ShieldImg,{nombre:p.equipo_visitante,size:20})),
                     h('div',{className:'cc'},
                       h('input',{className:'ri',type:'number',min:0,max:30,placeholder:'0',value:realInp[p.id+'_l']??(p.goles_local!=null?p.goles_local:''),onChange:e=>setRealInp(prev=>({...prev,[p.id+'_l']:e.target.value}))}),
