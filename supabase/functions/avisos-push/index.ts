@@ -42,7 +42,9 @@ async function mandar(db: SupabaseClient, porUsuario: Map<string, Aviso>): Promi
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         JSON.stringify({ titulo: a.titulo, cuerpo: a.cuerpo, tag: a.tag, url: a.url || "/" }),
-        { TTL: 3600 },
+        // urgency high: el celular lo entrega al momento y lo muestra con sonido (con "normal", iPhone y Android
+        // pueden entregarlo en silencio o más tarde si la pantalla está apagada).
+        { TTL: 3600, urgency: "high" },
       );
       enviados++;
     } catch (e) {
