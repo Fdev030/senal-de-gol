@@ -946,9 +946,11 @@ export function App(){
       h('img',{className:'land-ball',src:'https://res.cloudinary.com/cdupojuy/image/upload/v1784859796/IMG_9731_ncminc.webp',alt:'pelota'}),
       h('div',{className:'land-title'},'Señal de Gol'),
       h('div',{className:'land-slogan'},'Pasión de Multitudes'),
+      h('div',{className:'land-desc'},'El prode para jugar con amigos: Liga Profesional, Libertadores, Champions, Mundial y más.'),
       h('div',{className:'land-btns'},
         h('button',{className:'btn-lp',onClick:()=>setScreen('auth')},'JUGAR AHORA')
       ),
+      h('div',{className:'land-feats'},h('span',null,'⚽ Pronosticá'),h('span',null,'👥 Armá tu grupo'),h('span',null,'🏆 Ganá el prode')),
       h('a',{href:'/privacidad.html',style:{display:'block',marginTop:18,fontSize:11,color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.9)'}},'Política de privacidad'),
     )
   );
