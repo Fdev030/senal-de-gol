@@ -35,6 +35,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       Probada el 2026-11-30 (D-021, `sql/32-tabla-publica.sql`, función `tabla-publica`).
 - [ ] **Salón de la fama:** la pestaña de campeones (`temporadas`) ya existe; falta el palmarés por jugador
       (títulos y podios) y una vista más vistosa.
+      Código listo el 2026-11-30 (D-022, sin SQL); falta probar.
 - [ ] **Pozo o premios por grupo (opcional):** el admin del grupo decide si lo activa. Texto libre por puesto
       ("1° se lleva el asado"). La app solo lo muestra: no cobra ni maneja dinero.
 

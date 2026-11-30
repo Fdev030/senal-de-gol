@@ -217,3 +217,11 @@
   admin del grupo y el VIP desde la ventana de miembros, con botón para compartir. La arma la función
   `tabla-publica` con service role, copiando `calcPts` y `randomsSinPuntos` de la página (hay que mantenerlas iguales).
   `main.js` elige entre `TablaPublica` (`js/tabla-publica.js`) y `App` según el parámetro `tabla`.
+
+### D-022 — Salón de la fama
+- **Fecha:** 2026-11-30
+- **Estado:** Aceptada (falta probar)
+- **Decisión:** arriba de la pestaña de campeones, ranking de jugadores por títulos, después segundos y terceros,
+  calculado en la página con las temporadas ya cargadas (sin SQL nuevo) y respetando los filtros de torneo y año. Los
+  tres primeros en tarjetas oro, plata y bronce (corona al primero); tocando un jugador se ve en qué temporadas ganó
+  o hizo podio. Las tarjetas de temporada pasan a encabezado con degradé y el campeón resaltado.

@@ -46,6 +46,7 @@ export function App(){
   const [champData,setChampData]=useState([]);
   const [champFilterT,setChampFilterT]=useState(null);
   const [champFilterY,setChampFilterY]=useState(null);
+  const [famaSel,setFamaSel]=useState(null); // jugador abierto en el salón de la fama
   const [champYears,setChampYears]=useState([]);
 
   // Grupos — now private: solo mis grupos
@@ -362,7 +363,7 @@ export function App(){
   }
 
   async function loadChampions(){
-    const {data}=await db.from('temporadas').select(`*,torneos(nombre,icono,clave),u1:usuarios!temporadas_primer_id_fkey(nombre,nombre_real),u2:usuarios!temporadas_segundo_id_fkey(nombre,nombre_real),u3:usuarios!temporadas_tercer_id_fkey(nombre,nombre_real)`).order('anio',{ascending:false});
+    const {data}=await db.from('temporadas').select(`*,torneos(nombre,icono,clave),u1:usuarios!temporadas_primer_id_fkey(nombre,nombre_real,equipo_favorito),u2:usuarios!temporadas_segundo_id_fkey(nombre,nombre_real,equipo_favorito),u3:usuarios!temporadas_tercer_id_fkey(nombre,nombre_real,equipo_favorito)`).order('anio',{ascending:false});
     setChampData(data||[]);setChampYears([...new Set((data||[]).map(t=>t.anio).filter(Boolean))].sort((a,b)=>b-a));
   }
   async function loadReglamento(){const {data}=await db.from('reglamento').select('*').limit(1).single();if(data){setRegTxt(data.contenido);setRegId(data.id);setRegDraft(data.contenido);}}
@@ -982,6 +983,35 @@ export function App(){
         puedeRecordar&&(parciales.length+nada.length)>0&&h('button',{className:'bvip',style:{marginTop:4},onClick:()=>mandarRecordatorio(parciales.length+nada.length)},`📣 Recordar a los que faltan (${parciales.length+nada.length})`)
       ));
   }
+  // Salón de la fama: palmarés por jugador (títulos, segundos y terceros) con las temporadas filtradas.
+  function SalonFama({temporadas}){
+    const m={};
+    temporadas.forEach(t=>{
+      const tit=`${t.nombre}${t.anio?' '+t.anio:''}`;
+      [['oro',t.primer_id,t.u1],['plata',t.segundo_id,t.u2],['bronce',t.tercer_id,t.u3]].forEach(([k,id,u])=>{
+        if(!id||!u?.nombre)return;
+        (m[id]=m[id]||{id,u,oro:[],plata:[],bronce:[]})[k].push(tit);
+      });
+    });
+    const lista=Object.values(m).sort((a,b)=>b.oro.length-a.oro.length||b.plata.length-a.plata.length||b.bronce.length-a.bronce.length||displayName(a.u).localeCompare(displayName(b.u)));
+    if(!lista.length)return null;
+    const medallas=j=>[['🥇',j.oro],['🥈',j.plata],['🥉',j.bronce]].filter(([,l])=>l.length).map(([e,l])=>`${e}×${l.length}`).join('  ');
+    return h('div',{className:'fama'},
+      h('div',{className:'fama-tit'},'🏛️ SALÓN DE LA FAMA'),
+      h('div',{className:'fama-sub'},'Tocá un jugador para ver su palmarés'),
+      lista.map((j,i)=>{
+        const abierto=famaSel===j.id;
+        return h('div',{key:j.id,className:`fama-row${i<3?' top'+(i+1):''}`,onClick:()=>setFamaSel(abierto?null:j.id)},
+          h('div',{className:'fama-linea'},
+            h('span',{className:'fama-pos'},i===0?'👑':`${i+1}°`),
+            h(Avatar,{nombre:j.u.nombre,nreal:j.u.nombre_real,equipo:j.u.equipo_favorito,size:i===0?34:28}),
+            h('span',{className:'fama-nombre'},displayName(j.u)),
+            h('span',{className:'fama-med'},medallas(j))),
+          abierto&&h('div',{className:'fama-detalle'},
+            [['🥇 Campeón',j.oro],['🥈 Subcampeón',j.plata],['🥉 Tercero',j.bronce]].filter(([,l])=>l.length).map(([t,l])=>
+              h('div',{key:t},h('b',null,t+': '),l.join(' · ')))));
+      }));
+  }
   function ZoomControl({zoom,setZoom}){
     return h('div',{className:'zoom-ctrl'},
       h('button',{className:'zoom-btn',onClick:()=>setZoom(z=>Math.max(60,z-10))},'−'),
@@ -1228,6 +1258,7 @@ export function App(){
           h('div',{className:'divider'}),
           isVip&&h('button',{className:'bvip',style:{marginBottom:14},onClick:()=>{setChampForm({nombre:'',torneo_id:'',primer_id:'',segundo_id:'',tercer_id:'',primer_pts:0,segundo_pts:0,tercer_pts:0,anio:new Date().getFullYear()});setChampEditId(null);setShowChamp(true);}},
             '+ Registrar Temporada'),
+          filteredChamps.length>0&&h(SalonFama,{temporadas:filteredChamps}),
           filteredChamps.length===0?h('div',{className:'empty'},h('div',{className:'empty-ico'},'🏆'),h('p',null,'Sin temporadas para los filtros seleccionados.'))
           :h('div',{className:'champ-grid'},filteredChamps.map(t=>h('div',{key:t.id,className:'champ-card'},
               h('div',{className:'champ-hd'},h('span',{style:{fontSize:18}},h(TorneoIcon,{icono:t.torneos?.icono,size:20})),h('div',null,h('div',{className:'champ-hd-title'},t.nombre),h('div',{style:{fontSize:11,color:'rgba(255,255,255,.7)',fontWeight:600}},`${t.torneos?.nombre||''} ${t.anio?'· '+t.anio:''}`))),

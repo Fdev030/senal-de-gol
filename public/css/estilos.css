@@ -457,3 +457,19 @@ img,video{max-width:100%;}
 .pub-marca{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:2px;color:#fff;line-height:1;}
 .pub-grupo{font-size:15px;font-weight:700;color:rgba(255,255,255,.9);margin-top:3px;}
 .pub-pie{text-align:center;margin-top:20px;}
+/* Salón de la fama y tarjetas de campeones */
+.fama{max-width:560px;margin-bottom:18px;}
+.fama-tit{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:#fff;}
+.fama-sub{font-size:11px;color:rgba(255,255,255,.75);margin-bottom:8px;}
+.fama-row{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:7px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.fama-row.top1{background:linear-gradient(135deg,#fff6d6,#f3d77a);border-color:#e0b93a;}
+.fama-row.top2{background:linear-gradient(135deg,#f6f7f8,#d9dde1);border-color:#b8bec4;}
+.fama-row.top3{background:linear-gradient(135deg,#fbeee4,#e5bf9f);border-color:#c9956b;}
+.fama-linea{display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.fama-pos{font-family:'Bebas Neue',sans-serif;font-size:20px;width:26px;text-align:center;color:var(--tx2);}
+.fama-nombre{flex:1;min-width:80px;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;color:var(--tx);overflow-wrap:anywhere;}
+.fama-row.top1 .fama-nombre{font-size:19px;}
+.fama-med{font-size:13px;font-weight:700;white-space:nowrap;color:var(--tx);}
+.fama-detalle{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.15);font-size:12px;line-height:1.6;color:var(--tx);}
+.champ-hd{background:linear-gradient(135deg,#1a7a3c,#0a3d1a);}
+.champ-row:first-of-type{background:linear-gradient(90deg,rgba(232,160,0,.14),transparent);}
