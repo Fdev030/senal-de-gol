@@ -256,3 +256,16 @@
   - Se sacaron 4 escudos repetidos de `TEAM_ASSETS` (eran iguales).
 - **Pendiente de decidir:** que el relleno de randoms se haga solo en los torneos que cada usuario juega (cambia D-009);
   hoy llena a todos en los 26 torneos, y es lo que más hace crecer la base.
+
+### D-025 — Perfil de jugador y portada nítida
+- **Fecha:** 2026-11-30
+- **Estado:** Aceptada (falta probar)
+- **Contexto:** Franco pensó en perfiles con foto, bio y amigos. Se descartaron la foto (moderación, espacio y datos
+  personales al abrir al público) y los amigos (los grupos ya cumplen ese papel).
+- **Decisión:** tarjeta de jugador de solo lectura que se abre tocando un nombre (Estadísticas, Comparativa, chat y
+  Salón de la fama): apodo, escudo del equipo, estado (hasta 60 caracteres, `usuarios.estado`, `sql/35-estado-jugador.sql`;
+  el VIP lo puede borrar con `borrar_estado`), puesto y puntos en la general (`tabla_posiciones`), efectividad,
+  palmarés, grupos en común y desde cuándo juega. El nombre real solo se muestra si comparten un grupo. Al borrar
+  la cuenta también se borra el estado (función `cuentas`).
+  Portada: la ilustración de la hinchada, ampliada 4x con Upscayl, se sirve desde Cloudinary con `f_auto,q_auto` a
+  1080 px en el celular y 1920 en la compu (antes un PNG de 704 px y 1,3 MB, borroso en pantallas grandes).

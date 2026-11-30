@@ -482,3 +482,22 @@ img,video{max-width:100%;}
 .premios-pos{flex-shrink:0;width:26px;text-align:center;}
 .premios-nota{font-size:12px;color:var(--tx2);margin-top:4px;}
 .premios-aviso{font-size:10px;color:var(--tx3);margin-top:6px;}
+/* Tarjeta de jugador */
+.link-jugador{cursor:pointer;}
+.link-jugador:hover{text-decoration:underline;}
+.jugador{max-width:400px;}
+.jug-cab{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.jug-nombre{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--tx);overflow-wrap:anywhere;line-height:1.1;}
+.jug-vos{font-size:13px;color:var(--ac);}
+.jug-real{font-size:13px;color:var(--tx2);}
+.jug-equipo{font-size:12px;color:var(--tx2);font-weight:600;display:flex;align-items:center;gap:4px;margin-top:2px;}
+.jug-estado{background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;font-size:13px;font-style:italic;color:var(--tx);margin-bottom:10px;overflow-wrap:anywhere;}
+.jug-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;}
+.jug-stats>div{background:linear-gradient(135deg,#f0f7f1,#fff);border:1px solid var(--bd);border-radius:10px;padding:8px 4px;text-align:center;}
+.jug-stats b{display:block;font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--ac);line-height:1.1;}
+.jug-stats span{font-size:10px;color:var(--tx3);font-weight:600;}
+.jug-sec{margin-bottom:8px;font-size:13px;color:var(--tx);}
+.jug-sec-t{font-size:12px;font-weight:700;color:var(--tx2);margin-bottom:2px;}
+.jug-tit{font-weight:700;}
+.jug-tit span{font-weight:400;color:var(--tx2);}
+.jug-desde{font-size:11px;color:var(--tx3);text-align:right;}

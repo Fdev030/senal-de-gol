@@ -51,6 +51,10 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       Que el papá de Franco confirme las reglas que se escribieron sin estar definidas: vale el tiempo reglamentario
       (sin alargue ni penales) y "ante cualquier duda decide el Admin VIP".
 
+### 4. Después del lanzamiento (ideas)
+- [ ] Perfil de jugador y portada nítida (D-025): falta probar y publicar (`sql/35` y función `cuentas` antes del push).
+- [ ] App en Play Store (TWA): descartada por ahora; cuesta USD 25 una vez y una prueba cerrada con ~12 personas.
+
 ## Riesgos y dudas abiertas
 - Pozo con dinero real: si la app cobrara entradas o pagara premios podría entrar en la regulación de juegos de azar.
   Por eso solo se registra lo que el grupo acordó por fuera.

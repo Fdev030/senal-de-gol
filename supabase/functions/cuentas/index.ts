@@ -131,7 +131,7 @@ Deno.serve(async (request) => {
         if (error && !/does not exist/.test(error.message)) throw error;
       }
       const { error: anon } = await supabase.from("usuarios").update({
-        nombre: `eliminado-${id.slice(0, 8)}`, nombre_real: "", email: "", equipo_favorito: null, chat_silenciado: true,
+        nombre: `eliminado-${id.slice(0, 8)}`, nombre_real: "", email: "", equipo_favorito: null, chat_silenciado: true, estado: "",
       }).eq("id", id);
       if (anon) throw anon;
       const { error: delAuth } = await authAdmin.deleteUser(id);
