@@ -436,3 +436,5 @@ html,body{overflow-x:auto;max-width:100%;-webkit-text-size-adjust:100%;text-size
 .stbl{overflow-x:auto;-webkit-overflow-scrolling:touch;}
 img,video{max-width:100%;}
 @media(max-width:680px){.main-content{padding:16px 10px;}.stbl table{min-width:420px;}}
+/* Panel "estado de la fecha" */
+.estado-chip{font-size:12px;font-weight:600;background:var(--sf2);border:1px solid var(--bd);border-radius:12px;padding:3px 9px;color:var(--tx);}

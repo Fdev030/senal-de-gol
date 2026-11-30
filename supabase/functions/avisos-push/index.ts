@@ -2,6 +2,7 @@
 // La llaman:
 //   * la base (pg_net), con el header x-avisos-secret:  {tipo:"revisar"} (cron cada 10 min) y {tipo:"chat", comentario_id}
 //   * la página del VIP, con su sesión:                   {tipo:"manual", titulo, cuerpo}
+//   * la página del VIP o del admin de un grupo:          {tipo:"recordatorio", fecha_id, grupo_id|null}
 // Secretos: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, AVISOS_SECRET (+ SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY del sistema).
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -16,6 +17,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const err = (message: string, status = 400) => json({ error: message }, status);
 
 const HORA = 60 * 60 * 1000;
+const ESPERA_RECORDATORIO = HORA; // como mucho un recordatorio por hora para cada fecha y tabla
 const ESPERA_FECHA_NUEVA = 15 * 60 * 1000; // después del último partido cargado
 
 type Aviso = { titulo: string; cuerpo: string; tag: string; url?: string };
@@ -193,6 +195,56 @@ async function chat(db: SupabaseClient, comentarioId: string): Promise<Envio> {
   return await mandar(db, new Map(destino.map((u) => [u, a])));
 }
 
+// Recordatorio manual (panel "estado de la fecha"): solo a quienes les faltan pronósticos de esa fecha, en la tabla
+// general (lo manda el VIP) o en un grupo (lo manda su admin o el VIP). No se le manda a quien lo pide.
+async function recordatorio(db: SupabaseClient, quien: string, esVip: boolean, fechaId: string, grupoId: string | null) {
+  if (grupoId) {
+    const { data: g } = await db.from("grupos").select("nombre,creador_id").eq("id", grupoId).single();
+    if (!g) return err("Grupo no encontrado", 404);
+    const { data: m } = await db.from("grupo_miembros").select("is_admin").eq("grupo_id", grupoId).eq("usuario_id", quien).maybeSingle();
+    if (!esVip && g.creador_id !== quien && !m?.is_admin) return err("Solo el admin del grupo", 403);
+  } else if (!esVip) return err("Solo el Admin VIP", 403);
+
+  const { data: f } = await db.from("fechas").select("id,numero,deadline,torneos(nombre,label_fecha),partidos(id)")
+    .eq("id", fechaId).single();
+  if (!f) return err("Fecha no encontrada", 404);
+  const fecha = f as unknown as { numero: number; deadline: string | null; torneos: { nombre: string; label_fecha: string | null } | null; partidos: { id: string }[] };
+  if (fecha.deadline && Date.parse(fecha.deadline) <= Date.now()) return err("La fecha ya cerró");
+  if (!fecha.partidos.length) return err("La fecha no tiene partidos");
+
+  const clave = `recordatorio:${fechaId}:${grupoId || "general"}`;
+  const { data: previo } = await db.from("avisos_enviados").select("creado_en").eq("clave", clave).maybeSingle();
+  if (previo && Date.now() - Date.parse(previo.creado_en) < ESPERA_RECORDATORIO) {
+    const min = Math.ceil((ESPERA_RECORDATORIO - (Date.now() - Date.parse(previo.creado_en))) / 60000);
+    return err(`Ya se mandó un recordatorio hace poco. Podés mandar otro en ${min} minuto${min === 1 ? "" : "s"}.`, 429);
+  }
+
+  let destino = (await suscriptos(db)).filter((u) => u !== quien);
+  let titulo = "⏰ Acordate de pronosticar";
+  if (grupoId) {
+    const { data: g } = await db.from("grupos").select("nombre,creador_id").eq("id", grupoId).single();
+    const { data: m } = await db.from("grupo_miembros").select("usuario_id").eq("grupo_id", grupoId);
+    const miembros = new Set((m || []).map((r: { usuario_id: string }) => r.usuario_id));
+    if (g?.creador_id) miembros.add(g.creador_id);
+    destino = destino.filter((u) => miembros.has(u));
+    titulo = `⏰ ${g?.nombre || "Tu grupo"}: acordate de pronosticar`;
+  }
+  const ids = fecha.partidos.map((p) => p.id);
+  const preds = await todas<{ usuario_id: string }>((a, b) =>
+    db.from("pronosticos").select("usuario_id").in("partido_id", ids).order("id").range(a, b));
+  const cuenta = new Map<string, number>();
+  for (const p of preds) cuenta.set(p.usuario_id, (cuenta.get(p.usuario_id) || 0) + 1);
+  const faltan = destino.filter((u) => (cuenta.get(u) || 0) < ids.length);
+
+  await db.from("avisos_enviados").upsert({ clave, creado_en: new Date().toISOString() });
+  const a: Aviso = {
+    titulo,
+    cuerpo: `Te faltan pronósticos: ${fecha.torneos?.nombre} · ${fecha.torneos?.label_fecha || "Fecha"} ${fecha.numero}`,
+    tag: `recordatorio-${fechaId}`,
+  };
+  return json({ ...(await mandar(db, new Map(faltan.map((u) => [u, a])))), faltan: faltan.length });
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (request.method !== "POST") return err("Método no permitido", 405);
@@ -206,7 +258,7 @@ Deno.serve(async (request: Request) => {
   webpush.setVapidDetails("https://senaldegol.netlify.app", pub, priv);
   const db = createClient(url, serviceKey, { auth: { persistSession: false } });
 
-  let body: { tipo?: unknown; comentario_id?: unknown; titulo?: unknown; cuerpo?: unknown };
+  let body: { tipo?: unknown; comentario_id?: unknown; titulo?: unknown; cuerpo?: unknown; fecha_id?: unknown; grupo_id?: unknown };
   try { body = await request.json(); } catch { return err("Pedido inválido"); }
 
   // Desde la base (cron o trigger del chat).
@@ -218,12 +270,17 @@ Deno.serve(async (request: Request) => {
     return err("Tipo inválido");
   }
 
-  // Desde la página: solo el aviso manual del VIP.
-  if (body.tipo !== "manual") return err("Tipo inválido");
+  // Desde la página: aviso manual del VIP o recordatorio del VIP / admin de grupo.
+  if (body.tipo !== "manual" && body.tipo !== "recordatorio") return err("Tipo inválido");
   const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: auth } = await db.auth.getUser(token);
   if (!auth?.user) return err("Tenés que iniciar sesión", 401);
   const { data: perfil } = await db.from("usuarios").select("es_admin").eq("id", auth.user.id).single();
+  if (body.tipo === "recordatorio") {
+    if (typeof body.fecha_id !== "string") return err("Falta la fecha");
+    const grupoId = typeof body.grupo_id === "string" && body.grupo_id ? body.grupo_id : null;
+    return await recordatorio(db, auth.user.id, !!perfil?.es_admin, body.fecha_id, grupoId);
+  }
   if (!perfil?.es_admin) return err("Solo el Admin VIP", 403);
   const titulo = typeof body.titulo === "string" ? body.titulo.trim().slice(0, 60) : "";
   const cuerpo = typeof body.cuerpo === "string" ? body.cuerpo.trim().slice(0, 200) : "";

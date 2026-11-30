@@ -186,6 +186,10 @@ export function App(){
   useEffect(()=>{if(curT)loadFP();},[curT,curF]);
   useEffect(()=>{if(user&&partidos.length)loadMyPreds();},[user,partidos]);
   useEffect(()=>{if(page==='stats')loadStats();},[page,statsT,statsF,curT,activeGrupo]);
+  // Panel "estado de la fecha": se carga al abrirlo y se recarga si cambia la fecha, el grupo o se guardan pronósticos.
+  const [estadoOpen,setEstadoOpen]=useState(false);
+  const [estado,setEstado]=useState(null); // null = cargando
+  useEffect(()=>{if(estadoOpen&&fechaObj?.id)loadEstado();},[estadoOpen,fechaObj?.id,activeGrupo,myPreds]);
   useEffect(()=>{if(page==='compare'&&partidos.length)loadCompare();},[page,partidos,activeGrupo]);
   useEffect(()=>{if(page==='campeones'){loadChampions();}},[page]);
   useEffect(()=>{if(page==='reglamento')loadReglamento();},[page]);
@@ -727,6 +731,18 @@ export function App(){
     if(error){let m='';try{m=(await error.context.json())?.error||'';}catch(e){}showT('❌ '+(m||'No se pudo mandar'),'error');return;}
     setAvisoTit('');setAvisoTxt('');showT(`✓ Aviso mandado a ${data?.enviados||0} celular${data?.enviados===1?'':'es'}`,'success');
   }
+  async function loadEstado(){
+    setEstado(null);
+    const {data,error}=await db.rpc('estado_fecha',{f:fechaObj.id,g:activeGrupo||null});
+    if(error){console.error('estado_fecha',error.message);setEstado([]);return;}
+    setEstado(data||[]);
+  }
+  async function mandarRecordatorio(cuantos){
+    if(!window.confirm(`¿Mandarle un aviso a ${cuantos===1?'la persona que le faltan':`las ${cuantos} personas que les faltan`} pronósticos? Solo les llega a quienes activaron los avisos.`))return;
+    const {data,error}=await db.functions.invoke('avisos-push',{body:{tipo:'recordatorio',fecha_id:fechaObj.id,grupo_id:activeGrupo||null}});
+    if(error){let m='';try{m=(await error.context.json())?.error||'';}catch(e){}showT('⚠ '+(m||'No se pudo mandar'),'warning');return;}
+    showT(`✓ Recordatorio mandado a ${data?.enviados||0} celular${data?.enviados===1?'':'es'}`,'success');
+  }
   function showT(msg,type='success'){setToast({msg,type});setTimeout(()=>setToast(null),3500);}
 
   function Avatar({nombre,nreal,equipo,size=28}){
@@ -836,6 +852,30 @@ export function App(){
   const mobileItems=[...sbItems,...(isVip?[{id:'vip',ic:'⚙️',lb:'Admin',vip:true},{id:'admin_users',ic:'👤',lb:'Usuarios',vip:true}]:[]),'sep',...torneos.map(t=>({id:'t:'+t.id,ic:t.icono,lb:t.nombre,torneo:t}))];
 
   // Control de zoom para tablas (para que cada usuario pueda agrandar/achicar, útil para sacar capturas)
+  // Panel "estado de la fecha": quién tiene todos los pronósticos, quién algunos y quién ninguno (solo cantidades).
+  function EstadoFecha(){
+    const nom=u=>activeGrupo?(u.nombre_real||u.nombre):u.nombre;
+    const puedeRecordar=!isClosed&&(isVip||(activeGrupo&&misGrupos.find(g=>g.id===activeGrupo)?.isAdmin));
+    if(!estadoOpen)return h('div',{style:{margin:'0 0 12px'}},h('button',{className:'bol',onClick:()=>setEstadoOpen(true)},'📋 Estado de la fecha'));
+    const completos=(estado||[]).filter(e=>e.total>0&&e.cargados>=e.total);
+    const parciales=(estado||[]).filter(e=>e.cargados>0&&e.cargados<e.total);
+    const nada=(estado||[]).filter(e=>e.cargados===0);
+    const grupo=(titulo,lista,fn)=>lista.length>0&&h('div',{style:{marginBottom:10}},
+      h('div',{style:{fontSize:12,fontWeight:700,color:'var(--tx2)',marginBottom:4}},`${titulo} (${lista.length})`),
+      h('div',{style:{display:'flex',flexWrap:'wrap',gap:6}},lista.map(e=>h('span',{key:e.usuario_id,className:'estado-chip'},fn(e)))));
+    return h('div',{className:'vsec',style:{margin:'0 0 12px'}},
+      h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8,gap:8}},
+        h('h4',{style:{margin:0}},'📋 Estado de la fecha'+(activeGrupo?` · ${misGrupos.find(g=>g.id===activeGrupo)?.nombre||'Grupo'}`:'')),
+        h('button',{className:'bol',style:{fontSize:11,padding:'4px 10px'},onClick:()=>setEstadoOpen(false)},'Ocultar')),
+      estado===null?h('div',{style:{fontSize:12,color:'var(--tx3)'}},'Cargando...')
+      :h('div',null,
+        grupo('✅ Completos',completos,e=>nom(e)),
+        grupo('🟡 Les faltan algunos',parciales,e=>`${nom(e)} ${e.cargados}/${e.total}`),
+        grupo('⏳ Sin pronosticar',nada,e=>nom(e)),
+        isClosed&&h('div',{style:{fontSize:11,color:'var(--tx3)'}},'La fecha ya cerró: a los que les faltaban se les cargaron randoms o quedaron en blanco.'),
+        puedeRecordar&&(parciales.length+nada.length)>0&&h('button',{className:'bvip',style:{marginTop:4},onClick:()=>mandarRecordatorio(parciales.length+nada.length)},`📣 Recordar a los que faltan (${parciales.length+nada.length})`)
+      ));
+  }
   function ZoomControl({zoom,setZoom}){
     return h('div',{className:'zoom-ctrl'},
       h('button',{className:'zoom-btn',onClick:()=>setZoom(z=>Math.max(60,z-10))},'−'),
@@ -944,6 +984,7 @@ export function App(){
                 );
               })
             ),
+          partidos.length>0&&h(EstadoFecha,null),
           h('div',{className:'ab'},h('button',{className:'bsave',onClick:saveAll,disabled:!!isClosed},'💾 Guardar'),h('button',{className:'brnd',onClick:fillRandom,disabled:!!isClosed},'🎲 Aleatorio'),h('button',{className:'bol',onClick:()=>setInputs({})},'✕ Limpiar'))
         ),
 
