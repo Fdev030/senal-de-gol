@@ -55,7 +55,8 @@ body.landing-bg{
   background:url('https://res.cloudinary.com/cdupojuy/image/upload/f_auto,q_auto,w_1080/v1796076429/senal-de-gol-hinchada-hd_dr4j8q.jpg') center center/cover no-repeat;
 }
 body.landing-bg::before,body.landing-bg::after{display:none;}
-@media(min-width:681px){body.landing-bg{background-image:url('https://res.cloudinary.com/cdupojuy/image/upload/f_auto,q_auto,w_1920/v1796076429/senal-de-gol-hinchada-hd_dr4j8q.jpg');}}
+/* En la compu (pantalla horizontal) la imagen vertical se recorta: se muestra la franja de la cancha, las banderas y la bengala. */
+@media(min-width:681px){body.landing-bg{background-image:url('https://res.cloudinary.com/cdupojuy/image/upload/f_auto,q_auto,w_1920/v1796076429/senal-de-gol-hinchada-hd_dr4j8q.jpg');background-position:center 72%;}}
 .land-lines{
   position:absolute;inset:0;pointer-events:none;
   background:
@@ -69,8 +70,8 @@ body.landing-bg::before,body.landing-bg::after{display:none;}
 .land-inner{position:relative;z-index:1;text-align:center;max-width:580px;}
 .land-ball{width:60px;height:60px;object-fit:contain;margin:0 auto 14px;display:block;animation:bob 2.5s ease-in-out infinite;filter:drop-shadow(0 4px 20px rgba(255,255,255,.3));}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-.land-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,13vw,110px);line-height:.9;letter-spacing:5px;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.4);margin-bottom:8px;}
-.land-slogan{font-family:'Barlow Condensed',sans-serif;font-size:clamp(13px,3vw,18px);letter-spacing:8px;color:rgba(255,255,255,.6);text-transform:uppercase;margin-bottom:44px;}
+.land-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,13vw,110px);line-height:.9;letter-spacing:5px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7),0 4px 30px rgba(0,0,0,.6);margin-bottom:8px;}
+.land-slogan{font-family:'Barlow Condensed',sans-serif;font-size:clamp(13px,3vw,18px);letter-spacing:8px;color:#fff;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.8);text-transform:uppercase;margin-bottom:44px;}
 .land-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:52px;}
 .btn-lp{background:#fff;border:none;border-radius:12px;padding:15px 40px;color:#0a3d1a;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all .22s;box-shadow:0 4px 24px rgba(0,0,0,.3);}
 .btn-lp:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.4);}
