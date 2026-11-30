@@ -342,53 +342,6 @@ export function App(){
     });
     const filas=Object.values(map).sort((a,b)=>b.pts-a.pts);
     setStatsData(filas);
-    if(ES_PRUEBAS){
-      const v=await statsViejo();
-      const clave=f=>`${f.nombre}|${f.pts}|${f.aP}|${f.aG}|${f.total}`;
-      const a=new Set(filas.map(clave)),b=new Set(v.map(clave));
-      const dif=[...a].filter(x=>!b.has(x)).concat([...b].filter(x=>!a.has(x)));
-      if(dif.length){console.warn('Diferencias tabla nueva/vieja',dif);showT(`⚠ La tabla nueva difiere de la vieja en ${dif.length} fila(s). Mirá la consola.`,'warning');}
-      else showT('✓ Tabla nueva igual a la vieja','success');
-    }
-  }
-  // Cuenta vieja (bajaba todos los pronósticos). Solo en la base de pruebas, para comparar con tabla_posiciones.
-  // TODO: borrar cuando se confirme que dan igual.
-  async function statsViejo(){
-    // Se pagina de a 1000 filas (Supabase corta en 1000) para que la tabla general incluya a todos
-    let data=[];
-    for(let from=0;from<200000;from+=1000){
-      let q=db.from('pronosticos').select(`goles_local,goles_visitante,es_blanco,usuario_id,torneo_clave,usuarios(nombre,nombre_real,equipo_favorito),partidos(goles_local,goles_visitante,fecha_id,fechas(numero))`).order('usuario_id',{ascending:true}).order('partido_id',{ascending:true}).range(from,from+999);
-      if(statsT)q=q.eq('torneo_clave',statsT);
-      const {data:chunk,error}=await q;
-      if(error){console.error('stats error',error);break;}
-      data=data.concat(chunk||[]);
-      if(!chunk||chunk.length<1000)break;
-    }
-    if(!data.length)return [];
-    const rr=await cargarRandoms(statsT||null);
-    const sinPts=randomsSinPuntos(rr.autos,rr.renov,activeGrupo);
-    // group filter
-    let allowedIds=null;
-    if(activeGrupo){
-      const ids=await getGroupUserIds(activeGrupo);
-      allowedIds=ids;
-    }
-    const map={};
-    data.forEach(pred=>{
-      const u=pred.usuarios;if(!u)return;
-      if(allowedIds&&!allowedIds.includes(pred.usuario_id))return;
-      const dn=activeGrupo?(u.nombre_real||u.nombre):u.nombre;
-      if(!map[dn])map[dn]={nombre:dn,equipo:u.equipo_favorito||'',pts:0,aP:0,aG:0,total:0};
-      if(pred.es_blanco||sinPts.has(pred.usuario_id+'|'+pred.torneo_clave+'|'+pred.partidos?.fechas?.numero))return;
-      const r=pred.partidos;if(!r||r.goles_local==null)return;
-      if(statsF!==null&&pred.partidos?.fechas?.numero!==statsF)return;
-      map[dn].total++;const pts=calcPts(pred,r);if(pts===null)return;
-      map[dn].pts+=pts;
-      const rW=r.goles_local>r.goles_visitante?'L':r.goles_visitante>r.goles_local?'V':'E';
-      const pW=pred.goles_local>pred.goles_visitante?'L':pred.goles_visitante>pred.goles_local?'V':'E';
-      if(rW===pW)map[dn].aP++;if(pred.goles_local===r.goles_local&&pred.goles_visitante===r.goles_visitante)map[dn].aG++;
-    });
-    return Object.values(map);
   }
 
   async function loadChampions(){
