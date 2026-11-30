@@ -4,6 +4,14 @@
 
 ## Historial
 
+### 2026-11-30 — Randoms fantasma: limpieza automática (SQL 36)
+- **Responsable:** Claude Code (corrido con psql en pruebas y en producción, con copia previa `2026-11-30_1959`)
+- **Hecho:** `limpiar_randoms_fantasma()` borra las anotaciones de `autos_usados` sin ningún pronóstico al azar del
+  usuario en esa fecha; `rellenar_randoms()` la llama antes de rellenar (cron cada 5 minutos).
+- **Verificación:** prueba en producción dentro de una transacción deshecha (0 fantasmas, 48 anotaciones). En pruebas
+  limpió 7 fantasmas que habían quedado de las pruebas (fechas borradas o cargadas a mano) y quedaron 0. En producción,
+  relleno sin errores, 48 anotaciones; el VIP conserva solo la fecha 18 del Clausura.
+
 ### 2026-11-30 — Randoms fantasma del VIP; perfil de jugador y portada nueva en producción
 - **Responsable:** Claude Code; Franco (SQL 35 y función `cuentas` en producción)
 - **Problema:** el papá de Franco veía "límite alcanzado" con un solo random usado (Clausura, fecha 18). Tenía además

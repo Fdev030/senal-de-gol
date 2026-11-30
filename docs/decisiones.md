@@ -269,3 +269,12 @@
   la cuenta también se borra el estado (función `cuentas`).
   Portada: la ilustración de la hinchada, ampliada 4x con Upscayl, se sirve desde Cloudinary con `f_auto,q_auto` a
   1080 px en el celular y 1920 en la compu (antes un PNG de 704 px y 1,3 MB, borroso en pantallas grandes).
+
+### D-026 — Una anotación de random vale solo si hay pronósticos al azar
+- **Fecha:** 2026-11-30
+- **Estado:** Aceptada (en producción)
+- **Contexto:** el VIP tenía anotadas como randoms dos fechas que había cargado a mano; le figuraba "límite alcanzado"
+  con un solo random gastado.
+- **Decisión:** `sql/36-randoms-fantasma.sql`: el relleno borra primero las anotaciones sin pronósticos `es_auto` del
+  usuario en esa fecha. Cubre también fechas borradas y números de fecha reusados en una temporada nueva. No se
+  cambió la cuenta de la página ni de `tabla_posiciones`: dejan de ver la anotación cuando la limpieza la borra.
