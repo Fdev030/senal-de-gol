@@ -183,3 +183,15 @@
   a los que faltan": aviso push desde
   `avisos-push` (`tipo: "recordatorio"`) solo a quienes les falta algo, como mucho uno por hora por fecha y tabla
   (`avisos_enviados`, clave `recordatorio:<fecha>:<grupo|general>`), y nunca a quien lo manda.
+
+### D-019 — Reacciones y menciones en el chat
+- **Fecha:** 2026-11-30
+- **Estado:** Aceptada (falta probar)
+- **Decisión:** reacciones con 7 emojis fijos (👍 ❤️ 😂 😮 😢 🔥 ⚽) en `comentario_reacciones` (una fila por mensaje,
+  usuario y emoji; se ven las de los mensajes que el usuario puede ver; `sql/30-reacciones-chat.sql`). Botón 🙂 en
+  cada mensaje; tocar un emoji pone o saca la propia; al pasar el mouse se ve quién reaccionó. No mandan aviso.
+  Menciones: al escribir `@` se sugieren los usuarios del chat abierto (todos en el general, los miembros en un
+  grupo); Enter o tocar completa el nombre. Se resaltan los `@nombre` de usuarios reales (los nombres pueden tener
+  espacios: se buscan los más largos primero; las propias, con fondo amarillo). `avisos-push` manda al mencionado
+  "📣 Fulano te mencionó" en lugar del aviso común del chat, con su propio `tag` para que no lo reemplace otro mensaje.
+  Si existen "Juan" y "Juan Pérez", "@Juan Pérez" avisa a los dos.

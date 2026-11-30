@@ -63,6 +63,11 @@ export function App(){
   const [chatTxt,setChatTxt]=useState('');
   const [chatBusy,setChatBusy]=useState(false);
   const [replyTo,setReplyTo]=useState(null);
+  const [reacciones,setReacciones]=useState({}); // comentario_id → [{usuario_id, emoji}]
+  const [pickerFor,setPickerFor]=useState(null); // mensaje con el selector de emojis abierto
+  const [chatGente,setChatGente]=useState([]); // usuarios que se pueden mencionar en el chat abierto
+  const [sugerencias,setSugerencias]=useState([]); // autocompletado de @menciones
+  const chatInpRef=useRef(null);
   const [unreadCounts,setUnreadCounts]=useState({}); // chat_key -> cantidad de mensajes sin leer
   const [chatScope,setChatScope]=useState(null); // null = torneo, grupoId = grupo
   const [adminUsers,setAdminUsers]=useState([]);
@@ -193,7 +198,7 @@ export function App(){
   useEffect(()=>{if(page==='compare'&&partidos.length)loadCompare();},[page,partidos,activeGrupo]);
   useEffect(()=>{if(page==='campeones'){loadChampions();}},[page]);
   useEffect(()=>{if(page==='reglamento')loadReglamento();},[page]);
-  useEffect(()=>{if(page==='chat'){loadChat(chatScope).then(msgs=>markChatRead(chatScope||'general',msgs));setReplyTo(null);}},[page,curT,chatScope]);
+  useEffect(()=>{if(page==='chat'){loadChat(chatScope).then(msgs=>markChatRead(chatScope||'general',msgs));setReplyTo(null);setPickerFor(null);setSugerencias([]);loadChatGente(chatScope);}},[page,curT,chatScope]);
   useEffect(()=>{if((page==='admin_users'||page==='vip')&&isVip)loadAdminUsers();},[page]);
   useEffect(()=>{if(page==='admin_grupos'&&isVip)loadAdminGrupos();},[page]);
   useEffect(()=>{if(chatRef.current)chatRef.current.scrollTop=chatRef.current.scrollHeight;},[chatMsgs]);
@@ -399,6 +404,64 @@ export function App(){
   }
 
   // CHAT FIX: correct column usage
+  // ── Reacciones y menciones del chat ──
+  const EMOJIS=['👍','❤️','😂','😮','😢','🔥','⚽'];
+  async function loadReacciones(ids){
+    if(!ids.length){setReacciones({});return;}
+    const {data,error}=await db.from('comentario_reacciones').select('comentario_id,usuario_id,emoji').in('comentario_id',ids);
+    if(error){console.error('reacciones',error.message);return;}
+    const m={};(data||[]).forEach(r=>{(m[r.comentario_id]=m[r.comentario_id]||[]).push(r);});
+    setReacciones(m);
+  }
+  async function toggleReaccion(msgId,emoji){
+    setPickerFor(null);
+    const mia=(reacciones[msgId]||[]).some(r=>r.usuario_id===user.id&&r.emoji===emoji);
+    const {error}=mia
+      ?await db.from('comentario_reacciones').delete().eq('comentario_id',msgId).eq('usuario_id',user.id).eq('emoji',emoji)
+      :await db.from('comentario_reacciones').insert({comentario_id:msgId,usuario_id:user.id,emoji});
+    if(error){showT('❌ No se pudo guardar la reacción','error');return;}
+    await loadReacciones(chatMsgs.map(m=>m.id));
+  }
+  async function loadChatGente(scope){
+    if(scope){
+      const {data}=await db.from('grupo_miembros').select('usuarios(id,nombre)').eq('grupo_id',scope);
+      setChatGente((data||[]).map(m=>m.usuarios).filter(u=>u?.nombre));
+    } else {
+      const {data}=await db.from('usuarios').select('id,nombre').order('nombre');
+      setChatGente((data||[]).filter(u=>u.nombre));
+    }
+  }
+  // Autocompletado: si justo antes del cursor hay "@algo", sugiere usuarios cuyo nombre empieza con "algo".
+  function onChatChange(e){
+    const v=e.target.value;setChatTxt(v);
+    const antes=v.slice(0,e.target.selectionStart??v.length);
+    const m=antes.match(/@([^@\n]{0,20})$/);
+    if(!m){setSugerencias([]);return;}
+    const q=m[1].toLowerCase();
+    setSugerencias(chatGente.filter(u=>u.id!==user.id&&u.nombre.toLowerCase().startsWith(q)).slice(0,6));
+  }
+  function elegirMencion(nombre){
+    const el=chatInpRef.current;const cur=el?.selectionStart??chatTxt.length;
+    const antes=chatTxt.slice(0,cur).replace(/@([^@\n]{0,20})$/,'@'+nombre+' ');
+    const nuevo=antes+chatTxt.slice(cur);
+    setChatTxt(nuevo);setSugerencias([]);
+    setTimeout(()=>{if(el){el.focus();el.setSelectionRange(antes.length,antes.length);}},0);
+  }
+  // Texto del mensaje con las menciones resaltadas (nombres más largos primero, por los que tienen espacios).
+  function textoConMenciones(texto){
+    const nombres=chatGente.map(u=>u.nombre).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    if(!nombres.length||!texto.includes('@'))return texto;
+    const re=new RegExp('@('+nombres.join('|')+')(?![\\p{L}\\p{N}_])','giu');
+    const partes=[];let ultimo=0,m;
+    while((m=re.exec(texto))){
+      if(m.index>ultimo)partes.push(texto.slice(ultimo,m.index));
+      const yo=m[1].toLowerCase()===(user.nombre||'').toLowerCase();
+      partes.push(h('span',{key:m.index,className:`mencion${yo?' yo':''}`},m[0]));
+      ultimo=m.index+m[0].length;
+    }
+    if(ultimo<texto.length)partes.push(texto.slice(ultimo));
+    return partes;
+  }
   async function loadChat(scope=chatScope){
     try{
       let q=db.from('comentarios').select('*,usuarios(nombre,nombre_real,equipo_favorito)').order('created_at',{ascending:false}).limit(120);
@@ -407,6 +470,7 @@ export function App(){
       if(error)console.error('chat load error',error);
       const ordenados=(data||[]).slice().reverse();
       setChatMsgs(ordenados);
+      await loadReacciones(ordenados.map(m=>m.id));
       return ordenados;
     }catch(e){console.error(e);return[];}
   }
@@ -667,7 +731,7 @@ export function App(){
     const {error}=await db.from('comentarios').insert(row);
     if(error){showT('❌ '+error.message,'error');setChatBusy(false);return;}
     // El aviso al Admin VIP lo manda la Edge Function aviso-chat.
-    setChatTxt('');setReplyTo(null);const msgs=await loadChat(chatScope);await markChatRead(chatScope||'general',msgs);setChatBusy(false);
+    setChatTxt('');setReplyTo(null);setSugerencias([]);const msgs=await loadChat(chatScope);await markChatRead(chatScope||'general',msgs);setChatBusy(false);
   }
 
   // PERFIL
@@ -1197,9 +1261,21 @@ export function App(){
                     h('div',{className:'chat-un',style:{color:!msg.usuario_id?'var(--vip)':''}},uName),
                     quoted&&h('div',{className:'chat-quote'},h('div',{className:'chat-quote-name'},quotedName),h('div',{className:'chat-quote-txt'},quoted.texto)),
                     !quoted&&msg.reply_to&&h('div',{className:'chat-quote'},h('div',{className:'chat-quote-txt',style:{fontStyle:'italic'}},'Mensaje original no disponible')),
-                    h('div',{className:'chat-txt'},msg.texto),
+                    h('div',{className:'chat-txt'},textoConMenciones(msg.texto)),
+                    (()=>{
+                      const rs=reacciones[msg.id]||[];
+                      const nombreDe=id=>chatGente.find(u=>u.id===id)?.nombre||allUsers.find(u=>u.id===id)?.nombre||'?';
+                      const usados=EMOJIS.filter(e=>rs.some(r=>r.emoji===e));
+                      return usados.length>0&&h('div',{className:'chat-reacs'},usados.map(e=>{
+                        const de=rs.filter(r=>r.emoji===e);
+                        const mia=de.some(r=>r.usuario_id===user.id);
+                        return h('button',{key:e,className:`chat-reac${mia?' mia':''}`,title:de.map(r=>nombreDe(r.usuario_id)).join(', '),onClick:()=>toggleReaccion(msg.id,e)},e,' ',de.length);
+                      }));
+                    })(),
+                    pickerFor===msg.id&&h('div',{className:'chat-picker'},EMOJIS.map(e=>h('button',{key:e,onClick:()=>toggleReaccion(msg.id,e)},e))),
                     h('div',{className:'chat-msg-foot'},
                       h('div',{className:'chat-ts'},fmtTime(msg.created_at)),
+                      h('button',{className:'chat-reply-btn',onClick:()=>setPickerFor(pickerFor===msg.id?null:msg.id)},'🙂'),
                       h('button',{className:'chat-reply-btn',onClick:()=>setReplyTo(msg)},'↩ Responder')
                     )
                   )
@@ -1213,8 +1289,9 @@ export function App(){
               ),
               h('button',{className:'chat-replying-x',onClick:()=>setReplyTo(null)},'✕')
             ),
+            sugerencias.length>0&&h('div',{className:'chat-sugs'},sugerencias.map(u=>h('button',{key:u.id,onMouseDown:e=>e.preventDefault(),onClick:()=>elegirMencion(u.nombre)},'@'+u.nombre))),
             h('div',{className:'chat-inp-row'},
-              h('input',{className:'chat-inp',value:chatTxt,placeholder:isVip?'Escribí como Admin...':'Escribí un mensaje...',maxLength:500,onChange:e=>setChatTxt(e.target.value),onKeyDown:e=>e.key==='Enter'&&!e.shiftKey&&sendChat()}),
+              h('input',{ref:chatInpRef,className:'chat-inp',value:chatTxt,placeholder:isVip?'Escribí como Admin... (@ para mencionar)':'Escribí un mensaje... (@ para mencionar)',maxLength:500,onChange:onChatChange,onKeyDown:e=>{if(e.key==='Enter'&&!e.shiftKey){if(sugerencias.length){e.preventDefault();elegirMencion(sugerencias[0].nombre);}else sendChat();}else if(e.key==='Escape')setSugerencias([]);}}),
               h('button',{className:'chat-send',onClick:sendChat,disabled:chatBusy||!chatTxt.trim()},'Enviar')
             )
           ),

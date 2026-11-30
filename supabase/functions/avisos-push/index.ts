@@ -187,12 +187,25 @@ async function chat(db: SupabaseClient, comentarioId: string): Promise<Envio> {
     destino = destino.filter((u) => !ids.has(u));
   }
   const texto = String(c.texto || "");
-  const a: Aviso = {
-    titulo,
-    cuerpo: `${autor}: ${texto.length > 140 ? texto.slice(0, 137) + "…" : texto}`,
-    tag: `chat-${c.grupo_id || "general"}`,
-  };
-  return await mandar(db, new Map(destino.map((u) => [u, a])));
+  const corto = texto.length > 140 ? texto.slice(0, 137) + "…" : texto;
+  const a: Aviso = { titulo, cuerpo: `${autor}: ${corto}`, tag: `chat-${c.grupo_id || "general"}` };
+  const porUsuario = new Map<string, Aviso>(destino.map((u) => [u, a]));
+
+  // Menciones (@nombre, el nombre puede tener espacios): el mencionado recibe un aviso propio, que no se reemplaza
+  // con los demás mensajes del chat.
+  if (texto.includes("@") && destino.length) {
+    const { data: gente } = await db.from("usuarios").select("id,nombre").in("id", destino);
+    const escapar = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    for (const u of (gente || []) as { id: string; nombre: string }[]) {
+      if (!u.nombre || !new RegExp(`@${escapar(u.nombre)}(?![\\p{L}\\p{N}_])`, "iu").test(texto)) continue;
+      porUsuario.set(u.id, {
+        titulo: `📣 ${autor} te mencionó`,
+        cuerpo: `${titulo.replace(/^💬 /, "")}: ${corto}`,
+        tag: `mencion-${c.id}`,
+      });
+    }
+  }
+  return await mandar(db, porUsuario);
 }
 
 // Recordatorio manual (panel "estado de la fecha"): solo a quienes les faltan pronósticos de esa fecha, en la tabla
