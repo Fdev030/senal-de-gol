@@ -919,7 +919,7 @@ export function App(){
       h('div',{className:'land-btns'},
         h('button',{className:'btn-lp',onClick:()=>setScreen('auth')},'JUGAR AHORA')
       ),
-      h('a',{href:'/privacidad.html',style:{display:'block',marginTop:18,fontSize:11,color:'rgba(255,255,255,.7)'}},'Política de privacidad'),
+      h('a',{href:'/privacidad.html',style:{display:'block',marginTop:18,fontSize:11,color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.9)'}},'Política de privacidad'),
     )
   );
 

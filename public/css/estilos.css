@@ -51,9 +51,11 @@ body::after{
   position:relative;overflow:clip;padding:24px;
 }
 body.landing-bg{
-  background:url('https://res.cloudinary.com/cdupojuy/image/upload/v1783281811/IMG_9377_skobdk.png') center center/cover no-repeat;
+  /* Hinchada ampliada con IA (Upscayl 4x). Cloudinary manda WebP/AVIF del ancho justo: 1080 px al celular, 1920 a la compu. */
+  background:url('https://res.cloudinary.com/cdupojuy/image/upload/f_auto,q_auto,w_1080/v1796076429/senal-de-gol-hinchada-hd_dr4j8q.jpg') center center/cover no-repeat;
 }
 body.landing-bg::before,body.landing-bg::after{display:none;}
+@media(min-width:681px){body.landing-bg{background-image:url('https://res.cloudinary.com/cdupojuy/image/upload/f_auto,q_auto,w_1920/v1796076429/senal-de-gol-hinchada-hd_dr4j8q.jpg');}}
 .land-lines{
   position:absolute;inset:0;pointer-events:none;
   background:
