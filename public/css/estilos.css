@@ -449,3 +449,4 @@ img,video{max-width:100%;}
 .mencion.yo{background:rgba(232,160,0,.22);border-radius:4px;padding:0 2px;color:var(--tx);}
 .chat-sugs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;background:var(--sf2);border-top:1px solid var(--bd);}
 .chat-sugs button{font-size:13px;font-weight:700;color:var(--lo);background:#fff;border:1px solid var(--bd);border-radius:12px;padding:3px 10px;cursor:pointer;}
+.chat-silenciado{padding:12px;text-align:center;font-size:13px;font-weight:700;color:var(--dg);background:rgba(192,57,43,.06);border-top:1px solid var(--bd);}

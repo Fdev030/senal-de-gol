@@ -18,6 +18,8 @@ const err = (message: string, status = 400) => json({ error: message }, status);
 
 const HORA = 60 * 60 * 1000;
 const ESPERA_RECORDATORIO = HORA; // como mucho un recordatorio por hora para cada fecha y tabla
+const ESPERA_CHAT = 5 * 60 * 1000; // el aviso común de cada chat sale como mucho cada 5 minutos (antispam)
+const MAX_MENCIONES = 3; // menciones con aviso por mensaje (antispam)
 const ESPERA_FECHA_NUEVA = 15 * 60 * 1000; // después del último partido cargado
 
 type Aviso = { titulo: string; cuerpo: string; tag: string; url?: string };
@@ -189,15 +191,23 @@ async function chat(db: SupabaseClient, comentarioId: string): Promise<Envio> {
   const texto = String(c.texto || "");
   const corto = texto.length > 140 ? texto.slice(0, 137) + "…" : texto;
   const a: Aviso = { titulo, cuerpo: `${autor}: ${corto}`, tag: `chat-${c.grupo_id || "general"}` };
-  const porUsuario = new Map<string, Aviso>(destino.map((u) => [u, a]));
+  // Aviso común: como mucho uno cada 5 minutos por chat (si hay mucho movimiento, el que entra ve todo junto).
+  const claveChat = `chat:${c.grupo_id || "general"}`;
+  const { data: previo } = await db.from("avisos_enviados").select("creado_en").eq("clave", claveChat).maybeSingle();
+  const comun = !previo || Date.now() - Date.parse(previo.creado_en) >= ESPERA_CHAT;
+  const porUsuario = new Map<string, Aviso>(comun ? destino.map((u) => [u, a]) : []);
+  if (comun && destino.length) await db.from("avisos_enviados").upsert({ clave: claveChat, creado_en: new Date().toISOString() });
 
   // Menciones (@nombre, el nombre puede tener espacios): el mencionado recibe un aviso propio, que no se reemplaza
   // con los demás mensajes del chat.
   if (texto.includes("@") && destino.length) {
     const { data: gente } = await db.from("usuarios").select("id,nombre").in("id", destino);
     const escapar = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    let menciones = 0;
     for (const u of (gente || []) as { id: string; nombre: string }[]) {
+      if (menciones >= MAX_MENCIONES) break;
       if (!u.nombre || !new RegExp(`@${escapar(u.nombre)}(?![\\p{L}\\p{N}_])`, "iu").test(texto)) continue;
+      menciones++;
       porUsuario.set(u.id, {
         titulo: `📣 ${autor} te mencionó`,
         cuerpo: `${titulo.replace(/^💬 /, "")}: ${corto}`,

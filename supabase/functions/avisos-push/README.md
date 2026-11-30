@@ -6,7 +6,9 @@ Manda los avisos al celular (Web Push):
 |-------|--------|-----------------|------------|
 | ⏰ Cierre de fecha | falta menos de 1 hora | quien tiene pronósticos sin cargar en esa fecha | cron cada 10 min (`{tipo:"revisar"}`) |
 | ⚽ Fecha nueva | cuando todos los partidos tienen día y horario (y 15 min después del último cargado) | todos | el mismo cron |
-| 💬 Chat | mensaje nuevo | chat general: todos; grupo: sus miembros; nunca quien escribió | trigger en `comentarios` |
+| 💬 Chat | mensaje nuevo, como mucho uno cada 5 min por chat | chat general: todos; grupo: sus miembros; nunca quien escribió | trigger en `comentarios` |
+| 📣 Mención | `@nombre` en un mensaje (hasta 3 por mensaje) | el mencionado | el mismo trigger |
+| ⏰ Recordatorio | el VIP lo manda desde "Estado de la fecha" (uno por hora) | a quienes les faltan pronósticos | la página |
 | 📣 Aviso manual | lo manda el VIP desde el panel | todos | la página, con la sesión del VIP |
 
 Solo reciben quienes tocaron "🔔 Activar avisos" en el menú (tabla `push_suscripciones`; en iPhone, con la app

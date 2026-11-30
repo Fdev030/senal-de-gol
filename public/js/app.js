@@ -68,6 +68,7 @@ export function App(){
   const [chatGente,setChatGente]=useState([]); // usuarios que se pueden mencionar en el chat abierto
   const [sugerencias,setSugerencias]=useState([]); // autocompletado de @menciones
   const chatInpRef=useRef(null);
+  const [silenciados,setSilenciados]=useState(()=>new Set()); // ids silenciados en el chat (lo usa el VIP)
   const [unreadCounts,setUnreadCounts]=useState({}); // chat_key -> cantidad de mensajes sin leer
   const [chatScope,setChatScope]=useState(null); // null = torneo, grupoId = grupo
   const [adminUsers,setAdminUsers]=useState([]);
@@ -143,7 +144,7 @@ export function App(){
   useEffect(()=>{
     try{sessionStorage.removeItem('sdg_user');}catch(e){}
     let alive=true;
-    const hydrate=async(session)=>{if(!session?.user){if(alive){setUser(null);setScreen('landing');}return;}const {data,error}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,es_admin,debe_cambiar_clave').eq('id',session.user.id).single();if(!alive)return;if(error||!data){await db.auth.signOut();setUser(null);return;}const u={...data,isVip:!!data.es_admin};setUser(u);setScreen('auth');setPerfTeam(u.equipo_favorito||'');setPerfNReal(u.nombre_real||'');setPerfUser(u.nombre||'');setForcePassword(!!data.debe_cambiar_clave);};
+    const hydrate=async(session)=>{if(!session?.user){if(alive){setUser(null);setScreen('landing');}return;}const {data,error}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,es_admin,debe_cambiar_clave,chat_silenciado').eq('id',session.user.id).single();if(!alive)return;if(error||!data){await db.auth.signOut();setUser(null);return;}const u={...data,isVip:!!data.es_admin};setUser(u);setScreen('auth');setPerfTeam(u.equipo_favorito||'');setPerfNReal(u.nombre_real||'');setPerfUser(u.nombre||'');setForcePassword(!!data.debe_cambiar_clave);};
     db.auth.getSession().then(({data})=>hydrate(data.session));
     const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>{if(session)queueMicrotask(()=>hydrate(session));else if(alive){setUser(null);setScreen('landing');}});
     loadTorneos();return()=>{alive=false;subscription.unsubscribe();};
@@ -200,6 +201,7 @@ export function App(){
   useEffect(()=>{if(page==='reglamento')loadReglamento();},[page]);
   useEffect(()=>{if(page==='chat'){loadChat(chatScope).then(msgs=>markChatRead(chatScope||'general',msgs));setReplyTo(null);setPickerFor(null);setSugerencias([]);loadChatGente(chatScope);}},[page,curT,chatScope]);
   useEffect(()=>{if((page==='admin_users'||page==='vip')&&isVip)loadAdminUsers();},[page]);
+  useEffect(()=>{if((page==='admin_users'||page==='chat')&&isVip)loadSilenciados();},[page]);
   useEffect(()=>{if(page==='admin_grupos'&&isVip)loadAdminGrupos();},[page]);
   useEffect(()=>{if(chatRef.current)chatRef.current.scrollTop=chatRef.current.scrollHeight;},[chatMsgs]);
   const rellenarRef=useRef(null);
@@ -462,6 +464,21 @@ export function App(){
     if(ultimo<texto.length)partes.push(texto.slice(ultimo));
     return partes;
   }
+  // ── Moderación del chat ──
+  async function loadSilenciados(){const {data}=await db.from('usuarios').select('id').eq('chat_silenciado',true);setSilenciados(new Set((data||[]).map(u=>u.id)));}
+  async function silenciar(id,nombre,silenciar){
+    if(!window.confirm(silenciar?`¿Silenciar a ${nombre}? Va a poder seguir jugando, pero no va a poder escribir ni reaccionar en el chat.`:`¿Quitarle el silencio a ${nombre}?`))return;
+    const {error}=await db.rpc('silenciar_usuario',{u:id,silenciar});
+    if(error){showT('❌ '+error.message,'error');return;}
+    await loadSilenciados();showT(silenciar?`🔇 ${nombre} silenciado`:`🔊 ${nombre} puede volver a escribir`,'success');
+  }
+  async function borrarMensaje(msg){
+    if(!window.confirm('¿Borrar este mensaje? No se puede deshacer.'))return;
+    const {error}=await db.from('comentarios').delete().eq('id',msg.id);
+    if(error){showT('❌ No se pudo borrar','error');return;}
+    if(replyTo?.id===msg.id)setReplyTo(null);
+    await loadChat(chatScope);
+  }
   async function loadChat(scope=chatScope){
     try{
       let q=db.from('comentarios').select('*,usuarios(nombre,nombre_real,equipo_favorito)').order('created_at',{ascending:false}).limit(120);
@@ -501,7 +518,7 @@ export function App(){
   }
   async function doVipLogin(){
     if(!vUser.trim()){setVipErr('Ingresá el usuario.');return;}if(!vPass){setVipErr('Ingresá la contraseña.');return;}setVipErr('');
-    try{const data=await invokeCuenta({accion:'login',usuario:vUser.trim(),password:vPass});if(data.clave_corta){setResetToken(data.token);setResetErr('Por seguridad, elegí una contraseña nueva de al menos 6 caracteres.');setShowVipM(false);return;}await cargarPerfilAuth(data.email_interno,vPass);const {data:{user:authUser}}=await db.auth.getUser();const {data:row}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,es_admin,debe_cambiar_clave').eq('id',authUser.id).single();if(!row?.es_admin){await db.auth.signOut();setVipErr('Usuario incorrecto.');return;}setShowVipM(false);setVPass('');setVUser('');setPage('vip');}
+    try{const data=await invokeCuenta({accion:'login',usuario:vUser.trim(),password:vPass});if(data.clave_corta){setResetToken(data.token);setResetErr('Por seguridad, elegí una contraseña nueva de al menos 6 caracteres.');setShowVipM(false);return;}await cargarPerfilAuth(data.email_interno,vPass);const {data:{user:authUser}}=await db.auth.getUser();const {data:row}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,es_admin,debe_cambiar_clave,chat_silenciado').eq('id',authUser.id).single();if(!row?.es_admin){await db.auth.signOut();setVipErr('Usuario incorrecto.');return;}setShowVipM(false);setVPass('');setVUser('');setPage('vip');}
     catch(e){setVipErr(e.message==='Usuario o contraseña incorrectos.'?'Contraseña incorrecta.':e.message);}
   }
 
@@ -1275,8 +1292,10 @@ export function App(){
                     pickerFor===msg.id&&h('div',{className:'chat-picker'},EMOJIS.map(e=>h('button',{key:e,onClick:()=>toggleReaccion(msg.id,e)},e))),
                     h('div',{className:'chat-msg-foot'},
                       h('div',{className:'chat-ts'},fmtTime(msg.created_at)),
-                      h('button',{className:'chat-reply-btn',onClick:()=>setPickerFor(pickerFor===msg.id?null:msg.id)},'🙂'),
-                      h('button',{className:'chat-reply-btn',onClick:()=>setReplyTo(msg)},'↩ Responder')
+                      !user.chat_silenciado&&h('button',{className:'chat-reply-btn',onClick:()=>setPickerFor(pickerFor===msg.id?null:msg.id)},'🙂'),
+                      !user.chat_silenciado&&h('button',{className:'chat-reply-btn',onClick:()=>setReplyTo(msg)},'↩ Responder'),
+                      (isMe||isVip)&&h('button',{className:'chat-reply-btn',title:'Borrar mensaje',onClick:()=>borrarMensaje(msg)},'🗑'),
+                      isVip&&msg.usuario_id&&h('button',{className:'chat-reply-btn',title:silenciados.has(msg.usuario_id)?'Quitar silencio':'Silenciar en el chat',onClick:()=>silenciar(msg.usuario_id,uName,!silenciados.has(msg.usuario_id))},silenciados.has(msg.usuario_id)?'🔊':'🔇')
                     )
                   )
                 );
@@ -1289,8 +1308,9 @@ export function App(){
               ),
               h('button',{className:'chat-replying-x',onClick:()=>setReplyTo(null)},'✕')
             ),
-            sugerencias.length>0&&h('div',{className:'chat-sugs'},sugerencias.map(u=>h('button',{key:u.id,onMouseDown:e=>e.preventDefault(),onClick:()=>elegirMencion(u.nombre)},'@'+u.nombre))),
-            h('div',{className:'chat-inp-row'},
+            user.chat_silenciado?h('div',{className:'chat-silenciado'},'🔇 Estás silenciado en el chat. Hablá con el Admin.'):null,
+            !user.chat_silenciado&&sugerencias.length>0&&h('div',{className:'chat-sugs'},sugerencias.map(u=>h('button',{key:u.id,onMouseDown:e=>e.preventDefault(),onClick:()=>elegirMencion(u.nombre)},'@'+u.nombre))),
+            !user.chat_silenciado&&h('div',{className:'chat-inp-row'},
               h('input',{ref:chatInpRef,className:'chat-inp',value:chatTxt,placeholder:isVip?'Escribí como Admin... (@ para mencionar)':'Escribí un mensaje... (@ para mencionar)',maxLength:500,onChange:onChatChange,onKeyDown:e=>{if(e.key==='Enter'&&!e.shiftKey){if(sugerencias.length){e.preventDefault();elegirMencion(sugerencias[0].nombre);}else sendChat();}else if(e.key==='Escape')setSugerencias([]);}}),
               h('button',{className:'chat-send',onClick:sendChat,disabled:chatBusy||!chatTxt.trim()},'Enviar')
             )
@@ -1395,12 +1415,13 @@ export function App(){
           adminUsers.length===0?h('div',{className:'empty'},h('p',null,'Sin usuarios.'))
           :h('div',{className:'admin-tbl'},
               h('table',null,
-                h('thead',null,h('tr',null,h('th',null,'Usuario'),h('th',null,'Nombre'),h('th',null,'Email'),h('th',null,'Equipo'))),
+                h('thead',null,h('tr',null,h('th',null,'Usuario'),h('th',null,'Nombre'),h('th',null,'Email'),h('th',null,'Equipo'),h('th',null,'Chat'))),
                 h('tbody',null,adminUsers.map(u=>h('tr',{key:u.id},
                   h('td',null,h('div',{style:{display:'flex',alignItems:'center',gap:7}},h(Avatar,{nombre:u.nombre,nreal:u.nombre_real,equipo:u.equipo_favorito,size:24}),h('span',{style:{fontWeight:700,color:'var(--tx)'}},u.nombre))),
                   h('td',null,h('span',{style:{color:'var(--tx)',fontWeight:600}},u.nombre_real||h('span',{style:{color:'var(--tx3)'}},'-'))),
                   h('td',null,h('span',{style:{color:'var(--lo)',fontWeight:600}},u.email||h('span',{style:{color:'var(--tx3)'}},'-'))),
-                  h('td',null,teamLabel(EQUIPOS_ARG.find(e=>e.k===u.equipo_favorito)?.n)||h('span',{style:{color:'var(--tx3)'}},'-'))
+                  h('td',null,teamLabel(EQUIPOS_ARG.find(e=>e.k===u.equipo_favorito)?.n)||h('span',{style:{color:'var(--tx3)'}},'-')),
+                  h('td',null,u.id===user.id?h('span',{style:{color:'var(--tx3)'}},'-'):h('button',{className:silenciados.has(u.id)?'bvip':'bol',style:{fontSize:11,padding:'4px 10px',whiteSpace:'nowrap'},onClick:()=>silenciar(u.id,u.nombre,!silenciados.has(u.id))},silenciados.has(u.id)?'🔊 Quitar silencio':'🔇 Silenciar'))
                 )))
               )
             )

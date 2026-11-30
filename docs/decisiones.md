@@ -186,7 +186,7 @@
 
 ### D-019 — Reacciones y menciones en el chat
 - **Fecha:** 2026-11-30
-- **Estado:** Aceptada (falta probar)
+- **Estado:** Aceptada (probada en la base de pruebas)
 - **Decisión:** reacciones con 7 emojis fijos (👍 ❤️ 😂 😮 😢 🔥 ⚽) en `comentario_reacciones` (una fila por mensaje,
   usuario y emoji; se ven las de los mensajes que el usuario puede ver; `sql/30-reacciones-chat.sql`). Botón 🙂 en
   cada mensaje; tocar un emoji pone o saca la propia; al pasar el mouse se ve quién reaccionó. No mandan aviso.
@@ -195,3 +195,15 @@
   espacios: se buscan los más largos primero; las propias, con fondo amarillo). `avisos-push` manda al mencionado
   "📣 Fulano te mencionó" en lugar del aviso común del chat, con su propio `tag` para que no lo reemplace otro mensaje.
   Si existen "Juan" y "Juan Pérez", "@Juan Pérez" avisa a los dos.
+
+### D-020 — Protección del chat contra spam
+- **Fecha:** 2026-11-30
+- **Estado:** Aceptada (falta probar)
+- **Contexto:** con el lanzamiento público puede entrar cualquiera; el chat no tenía límites, cada mensaje del general
+  avisaba a todos y nadie podía borrar mensajes.
+- **Decisión (`sql/31-antispam-chat.sql` y `avisos-push`):** la base rechaza más de 5 mensajes por minuto o 60 por
+  hora por usuario (trigger `chat_control`; el VIP no tiene límite). El aviso común de cada chat sale como mucho cada
+  5 minutos; las menciones avisan siempre, hasta 3 por mensaje. Cada usuario borra sus mensajes y el VIP cualquiera
+  (🗑). El VIP silencia usuarios desde el mensaje (🔇) o desde Ver Usuarios (`usuarios.chat_silenciado`, solo se
+  cambia con `silenciar_usuario`): el silenciado sigue jugando pero no escribe ni reacciona. Al borrar un mensaje se
+  borran sus reacciones; las respuestas muestran "Mensaje original no disponible".
