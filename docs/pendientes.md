@@ -36,9 +36,16 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Salón de la fama:** la pestaña de campeones (`temporadas`) ya existe; falta el palmarés por jugador
       (títulos y podios) y una vista más vistosa.
       Probado el 2026-11-30 (D-022, sin SQL).
-- [ ] **Pozo o premios por grupo (opcional):** el admin del grupo decide si lo activa. Texto libre por puesto
+- [x] **Pozo o premios por grupo (opcional):** el admin del grupo decide si lo activa. Texto libre por puesto
       ("1° se lleva el asado"). La app solo lo muestra: no cobra ni maneja dinero.
-      Código listo el 2026-11-30 (D-023, `sql/33-premios-grupo.sql`); falta probar.
+      Probado el 2026-11-30 (D-023, `sql/33-premios-grupo.sql`).
+
+### 3. Antes del lanzamiento (revisión del 2026-11-30, D-024)
+- [ ] Probar en pruebas: tabla calculada en la base (`sql/34`), avisos que se reparan solos, privacidad, borrar cuenta
+      (función `cuentas`), bienvenida. Después borrar la comparación con la cuenta vieja (`statsViejo`).
+- [ ] Poner el mail de contacto en `public/privacidad.html` (`[mail de contacto]`).
+- [ ] Decidir con el papá de Franco si el relleno de randoms se hace solo en los torneos que cada uno juega.
+- [ ] Script de copia de seguridad de la base.
 
 ## Riesgos y dudas abiertas
 - Pozo con dinero real: si la app cobrara entradas o pagara premios podría entrar en la regulación de juegos de azar.

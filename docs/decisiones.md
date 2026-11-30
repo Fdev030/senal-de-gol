@@ -228,8 +228,31 @@
 
 ### D-023 — Pozo o premios por grupo
 - **Fecha:** 2026-11-30
-- **Estado:** Aceptada (falta probar)
+- **Estado:** Aceptada (probada en la base de pruebas)
 - **Decisión:** `grupo_premios` (`sql/33-premios-grupo.sql`): texto libre para los puestos 1° a 5° y una nota. Lo
   activa, edita y desactiva el admin del grupo (o el VIP) desde la ventana de miembros; arranca apagado. Lo ven los
   miembros en Estadísticas, con el grupo elegido, en una tarjeta arriba de la tabla. La app no cobra ni maneja dinero
   (lo dice en el formulario y en la tarjeta), por el riesgo de entrar en la regulación de juegos de azar.
+
+### D-024 — Preparación para el lanzamiento público
+- **Fecha:** 2026-11-30
+- **Estado:** Aceptada (falta probar)
+- **Contexto:** revisión antes de abrir a todo público. Los planes gratis pausan el sitio (Netlify, 300 créditos) o
+  cortan el servicio (Supabase: 500 MB de base, 5 GB de egress por mes) si se pasan de cuota.
+- **Decisiones:**
+  - **Estadísticas en la base:** `tabla_posiciones(torneo, fecha, grupo)` (`sql/34-tabla-posiciones.sql`) devuelve una
+    fila por jugador con las mismas reglas que `calcPts` y `randomsSinPuntos`; antes la página bajaba todos los
+    pronósticos. En la base de pruebas la página también hace la cuenta vieja y avisa si difieren (borrar después).
+  - **Avisos que se reparan solos:** al entrar, si el permiso está dado y el usuario no los apagó a propósito
+    (`localStorage.sdg_avisos_off`), se vuelve a registrar la suscripción.
+  - **Caché:** `_headers` con `no-cache` (revalidar: Netlify contesta 304 sin mandar el archivo) y una semana para
+    `/iconos/`; el service worker ya no fuerza `no-store`. Íconos a PNG de 256 colores (1,3 MB → 240 KB).
+  - **Privacidad (Ley 25.326):** `privacidad.html`, link en la portada, el registro y Mi Perfil. **Borrar mi cuenta**
+    (función `cuentas`, acción `borrar_cuenta`, pide la contraseña): borra datos personales, mensajes, reacciones,
+    suscripciones y el acceso; los pronósticos quedan anónimos (`eliminado-xxxxxxxx`) para no cambiar las tablas de
+    los demás; en sus grupos, el miembro más antiguo pasa a ser admin, o el grupo se borra si queda vacío. El VIP no
+    puede borrar su cuenta desde la página.
+  - **Bienvenida:** 4 pantallas la primera vez de cada usuario en cada celular (`localStorage.sdg_bienvenida_<id>`).
+  - Se sacaron 4 escudos repetidos de `TEAM_ASSETS` (eran iguales).
+- **Pendiente de decidir:** que el relleno de randoms se haga solo en los torneos que cada usuario juega (cambia D-009);
+  hoy llena a todos en los 26 torneos, y es lo que más hace crecer la base.
