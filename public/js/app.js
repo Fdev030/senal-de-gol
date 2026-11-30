@@ -53,6 +53,7 @@ export function App(){
   const [grupoMiembros,setGrupoMiembros]=useState([]); // miembros del grupo actual
   const [showGrupoMembers,setShowGrupoMembers]=useState(false);
   const [currentGrupo,setCurrentGrupo]=useState(null);
+  const [linkPublico,setLinkPublico]=useState(undefined); // token de la tabla pública del grupo abierto (null = apagada)
 
   // Reg/chat
   const [regTxt,setRegTxt]=useState('');
@@ -717,6 +718,30 @@ export function App(){
     if(chatScope===grupoId)setChatScope(null);
   }
 
+  // ── Tabla pública del grupo (la maneja su admin) ──
+  async function loadLinkPublico(grupoId){
+    setLinkPublico(undefined);
+    const {data}=await db.from('grupos_publicos').select('token').eq('grupo_id',grupoId).maybeSingle();
+    setLinkPublico(data?.token||null);
+  }
+  const urlPublica=t=>`${location.origin}/?tabla=${t}`;
+  async function activarLinkPublico(){
+    const {error}=await db.from('grupos_publicos').insert({grupo_id:currentGrupo.id});
+    if(error){showT('❌ '+error.message,'error');return;}
+    await loadLinkPublico(currentGrupo.id);showT('🌐 Tabla pública activada','success');
+  }
+  async function quitarLinkPublico(cambiar){
+    if(!window.confirm(cambiar?'¿Cambiar el link? El link viejo deja de funcionar.':'¿Desactivar la tabla pública? El link deja de funcionar.'))return;
+    const {error}=await db.from('grupos_publicos').delete().eq('grupo_id',currentGrupo.id);
+    if(error){showT('❌ '+error.message,'error');return;}
+    if(cambiar){await activarLinkPublico();return;}
+    setLinkPublico(null);showT('Tabla pública desactivada','success');
+  }
+  async function compartirLinkPublico(){
+    const url=urlPublica(linkPublico);
+    if(navigator.share){try{await navigator.share({title:`${currentGrupo.nombre} · Señal de Gol`,text:`Tabla de posiciones de ${currentGrupo.nombre}`,url});return;}catch(e){if(e?.name==='AbortError')return;}}
+    try{await navigator.clipboard.writeText(url);showT('📋 Link copiado','success');}catch(e){window.prompt('Copiá el link:',url);}
+  }
   async function kickMember(grupoId,usuarioId,nombreUsuario){
     if(!window.confirm(`¿Eliminar a ${nombreUsuario} del grupo?`))return;
     await db.from('grupo_miembros').delete().eq('grupo_id',grupoId).eq('usuario_id',usuarioId);
@@ -1236,7 +1261,7 @@ export function App(){
                 h('div',{className:'mg-actions'},
                   h('button',{className:'bol',style:{padding:'4px 10px',fontSize:11},onClick:()=>{setChatScope(g.id);setPage('chat');}},
                     '💬 Chat'),
-                  h('button',{className:'bedl',onClick:async()=>{await loadGrupoMembers(g.id);setCurrentGrupo(g);setResetTorneoGrupo('');setShowGrupoMembers(true);}},
+                  h('button',{className:'bedl',onClick:async()=>{await loadGrupoMembers(g.id);setCurrentGrupo(g);setResetTorneoGrupo('');if(g.isAdmin||isVip)loadLinkPublico(g.id);setShowGrupoMembers(true);}},
                     '👤 Miembros'),
                   g.isAdmin&&h('button',{className:'bdel',onClick:()=>deleteGrupo(g.id,g.nombre)},'🗑 Eliminar'),
                   h('button',{className:'bdel',onClick:()=>leaveGrupo(g.id,g.nombre)},'🚪 Salir')
@@ -1532,6 +1557,19 @@ export function App(){
               currentGrupo.isAdmin&&!isCreator&&!isMe&&h('button',{className:'bdel',onClick:()=>kickMember(currentGrupo.id,m.usuario_id,mName)},'Eliminar')
             );
           })
+        ),
+        (currentGrupo.isAdmin||isVip)&&h('div',{className:'vsec',style:{marginTop:14}},
+          h('h4',null,'🌐 Tabla pública'),
+          h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:8}},'Un link para compartir la tabla de posiciones del grupo con quien quieras, sin que tenga que entrar a la página. Muestra los apodos, no los nombres reales.'),
+          linkPublico===undefined?h('div',{style:{fontSize:12,color:'var(--tx3)'}},'Cargando...')
+          :linkPublico===null?h('button',{className:'bvip',onClick:activarLinkPublico},'🌐 Activar tabla pública')
+          :h('div',null,
+            h('div',{style:{fontSize:11,wordBreak:'break-all',background:'var(--sf2)',border:'1px solid var(--bd)',borderRadius:8,padding:'6px 8px',marginBottom:8}},urlPublica(linkPublico)),
+            h('div',{style:{display:'flex',gap:6,flexWrap:'wrap'}},
+              h('button',{className:'bvip',onClick:compartirLinkPublico},'📤 Compartir'),
+              h('a',{className:'bol',href:urlPublica(linkPublico),target:'_blank',rel:'noopener',style:{textDecoration:'none',fontSize:12,padding:'6px 10px'}},'👀 Ver'),
+              h('button',{className:'bol',onClick:()=>quitarLinkPublico(true)},'🔄 Cambiar link'),
+              h('button',{className:'bdel',onClick:()=>quitarLinkPublico(false)},'Desactivar')))
         ),
         currentGrupo.isAdmin&&h('div',{className:'vsec',style:{marginTop:14}},
           h('h4',null,'🎲 Renovar Randoms del Grupo'),

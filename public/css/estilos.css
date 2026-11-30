@@ -450,3 +450,10 @@ img,video{max-width:100%;}
 .chat-sugs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;background:var(--sf2);border-top:1px solid var(--bd);}
 .chat-sugs button{font-size:13px;font-weight:700;color:var(--lo);background:#fff;border:1px solid var(--bd);border-radius:12px;padding:3px 10px;cursor:pointer;}
 .chat-silenciado{padding:12px;text-align:center;font-size:13px;font-weight:700;color:var(--dg);background:rgba(192,57,43,.06);border-top:1px solid var(--bd);}
+/* Página pública del grupo (?tabla=) */
+.pub{max-width:760px;margin:0 auto;padding:18px 12px 30px;}
+.pub-cab{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.pub-logo{width:58px;height:58px;}
+.pub-marca{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:2px;color:#fff;line-height:1;}
+.pub-grupo{font-size:15px;font-weight:700;color:rgba(255,255,255,.9);margin-top:3px;}
+.pub-pie{text-align:center;margin-top:20px;}

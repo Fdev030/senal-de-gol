@@ -207,3 +207,13 @@
   (🗑). El VIP silencia usuarios desde el mensaje (🔇) o desde Ver Usuarios (`usuarios.chat_silenciado`, solo se
   cambia con `silenciar_usuario`): el silenciado sigue jugando pero no escribe ni reacciona. Al borrar un mensaje se
   borran sus reacciones; las respuestas muestran "Mensaje original no disponible".
+
+### D-021 — Página pública del grupo
+- **Fecha:** 2026-11-30
+- **Estado:** Aceptada (falta probar)
+- **Decisión:** `senaldegol.netlify.app/?tabla=<token>` muestra, sin sesión, la tabla de posiciones de un grupo (por
+  torneo y de todos juntos): puesto, apodo, puntos, aciertos y exactos. El token (64 caracteres hexadecimales al azar)
+  vive en `grupos_publicos`; la tabla nace apagada y la activan, cambian (el link viejo deja de andar) o desactivan el
+  admin del grupo y el VIP desde la ventana de miembros, con botón para compartir. La arma la función
+  `tabla-publica` con service role, copiando `calcPts` y `randomsSinPuntos` de la página (hay que mantenerlas iguales).
+  `main.js` elige entre `TablaPublica` (`js/tabla-publica.js`) y `App` según el parámetro `tabla`.
