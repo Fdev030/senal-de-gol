@@ -210,7 +210,7 @@
 
 ### D-021 — Página pública del grupo
 - **Fecha:** 2026-11-30
-- **Estado:** Aceptada (falta probar)
+- **Estado:** Aceptada (probada en la base de pruebas)
 - **Decisión:** `senaldegol.netlify.app/?tabla=<token>` muestra, sin sesión, la tabla de posiciones de un grupo (por
   torneo y de todos juntos): puesto, apodo, puntos, aciertos y exactos. El token (64 caracteres hexadecimales al azar)
   vive en `grupos_publicos`; la tabla nace apagada y la activan, cambian (el link viejo deja de andar) o desactivan el

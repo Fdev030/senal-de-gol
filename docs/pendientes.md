@@ -30,9 +30,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Panel "estado de la fecha":** quién pronosticó y quién no, por fecha y por grupo, con botón de recordatorio.
       Probado en la base de pruebas el 2026-11-30 (D-018, `sql/29-estado-fecha.sql`); solo lo ve el VIP. Falta
       producción (SQL 29 y función) y probar el recordatorio en el celular.
-- [ ] **Página pública del grupo:** tabla de posiciones de solo lectura con un link difícil de adivinar. La activa
+- [x] **Página pública del grupo:** tabla de posiciones de solo lectura con un link difícil de adivinar. La activa
       el admin del grupo (apagada por defecto) y muestra apodos, no nombres reales.
-      Código listo el 2026-11-30 (D-021, `sql/32-tabla-publica.sql`, función `tabla-publica`); falta probar.
+      Probada el 2026-11-30 (D-021, `sql/32-tabla-publica.sql`, función `tabla-publica`).
 - [ ] **Salón de la fama:** la pestaña de campeones (`temporadas`) ya existe; falta el palmarés por jugador
       (títulos y podios) y una vista más vistosa.
 - [ ] **Pozo o premios por grupo (opcional):** el admin del grupo decide si lo activa. Texto libre por puesto
