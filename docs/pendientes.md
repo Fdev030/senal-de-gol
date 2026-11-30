@@ -52,7 +52,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       (sin alargue ni penales) y "ante cualquier duda decide el Admin VIP".
 
 ### 4. Después del lanzamiento (ideas)
-- [ ] Perfil de jugador y portada nítida (D-025): falta probar y publicar (`sql/35` y función `cuentas` antes del push).
+- [x] Perfil de jugador y portada nítida (D-025), en producción desde el 2026-11-30.
 - [ ] App en Play Store (TWA): descartada por ahora; cuesta USD 25 una vez y una prueba cerrada con ~12 personas.
 
 ## Riesgos y dudas abiertas

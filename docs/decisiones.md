@@ -259,7 +259,7 @@
 
 ### D-025 — Perfil de jugador y portada nítida
 - **Fecha:** 2026-11-30
-- **Estado:** Aceptada (falta probar)
+- **Estado:** Aceptada (en producción desde 2026-11-30)
 - **Contexto:** Franco pensó en perfiles con foto, bio y amigos. Se descartaron la foto (moderación, espacio y datos
   personales al abrir al público) y los amigos (los grupos ya cumplen ese papel).
 - **Decisión:** tarjeta de jugador de solo lectura que se abre tocando un nombre (Estadísticas, Comparativa, chat y

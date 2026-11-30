@@ -4,6 +4,16 @@
 
 ## Historial
 
+### 2026-11-30 — Randoms fantasma del VIP; perfil de jugador y portada nueva en producción
+- **Responsable:** Claude Code; Franco (SQL 35 y función `cuentas` en producción)
+- **Problema:** el papá de Franco veía "límite alcanzado" con un solo random usado (Clausura, fecha 18). Tenía además
+  anotadas en `autos_usados` las fechas 14 y 15, que había cargado completas a mano (0 pronósticos `es_auto`):
+  anotaciones viejas de antes del relleno en el servidor. Era el único caso de las 50 anotaciones.
+- **Arreglo:** copia de seguridad (`2026-11-30_1937`, subida a Drive) y borrado de esas 2 filas dentro de una
+  transacción que verificaba que fueran exactamente 2 y sin pronósticos al azar. Le quedan 2 randoms.
+- **Publicado:** perfil de jugador (D-025) y portada nueva (hinchada nítida desde Cloudinary, opción B en la compu,
+  sombra detrás del texto, línea que explica qué es y tres íconos).
+
 ### 2026-11-30 — Todo lo pendiente (salvo el dominio) en producción, en un solo deploy
 - **Responsable:** Claude Code; Franco (SQL 29 a 34 y funciones en producción; pruebas en la base de pruebas)
 - **Hecho:** estado de la fecha (D-018), reacciones y menciones (D-019), antispam del chat (D-020), página pública del
