@@ -36,7 +36,7 @@ public/_headers     Netlify: sin caché
 netlify.toml        Netlify publica solo public/
 supabase/functions/ Edge Functions (aviso-chat, avisos-push, cuentas, partidos-api, tabla-publica)
 sql/         scripts que se ejecutan a mano en Supabase → SQL Editor (00-esquema.sql = estructura completa)
-scripts/     herramientas de Node (sembrar-pruebas.mjs)
+scripts/     herramientas (sembrar-pruebas.mjs; copia-seguridad.sh, ver docs/copias-de-seguridad.md)
 docs/        memoria del proyecto
 ```
 
