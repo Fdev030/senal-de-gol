@@ -27,6 +27,18 @@ solas; ocupan poco.
 No incluye los secretos (vault y de las funciones: están en `~/Proyectos/senal-de-gol-claves-avisos.txt` y en el
 panel), ni los trabajos de `pg_cron` (se recrean con los SQL 23 y 28), ni el código de las funciones (está en el repo).
 
+## Copia automática semanal
+
+En la compu de Franco hay un temporizador de systemd (de su usuario, sin root) que copia **producción** todos los
+domingos a las 21:00; si la compu estaba apagada, la copia se hace al volver a prenderla. Al terminar muestra una
+notificación ("Copia hecha" o "Falló la copia") y deja el detalle en `~/Proyectos/senal-de-gol-copias/ultima-copia.log`.
+
+- Programa: `~/.local/bin/copia-senal-de-gol` (espera hasta 10 minutos a que haya internet y corre el script).
+- Unidades: `~/.config/systemd/user/copia-senal-de-gol.{service,timer}`.
+- Ver cuándo toca: `systemctl --user list-timers copia-senal-de-gol.timer`
+- Hacer una ya: `systemctl --user start copia-senal-de-gol.service`
+- Apagarla: `systemctl --user disable --now copia-senal-de-gol.timer`
+
 ## Restaurar (si se pierde la base)
 
 En un proyecto de Supabase **vacío** (nuevo, o el de pruebas para practicar), con su dirección en `$URL`:
