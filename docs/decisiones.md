@@ -236,7 +236,7 @@
 
 ### D-024 — Preparación para el lanzamiento público
 - **Fecha:** 2026-11-30
-- **Estado:** Aceptada (falta probar)
+- **Estado:** Aceptada (en producción desde 2026-11-30)
 - **Contexto:** revisión antes de abrir a todo público. Los planes gratis pausan el sitio (Netlify, 300 créditos) o
   cortan el servicio (Supabase: 500 MB de base, 5 GB de egress por mes) si se pasan de cuota.
 - **Decisiones:**

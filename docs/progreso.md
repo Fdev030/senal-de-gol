@@ -4,6 +4,19 @@
 
 ## Historial
 
+### 2026-11-30 — Todo lo pendiente (salvo el dominio) en producción, en un solo deploy
+- **Responsable:** Claude Code; Franco (SQL 29 a 34 y funciones en producción; pruebas en la base de pruebas)
+- **Hecho:** estado de la fecha (D-018), reacciones y menciones (D-019), antispam del chat (D-020), página pública del
+  grupo (D-021), salón de la fama (D-022), premios por grupo (D-023) y la preparación del lanzamiento (D-024):
+  estadísticas calculadas en la base, avisos que se reparan solos, caché con revalidación, íconos comprimidos,
+  privacidad y borrado de cuenta, bienvenida y reglamento (`docs/reglamento.md`, se carga desde la página).
+- **Verificación:** las funciones `tabla-publica`, `avisos-push` y `cuentas` (con `borrar_cuenta`) responden en
+  producción; `tabla_posiciones` existe y rechaza sin sesión. Netlify publicó `APP_VERSION` 2026113011; `app.js`,
+  `tabla-publica.js`, `privacidad.html` (con senaldegol@gmail.com) e íconos nuevos responden 200; `Cache-Control:
+  no-cache` y una revalidación con ETag devuelve 304.
+- **Falta:** cargar el reglamento en producción y que el papá de Franco confirme las dos reglas nuevas; decidir el
+  relleno de randoms por torneo jugado; script de copias de seguridad; dominio.
+
 ### 2026-11-29 — Avisos push probados en la base de pruebas; filas de partidos en el celular
 - **Responsable:** Claude Code; Franco (función, secretos y SQL 28 en pruebas; pruebas en Firefox)
 - **Hecho:** avisos push (D-017). El aviso de fecha nueva espera a que todos los partidos tengan horario (pedido del
