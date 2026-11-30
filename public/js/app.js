@@ -327,7 +327,31 @@ export function App(){
     if(!activeGrupo)await loadAllUsers();
   }
 
+  // Tabla de posiciones: la calcula la base (tabla_posiciones) y devuelve una fila por jugador.
   async function loadStats(){
+    const {data,error}=await db.rpc('tabla_posiciones',{p_torneo:statsT||null,p_fecha:statsT&&statsF!==null?statsF:null,p_grupo:activeGrupo||null});
+    if(error){console.error('tabla_posiciones',error.message);showT('❌ No se pudo cargar la tabla','error');setStatsData([]);return;}
+    // Mismo armado que antes: en un grupo se muestra el nombre real; si dos tienen el mismo nombre, se suman.
+    const map={};
+    (data||[]).forEach(u=>{
+      const dn=activeGrupo?(u.nombre_real||u.nombre):u.nombre;
+      if(!map[dn])map[dn]={nombre:dn,equipo:u.equipo_favorito||'',pts:0,aP:0,aG:0,total:0};
+      map[dn].pts+=u.pts;map[dn].aP+=u.ap;map[dn].aG+=u.ag;map[dn].total+=u.total;
+    });
+    const filas=Object.values(map).sort((a,b)=>b.pts-a.pts);
+    setStatsData(filas);
+    if(ES_PRUEBAS){
+      const v=await statsViejo();
+      const clave=f=>`${f.nombre}|${f.pts}|${f.aP}|${f.aG}|${f.total}`;
+      const a=new Set(filas.map(clave)),b=new Set(v.map(clave));
+      const dif=[...a].filter(x=>!b.has(x)).concat([...b].filter(x=>!a.has(x)));
+      if(dif.length){console.warn('Diferencias tabla nueva/vieja',dif);showT(`⚠ La tabla nueva difiere de la vieja en ${dif.length} fila(s). Mirá la consola.`,'warning');}
+      else showT('✓ Tabla nueva igual a la vieja','success');
+    }
+  }
+  // Cuenta vieja (bajaba todos los pronósticos). Solo en la base de pruebas, para comparar con tabla_posiciones.
+  // TODO: borrar cuando se confirme que dan igual.
+  async function statsViejo(){
     // Se pagina de a 1000 filas (Supabase corta en 1000) para que la tabla general incluya a todos
     let data=[];
     for(let from=0;from<200000;from+=1000){
@@ -338,7 +362,7 @@ export function App(){
       data=data.concat(chunk||[]);
       if(!chunk||chunk.length<1000)break;
     }
-    if(!data.length){setStatsData([]);return;}
+    if(!data.length)return [];
     const rr=await cargarRandoms(statsT||null);
     const sinPts=randomsSinPuntos(rr.autos,rr.renov,activeGrupo);
     // group filter
@@ -362,7 +386,7 @@ export function App(){
       const pW=pred.goles_local>pred.goles_visitante?'L':pred.goles_visitante>pred.goles_local?'V':'E';
       if(rW===pW)map[dn].aP++;if(pred.goles_local===r.goles_local&&pred.goles_visitante===r.goles_visitante)map[dn].aG++;
     });
-    setStatsData(Object.values(map).sort((a,b)=>b.pts-a.pts));
+    return Object.values(map);
   }
 
   async function loadChampions(){
