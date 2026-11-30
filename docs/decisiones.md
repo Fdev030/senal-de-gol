@@ -198,7 +198,7 @@
 
 ### D-020 — Protección del chat contra spam
 - **Fecha:** 2026-11-30
-- **Estado:** Aceptada (falta probar)
+- **Estado:** Aceptada (probada en la base de pruebas)
 - **Contexto:** con el lanzamiento público puede entrar cualquiera; el chat no tenía límites, cada mensaje del general
   avisaba a todos y nadie podía borrar mensajes.
 - **Decisión (`sql/31-antispam-chat.sql` y `avisos-push`):** la base rechaza más de 5 mensajes por minuto o 60 por

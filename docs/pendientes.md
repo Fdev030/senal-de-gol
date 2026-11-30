@@ -23,11 +23,11 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 ### 2. Funcionalidades
 - [x] **PWA instalable** (2026-11-28, en producción e instalada en el celular de Franco; D-016).
 - [x] **Notificaciones push** (2026-11-29, en producción; D-017): cierre de fecha, fecha nueva, chat y aviso manual.
-- [ ] **Reacciones en el chat:** tabla nueva (`comentario_id`, `usuario_id`, `emoji`, único por los tres).
+- [x] **Reacciones en el chat:** tabla nueva (`comentario_id`, `usuario_id`, `emoji`, único por los tres).
       Probado el 2026-11-30 (D-019, `sql/30-reacciones-chat.sql`).
-- [ ] **Menciones en el chat:** autocompletar `@usuario` al escribir, resaltar la mención y avisar al mencionado.
-      Probado el 2026-11-30 (D-019). Antispam del chat (D-020, `sql/31-antispam-chat.sql`): falta probar.
-- [ ] **Panel "estado de la fecha":** quién pronosticó y quién no, por fecha y por grupo, con botón de recordatorio.
+- [x] **Menciones en el chat:** autocompletar `@usuario` al escribir, resaltar la mención y avisar al mencionado.
+      Probado el 2026-11-30 (D-019). Antispam del chat probado (D-020, `sql/31-antispam-chat.sql`).
+- [x] **Panel "estado de la fecha":** quién pronosticó y quién no, por fecha y por grupo, con botón de recordatorio.
       Probado en la base de pruebas el 2026-11-30 (D-018, `sql/29-estado-fecha.sql`); solo lo ve el VIP. Falta
       producción (SQL 29 y función) y probar el recordatorio en el celular.
 - [ ] **Página pública del grupo:** tabla de posiciones de solo lectura con un link difícil de adivinar. La activa
