@@ -175,11 +175,11 @@
 
 ### D-018 — Panel "estado de la fecha"
 - **Fecha:** 2026-11-30
-- **Estado:** Aceptada (falta probar)
-- **Decisión:** botón "📋 Estado de la fecha" debajo de los partidos de la pantalla de pronósticos. Muestra completos,
-  parciales (con cuántos cargó) y sin pronosticar, de la Competición General o del grupo activo. Lo ve cualquier
-  usuario; solo muestra cantidades, por la función `estado_fecha(fecha, grupo)` (security definer;
-  `sql/29-estado-fecha.sql`), y los pronósticos ajenos siguen ocultos hasta el cierre. El VIP (en la general o en
-  cualquier grupo) y el admin de un grupo (en el suyo) pueden mandar "📣 Recordar a los que faltan": aviso push desde
+- **Estado:** Aceptada (probada en la base de pruebas)
+- **Decisión:** botón "📋 Estado de la fecha" debajo de los partidos de la pantalla de pronósticos, **solo para el VIP**
+  (pedido de Franco el 2026-11-30, después de verlo en Prueba1). Muestra completos, parciales (con cuántos cargó) y sin
+  pronosticar, de la Competición General o del grupo activo. Solo muestra cantidades, por la función `estado_fecha(fecha, grupo)` (security definer;
+  `sql/29-estado-fecha.sql`), y los pronósticos ajenos siguen ocultos hasta el cierre. El VIP puede mandar "📣 Recordar
+  a los que faltan": aviso push desde
   `avisos-push` (`tipo: "recordatorio"`) solo a quienes les falta algo, como mucho uno por hora por fecha y tabla
   (`avisos_enviados`, clave `recordatorio:<fecha>:<grupo|general>`), y nunca a quien lo manda.

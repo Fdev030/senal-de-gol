@@ -852,10 +852,10 @@ export function App(){
   const mobileItems=[...sbItems,...(isVip?[{id:'vip',ic:'⚙️',lb:'Admin',vip:true},{id:'admin_users',ic:'👤',lb:'Usuarios',vip:true}]:[]),'sep',...torneos.map(t=>({id:'t:'+t.id,ic:t.icono,lb:t.nombre,torneo:t}))];
 
   // Control de zoom para tablas (para que cada usuario pueda agrandar/achicar, útil para sacar capturas)
-  // Panel "estado de la fecha": quién tiene todos los pronósticos, quién algunos y quién ninguno (solo cantidades).
+  // Panel "estado de la fecha" (solo el VIP): quién tiene todos los pronósticos, quién algunos y quién ninguno.
   function EstadoFecha(){
     const nom=u=>activeGrupo?(u.nombre_real||u.nombre):u.nombre;
-    const puedeRecordar=!isClosed&&(isVip||(activeGrupo&&misGrupos.find(g=>g.id===activeGrupo)?.isAdmin));
+    const puedeRecordar=!isClosed;
     if(!estadoOpen)return h('div',{style:{margin:'0 0 12px'}},h('button',{className:'bol',onClick:()=>setEstadoOpen(true)},'📋 Estado de la fecha'));
     const completos=(estado||[]).filter(e=>e.total>0&&e.cargados>=e.total);
     const parciales=(estado||[]).filter(e=>e.cargados>0&&e.cargados<e.total);
@@ -984,7 +984,7 @@ export function App(){
                 );
               })
             ),
-          partidos.length>0&&h(EstadoFecha,null),
+          isVip&&partidos.length>0&&h(EstadoFecha,null),
           h('div',{className:'ab'},h('button',{className:'bsave',onClick:saveAll,disabled:!!isClosed},'💾 Guardar'),h('button',{className:'brnd',onClick:fillRandom,disabled:!!isClosed},'🎲 Aleatorio'),h('button',{className:'bol',onClick:()=>setInputs({})},'✕ Limpiar'))
         ),
 
