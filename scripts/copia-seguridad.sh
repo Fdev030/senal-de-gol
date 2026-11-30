@@ -48,15 +48,18 @@ if ! pg_dump "$URL" --data-only --no-owner --no-privileges --table=auth.users --
 else
   rm -f "$DESTINO/auth.err"
 fi
-chmod 600 "$DESTINO"/*
 
 echo "3/3 Resumen de filas por tabla..."
+# Cuenta exacta de filas de cada tabla (la estadística de Postgres es aproximada y en Supabase suele estar en 0).
 psql "$URL" --no-psqlrc --quiet --tuples-only --no-align --field-separator=' ' --command="
-  select relname, n_live_tup from pg_stat_user_tables where schemaname = 'public' order by relname;" \
+  select table_name,
+         (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from public.%I', table_name), false, true, '')))[1]::text
+  from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE' order by table_name;" \
   > "$DESTINO/resumen.txt"
 psql "$URL" --no-psqlrc --quiet --tuples-only --no-align --command="
   select 'tamaño de la base: ' || pg_size_pretty(pg_database_size(current_database()));" >> "$DESTINO/resumen.txt"
 
+chmod 600 "$DESTINO"/*
 echo
 echo "Listo. Archivos:"
 ls -lh "$DESTINO"

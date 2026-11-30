@@ -45,8 +45,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       borrar cuenta (función `cuentas`), bienvenida. Se sacó la comparación con la cuenta vieja.
 - [x] Mail de contacto en `public/privacidad.html`: senaldegol@gmail.com.
 - [ ] Decidir con el papá de Franco si el relleno de randoms se hace solo en los torneos que cada uno juega.
-- [ ] Script de copia de seguridad de la base: hecho (`scripts/copia-seguridad.sh`, `docs/copias-de-seguridad.md`);
-      falta instalar postgresql-libs, completar el config y hacer la primera copia.
+- [x] Copias de seguridad (`scripts/copia-seguridad.sh`, `docs/copias-de-seguridad.md`). Primera copia de producción el
+      2026-11-30: 15 MB de base, 11 usuarios, 3913 pronósticos, 379 partidos, 26 torneos.
 - [x] Reglamento cargado en la página (Franco, 2026-11-30).
       Que el papá de Franco confirme las reglas que se escribieron sin estar definidas: vale el tiempo reglamentario
       (sin alargue ni penales) y "ante cualquier duda decide el Admin VIP".
