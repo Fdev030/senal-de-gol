@@ -220,8 +220,16 @@
 
 ### D-022 — Salón de la fama
 - **Fecha:** 2026-11-30
-- **Estado:** Aceptada (falta probar)
+- **Estado:** Aceptada (probada en la base de pruebas)
 - **Decisión:** arriba de la pestaña de campeones, ranking de jugadores por títulos, después segundos y terceros,
   calculado en la página con las temporadas ya cargadas (sin SQL nuevo) y respetando los filtros de torneo y año. Los
   tres primeros en tarjetas oro, plata y bronce (corona al primero); tocando un jugador se ve en qué temporadas ganó
   o hizo podio. Las tarjetas de temporada pasan a encabezado con degradé y el campeón resaltado.
+
+### D-023 — Pozo o premios por grupo
+- **Fecha:** 2026-11-30
+- **Estado:** Aceptada (falta probar)
+- **Decisión:** `grupo_premios` (`sql/33-premios-grupo.sql`): texto libre para los puestos 1° a 5° y una nota. Lo
+  activa, edita y desactiva el admin del grupo (o el VIP) desde la ventana de miembros; arranca apagado. Lo ven los
+  miembros en Estadísticas, con el grupo elegido, en una tarjeta arriba de la tabla. La app no cobra ni maneja dinero
+  (lo dice en el formulario y en la tarjeta), por el riesgo de entrar en la regulación de juegos de azar.

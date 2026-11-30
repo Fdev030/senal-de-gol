@@ -33,11 +33,12 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Página pública del grupo:** tabla de posiciones de solo lectura con un link difícil de adivinar. La activa
       el admin del grupo (apagada por defecto) y muestra apodos, no nombres reales.
       Probada el 2026-11-30 (D-021, `sql/32-tabla-publica.sql`, función `tabla-publica`).
-- [ ] **Salón de la fama:** la pestaña de campeones (`temporadas`) ya existe; falta el palmarés por jugador
+- [x] **Salón de la fama:** la pestaña de campeones (`temporadas`) ya existe; falta el palmarés por jugador
       (títulos y podios) y una vista más vistosa.
-      Código listo el 2026-11-30 (D-022, sin SQL); falta probar.
+      Probado el 2026-11-30 (D-022, sin SQL).
 - [ ] **Pozo o premios por grupo (opcional):** el admin del grupo decide si lo activa. Texto libre por puesto
       ("1° se lleva el asado"). La app solo lo muestra: no cobra ni maneja dinero.
+      Código listo el 2026-11-30 (D-023, `sql/33-premios-grupo.sql`); falta probar.
 
 ## Riesgos y dudas abiertas
 - Pozo con dinero real: si la app cobrara entradas o pagara premios podría entrar en la regulación de juegos de azar.

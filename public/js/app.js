@@ -55,6 +55,8 @@ export function App(){
   const [showGrupoMembers,setShowGrupoMembers]=useState(false);
   const [currentGrupo,setCurrentGrupo]=useState(null);
   const [linkPublico,setLinkPublico]=useState(undefined); // token de la tabla pública del grupo abierto (null = apagada)
+  const [premiosForm,setPremiosForm]=useState(null); // premios del grupo abierto en la ventana de miembros
+  const [premiosGrupo,setPremiosGrupo]=useState(null); // premios del grupo activo (para Estadísticas)
 
   // Reg/chat
   const [regTxt,setRegTxt]=useState('');
@@ -194,6 +196,7 @@ export function App(){
   useEffect(()=>{if(curT)loadFP();},[curT,curF]);
   useEffect(()=>{if(user&&partidos.length)loadMyPreds();},[user,partidos]);
   useEffect(()=>{if(page==='stats')loadStats();},[page,statsT,statsF,curT,activeGrupo]);
+  useEffect(()=>{if(page!=='stats'||!activeGrupo){setPremiosGrupo(null);return;}db.from('grupo_premios').select('activo,premios,nota').eq('grupo_id',activeGrupo).maybeSingle().then(({data})=>setPremiosGrupo(data||null));},[page,activeGrupo]);
   // Panel "estado de la fecha": se carga al abrirlo y se recarga si cambia la fecha, el grupo o se guardan pronósticos.
   const [estadoOpen,setEstadoOpen]=useState(false);
   const [estado,setEstado]=useState(null); // null = cargando
@@ -743,6 +746,23 @@ export function App(){
     if(navigator.share){try{await navigator.share({title:`${currentGrupo.nombre} · Señal de Gol`,text:`Tabla de posiciones de ${currentGrupo.nombre}`,url});return;}catch(e){if(e?.name==='AbortError')return;}}
     try{await navigator.clipboard.writeText(url);showT('📋 Link copiado','success');}catch(e){window.prompt('Copiá el link:',url);}
   }
+  // ── Pozo o premios del grupo (solo texto: la app no cobra ni maneja dinero) ──
+  async function loadPremiosForm(grupoId){
+    setPremiosForm(null);
+    const {data}=await db.from('grupo_premios').select('activo,premios,nota').eq('grupo_id',grupoId).maybeSingle();
+    const p=data?.premios||[];
+    setPremiosForm({existe:!!data,activo:data?data.activo:false,premios:[0,1,2,3,4].map(i=>p[i]||''),nota:data?.nota||''});
+  }
+  async function guardarPremios(activo){
+    const lista=premiosForm.premios.map(x=>x.trim());
+    while(lista.length&&!lista[lista.length-1])lista.pop();
+    if(activo&&!lista.some(Boolean)){showT('⚠ Escribí al menos el premio del 1° puesto','warning');return;}
+    const fila={grupo_id:currentGrupo.id,activo,premios:lista,nota:premiosForm.nota.trim(),actualizado_en:new Date().toISOString()};
+    const {error}=await db.from('grupo_premios').upsert(fila,{onConflict:'grupo_id'});
+    if(error){showT('❌ '+error.message,'error');return;}
+    setPremiosForm(f=>({...f,existe:true,activo}));
+    showT(activo?'🏆 Premios guardados':'Premios desactivados','success');
+  }
   async function kickMember(grupoId,usuarioId,nombreUsuario){
     if(!window.confirm(`¿Eliminar a ${nombreUsuario} del grupo?`))return;
     await db.from('grupo_miembros').delete().eq('grupo_id',grupoId).eq('usuario_id',usuarioId);
@@ -1131,6 +1151,11 @@ export function App(){
           h('div',{className:'filter-row'},h('button',{className:`ftab${!statsT?' on':''}`,onClick:()=>setStatsT(null)},'Todos'),torneos.map(t=>h('button',{key:t.id,className:`ftab${statsT===t.clave?' on':''}`,style:{display:'inline-flex',alignItems:'center',gap:5},onClick:()=>setStatsT(t.clave)},h(TorneoIcon,{icono:t.icono,size:14}),t.nombre))),
           statsT&&h('div',null,h('div',{className:'filter-label',style:{marginTop:8}},'Filtrar por fecha'),h('div',{className:'filter-row'},h('button',{className:`ftab${statsF===null?' on':''}`,onClick:()=>setStatsF(null)},'Todas'),Array.from({length:torneos.find(t=>t.clave===statsT)?.total_fechas||14},(_,i)=>i+1).map(f=>h('button',{key:f,className:`ftab${statsF===f?' on':''}`,onClick:()=>setStatsF(f)},`${torneos.find(t=>t.clave===statsT)?.label_fecha||'F'} ${f}`)))),
           misGrupos.length>0&&h(GrupoFilterTabs,{current:activeGrupo,onChange:chooseGrupo}),
+          activeGrupo&&premiosGrupo?.activo&&(premiosGrupo.premios||[]).some(Boolean)&&h('div',{className:'premios'},
+            h('div',{className:'premios-tit'},'🏆 Premios del grupo'),
+            (premiosGrupo.premios||[]).map((p,i)=>p&&h('div',{key:i,className:'premios-fila'},h('span',{className:'premios-pos'},['🥇','🥈','🥉'][i]||`${i+1}°`),h('span',null,p))),
+            premiosGrupo.nota&&h('div',{className:'premios-nota'},premiosGrupo.nota),
+            h('div',{className:'premios-aviso'},'Lo acordó el grupo. Señal de Gol no cobra ni maneja dinero.')),
           h('div',{className:'divider'}),
           h('div',{className:'info-box',style:{background:'#f0fdf4',border:'1px solid #86efac',borderRadius:10,padding:'9px 14px',marginBottom:12,fontSize:11,lineHeight:1.7}},
             h('strong',{style:{color:'var(--ac)'}},'Sistema de puntos: '),
@@ -1292,7 +1317,7 @@ export function App(){
                 h('div',{className:'mg-actions'},
                   h('button',{className:'bol',style:{padding:'4px 10px',fontSize:11},onClick:()=>{setChatScope(g.id);setPage('chat');}},
                     '💬 Chat'),
-                  h('button',{className:'bedl',onClick:async()=>{await loadGrupoMembers(g.id);setCurrentGrupo(g);setResetTorneoGrupo('');if(g.isAdmin||isVip)loadLinkPublico(g.id);setShowGrupoMembers(true);}},
+                  h('button',{className:'bedl',onClick:async()=>{await loadGrupoMembers(g.id);setCurrentGrupo(g);setResetTorneoGrupo('');if(g.isAdmin||isVip){loadLinkPublico(g.id);loadPremiosForm(g.id);}setShowGrupoMembers(true);}},
                     '👤 Miembros'),
                   g.isAdmin&&h('button',{className:'bdel',onClick:()=>deleteGrupo(g.id,g.nombre)},'🗑 Eliminar'),
                   h('button',{className:'bdel',onClick:()=>leaveGrupo(g.id,g.nombre)},'🚪 Salir')
@@ -1601,6 +1626,17 @@ export function App(){
               h('a',{className:'bol',href:urlPublica(linkPublico),target:'_blank',rel:'noopener',style:{textDecoration:'none',fontSize:12,padding:'6px 10px'}},'👀 Ver'),
               h('button',{className:'bol',onClick:()=>quitarLinkPublico(true)},'🔄 Cambiar link'),
               h('button',{className:'bdel',onClick:()=>quitarLinkPublico(false)},'Desactivar')))
+        ),
+        (currentGrupo.isAdmin||isVip)&&h('div',{className:'vsec',style:{marginTop:14}},
+          h('h4',null,'🏆 Premios del grupo'),
+          h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:8}},'Lo que acordaron entre ustedes ("1° se lleva el asado"). Lo ven los miembros en Estadísticas. La app solo lo muestra: no cobra ni maneja dinero.'),
+          premiosForm===null?h('div',{style:{fontSize:12,color:'var(--tx3)'}},'Cargando...')
+          :h('div',null,
+            premiosForm.premios.map((p,i)=>h('input',{key:i,className:'mi',style:{marginBottom:6},maxLength:80,placeholder:`${i+1}° puesto${i===0?' (ej: se lleva el asado)':' (opcional)'}`,value:p,onChange:e=>{const v=e.target.value;setPremiosForm(f=>({...f,premios:f.premios.map((x,j)=>j===i?v:x)}));}})),
+            h('input',{className:'mi',style:{marginBottom:8},maxLength:200,placeholder:'Nota (opcional): ej. el pozo lo junta Walter',value:premiosForm.nota,onChange:e=>{const v=e.target.value;setPremiosForm(f=>({...f,nota:v}));}}),
+            h('div',{style:{display:'flex',gap:6,flexWrap:'wrap'}},
+              h('button',{className:'bvip',onClick:()=>guardarPremios(true)},premiosForm.activo?'💾 Guardar premios':'🏆 Activar premios'),
+              premiosForm.activo&&h('button',{className:'bdel',onClick:()=>guardarPremios(false)},'Desactivar')))
         ),
         currentGrupo.isAdmin&&h('div',{className:'vsec',style:{marginTop:14}},
           h('h4',null,'🎲 Renovar Randoms del Grupo'),

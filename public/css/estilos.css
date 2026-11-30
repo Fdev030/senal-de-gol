@@ -473,3 +473,10 @@ img,video{max-width:100%;}
 .fama-detalle{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.15);font-size:12px;line-height:1.6;color:var(--tx);}
 .champ-hd{background:linear-gradient(135deg,#1a7a3c,#0a3d1a);}
 .champ-row:first-of-type{background:linear-gradient(90deg,rgba(232,160,0,.14),transparent);}
+/* Premios del grupo (Estadísticas) */
+.premios{max-width:560px;background:linear-gradient(135deg,#fff6d6,#fff);border:1px solid #e0b93a;border-radius:12px;padding:10px 14px;margin:10px 0 14px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.premios-tit{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:1px;color:var(--tx);margin-bottom:4px;}
+.premios-fila{display:flex;gap:8px;align-items:baseline;font-size:14px;font-weight:600;color:var(--tx);padding:2px 0;overflow-wrap:anywhere;}
+.premios-pos{flex-shrink:0;width:26px;text-align:center;}
+.premios-nota{font-size:12px;color:var(--tx2);margin-top:4px;}
+.premios-aviso{font-size:10px;color:var(--tx3);margin-top:6px;}
