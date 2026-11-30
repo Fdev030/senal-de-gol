@@ -55,6 +55,7 @@ export function App(){
   const [showGrupoMembers,setShowGrupoMembers]=useState(false);
   const [currentGrupo,setCurrentGrupo]=useState(null);
   const [linkPublico,setLinkPublico]=useState(undefined); // token de la tabla pública del grupo abierto (null = apagada)
+  const [showBorrar,setShowBorrar]=useState(false);const [borrarPass,setBorrarPass]=useState('');const [borrarTxt,setBorrarTxt]=useState('');const [borrarErr,setBorrarErr]=useState('');const [borrando,setBorrando]=useState(false);
   const [premiosForm,setPremiosForm]=useState(null); // premios del grupo abierto en la ventana de miembros
   const [premiosGrupo,setPremiosGrupo]=useState(null); // premios del grupo activo (para Estadísticas)
 
@@ -787,6 +788,20 @@ export function App(){
     setPremiosForm(f=>({...f,existe:true,activo}));
     showT(activo?'🏆 Premios guardados':'Premios desactivados','success');
   }
+  // Borrar la cuenta propia: la función cuentas verifica la contraseña, deja los pronósticos anónimos y borra el resto.
+  async function borrarCuenta(){
+    if(borrarTxt.trim().toUpperCase()!=='BORRAR'){setBorrarErr('Escribí BORRAR para confirmar.');return;}
+    if(!borrarPass){setBorrarErr('Ingresá tu contraseña.');return;}
+    setBorrando(true);setBorrarErr('');
+    try{
+      await invokeCuenta({accion:'borrar_cuenta',password:borrarPass});
+      try{const sub=await suscripcionActual();if(sub)await sub.unsubscribe();}catch(e){}
+      await db.auth.signOut();
+      setShowBorrar(false);setShowPerf(false);setUser(null);setScreen('landing');
+      window.alert('Tu cuenta fue borrada. ¡Gracias por haber jugado en Señal de Gol!');
+    }catch(e){setBorrarErr(e.message);}
+    setBorrando(false);
+  }
   async function kickMember(grupoId,usuarioId,nombreUsuario){
     if(!window.confirm(`¿Eliminar a ${nombreUsuario} del grupo?`))return;
     await db.from('grupo_miembros').delete().eq('grupo_id',grupoId).eq('usuario_id',usuarioId);
@@ -947,6 +962,7 @@ export function App(){
       h('div',{className:'land-btns'},
         h('button',{className:'btn-lp',onClick:()=>setScreen('auth')},'JUGAR AHORA')
       ),
+      h('a',{href:'/privacidad.html',style:{display:'block',marginTop:18,fontSize:11,color:'rgba(255,255,255,.7)'}},'Política de privacidad'),
     )
   );
 
@@ -984,6 +1000,7 @@ export function App(){
       h('button',{className:'bp',onClick:authMode==='login'?doLogin:doRegister,disabled:aLoad},
         aLoad?h('span',null,h('span',{className:'spin'}),'Cargando...')
           :authMode==='login'?'INICIAR SESIÓN':'REGISTRARSE'),
+      authMode!=='login'&&h('div',{style:{fontSize:11,color:'var(--tx3)',textAlign:'center',marginTop:8}},'Al registrarte aceptás la ',h('a',{href:'/privacidad.html',target:'_blank',rel:'noopener'},'política de privacidad'),'.'),
       authMode==='login'&&h('div',{className:'txt-lnk',onClick:()=>setShowForgot(true)},'¿Olvidaste tu contraseña?'),
       h('div',{className:'vip-lnk',onClick:()=>setShowVipM(true)},'👑 Acceso Admin VIP'),
       h('div',{className:'txt-lnk',onClick:()=>setScreen('landing')},'← Volver al inicio')
@@ -1712,6 +1729,26 @@ export function App(){
         h('div',{className:'mda',style:{marginTop:12}},
           h('button',{className:'btn-c',onClick:()=>{setShowPerf(false);setPerfErr('');}},'Cancelar'),
           h('button',{className:'btn-g',onClick:savePerfil},'Guardar')
+        ),
+        h('div',{style:{display:'flex',justifyContent:'space-between',marginTop:14,fontSize:12}},
+          h('a',{href:'/privacidad.html',target:'_blank',rel:'noopener'},'🔒 Privacidad'),
+          h('span',{style:{color:'var(--dg)',cursor:'pointer',fontWeight:700},onClick:()=>{setBorrarPass('');setBorrarTxt('');setBorrarErr('');setShowBorrar(true);}},'🗑 Borrar mi cuenta'))
+      )
+    ),
+
+    // Borrar cuenta
+    showBorrar&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'&&!borrando)setShowBorrar(false);}},
+      h('div',{className:'mdl'},
+        h('h3',{style:{color:'var(--dg)'}},'🗑 Borrar mi cuenta'),
+        borrarErr&&h('div',{className:'mdl-err'},borrarErr),
+        h('div',{style:{fontSize:13,lineHeight:1.5,marginBottom:12}},'Se borran tu nombre real, tu mail, tu equipo favorito, tus mensajes del chat y tu acceso. Tus pronósticos quedan, pero anónimos, para no cambiar las tablas de los demás. ',h('b',null,'No se puede deshacer.')),
+        h('label',{className:'mlbl'},'Tu contraseña'),
+        h('input',{type:'password',className:'mi',autoComplete:'current-password',value:borrarPass,onChange:e=>{setBorrarPass(e.target.value);setBorrarErr('');}}),
+        h('label',{className:'mlbl'},'Escribí BORRAR para confirmar'),
+        h('input',{type:'text',className:'mi',value:borrarTxt,onChange:e=>{setBorrarTxt(e.target.value);setBorrarErr('');}}),
+        h('div',{className:'mda',style:{marginTop:12}},
+          h('button',{className:'btn-c',disabled:borrando,onClick:()=>setShowBorrar(false)},'Cancelar'),
+          h('button',{className:'bdel',disabled:borrando,onClick:borrarCuenta},borrando?'Borrando...':'Borrar mi cuenta')
         )
       )
     ),

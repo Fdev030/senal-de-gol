@@ -100,6 +100,44 @@ Deno.serve(async (request) => {
       await supabase.from("recuperaciones").delete().eq("usuario_id", reset.usuario_id);
       return json({ email_interno: internalEmail(reset.usuario_id) });
     }
+    // Borrar la cuenta propia (Ley 25.326, derecho de supresión). Pide la contraseña. Los pronósticos quedan anónimos
+    // para no cambiar las tablas de los demás; se borran los datos personales, los mensajes del chat y el acceso.
+    if (b.accion === "borrar_cuenta") {
+      const jwt = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      const { data: who } = await supabase.auth.getUser(jwt);
+      const id = who?.user?.id;
+      if (!id) return err("Tenés que iniciar sesión.", 401);
+      const password = typeof b.password === "string" ? b.password : "";
+      const { data: row } = await supabase.from("usuarios").select("id,es_admin").eq("id", id).single();
+      if (!row) return err("Cuenta no encontrada.", 404);
+      if (row.es_admin) return err("La cuenta del Admin VIP no se puede borrar desde acá.", 403);
+      // Cliente aparte para verificar la contraseña: así el cliente de servicio no cambia de sesión.
+      const verif = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { error: claveMal } = await verif.auth.signInWithPassword({ email: internalEmail(id), password });
+      if (claveMal) return err("La contraseña no es correcta.", 403);
+
+      // Grupos que creó: si quedan miembros, el más antiguo pasa a ser admin; si no queda nadie, se borra el grupo.
+      const { data: suyos } = await supabase.from("grupos").select("id").eq("creador_id", id);
+      for (const g of suyos || []) {
+        const { data: otros } = await supabase.from("grupo_miembros").select("usuario_id,is_admin,joined_at")
+          .eq("grupo_id", g.id).neq("usuario_id", id).order("joined_at");
+        if (!otros?.length) { await supabase.from("grupos").delete().eq("id", g.id); continue; }
+        if (!otros.some((m: { is_admin: boolean }) => m.is_admin)) {
+          await supabase.from("grupo_miembros").update({ is_admin: true }).eq("grupo_id", g.id).eq("usuario_id", otros[0].usuario_id);
+        }
+      }
+      for (const t of ["grupo_miembros", "push_suscripciones", "comentario_reacciones", "comentarios", "chat_lecturas", "recuperaciones", "claves_viejas"]) {
+        const { error } = await supabase.from(t).delete().eq("usuario_id", id);
+        if (error && !/does not exist/.test(error.message)) throw error;
+      }
+      const { error: anon } = await supabase.from("usuarios").update({
+        nombre: `eliminado-${id.slice(0, 8)}`, nombre_real: "", email: "", equipo_favorito: null, chat_silenciado: true,
+      }).eq("id", id);
+      if (anon) throw anon;
+      const { error: delAuth } = await authAdmin.deleteUser(id);
+      if (delAuth) throw delAuth;
+      return json({ ok: true });
+    }
     return err("Acción no válida.");
   } catch (e) {
     console.error("cuentas error", e);
