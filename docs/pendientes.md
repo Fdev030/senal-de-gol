@@ -41,11 +41,14 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       Probado el 2026-11-30 (D-023, `sql/33-premios-grupo.sql`).
 
 ### 3. Antes del lanzamiento (revisión del 2026-11-30, D-024)
-- [ ] Probar en pruebas: tabla calculada en la base (`sql/34`), avisos que se reparan solos, privacidad, borrar cuenta
-      (función `cuentas`), bienvenida. Después borrar la comparación con la cuenta vieja (`statsViejo`).
-- [ ] Poner el mail de contacto en `public/privacidad.html` (`[mail de contacto]`).
+- [x] Probado en pruebas (2026-11-30): tabla calculada en la base (`sql/34`), avisos que se reparan solos, privacidad,
+      borrar cuenta (función `cuentas`), bienvenida. Se sacó la comparación con la cuenta vieja.
+- [x] Mail de contacto en `public/privacidad.html`: senaldegol@gmail.com.
 - [ ] Decidir con el papá de Franco si el relleno de randoms se hace solo en los torneos que cada uno juega.
 - [ ] Script de copia de seguridad de la base.
+- [ ] Cargar el reglamento (`docs/reglamento.md`) desde "✏ Editar Reglamento" con el VIP, en pruebas y en producción.
+      Que el papá de Franco confirme las reglas que se escribieron sin estar definidas: vale el tiempo reglamentario
+      (sin alargue ni penales) y "ante cualquier duda decide el Admin VIP".
 
 ## Riesgos y dudas abiertas
 - Pozo con dinero real: si la app cobrara entradas o pagara premios podría entrar en la regulación de juegos de azar.
