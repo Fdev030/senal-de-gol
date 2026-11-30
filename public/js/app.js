@@ -56,6 +56,7 @@ export function App(){
   const [currentGrupo,setCurrentGrupo]=useState(null);
   const [linkPublico,setLinkPublico]=useState(undefined); // token de la tabla pública del grupo abierto (null = apagada)
   const [showBorrar,setShowBorrar]=useState(false);const [borrarPass,setBorrarPass]=useState('');const [borrarTxt,setBorrarTxt]=useState('');const [borrarErr,setBorrarErr]=useState('');const [borrando,setBorrando]=useState(false);
+  const [bienvenida,setBienvenida]=useState(null); // paso de la bienvenida (null = cerrada)
   const [premiosForm,setPremiosForm]=useState(null); // premios del grupo abierto en la ventana de miembros
   const [premiosGrupo,setPremiosGrupo]=useState(null); // premios del grupo activo (para Estadísticas)
 
@@ -802,6 +803,9 @@ export function App(){
     }catch(e){setBorrarErr(e.message);}
     setBorrando(false);
   }
+  // Bienvenida: una sola vez por usuario en cada celular (no al VIP).
+  useEffect(()=>{if(!user||isVip)return;let vista=false;try{vista=localStorage.getItem('sdg_bienvenida_'+user.id)==='1';}catch(e){}if(!vista)setBienvenida(0);},[user]);
+  function cerrarBienvenida(){try{localStorage.setItem('sdg_bienvenida_'+user.id,'1');}catch(e){}setBienvenida(null);}
   async function kickMember(grupoId,usuarioId,nombreUsuario){
     if(!window.confirm(`¿Eliminar a ${nombreUsuario} del grupo?`))return;
     await db.from('grupo_miembros').delete().eq('grupo_id',grupoId).eq('usuario_id',usuarioId);
@@ -1735,6 +1739,28 @@ export function App(){
           h('span',{style:{color:'var(--dg)',cursor:'pointer',fontWeight:700},onClick:()=>{setBorrarPass('');setBorrarTxt('');setBorrarErr('');setShowBorrar(true);}},'🗑 Borrar mi cuenta'))
       )
     ),
+
+    // Bienvenida
+    bienvenida!==null&&(()=>{
+      const pasos=[
+        {ic:'⚽',t:'Pronosticá',d:'En cada fecha cargá el resultado que creés para cada partido y tocá Guardar. Podés cambiarlo hasta que cierre la fecha.'},
+        {ic:'🏆',t:'Sumá puntos',d:h('div',null,'Acertar quién gana (o el empate): ',h('b',null,'1 punto'),'. Resultado exacto: ',h('b',null,'2 puntos'),'. Exacto en un partido de 4 goles o más: ',h('b',null,'4 puntos'),'.')},
+        {ic:'🎲',t:'Si te olvidás',d:'Si no cargaste una fecha, la app te pone resultados al azar. Tenés 3 por temporada; después, las fechas que no cargues quedan sin puntos.'},
+        {ic:'👥',t:'Grupos y avisos',d:'Armá tu prode con amigos en Grupos (cada grupo tiene su código y su tabla). Activá los avisos para que no se te pase ningún cierre.'},
+      ];
+      const p=pasos[bienvenida],ultimo=bienvenida===pasos.length-1;
+      return h('div',{className:'ovl'},
+        h('div',{className:'mdl',style:{textAlign:'center'}},
+          h('div',{style:{fontSize:46,lineHeight:1.2}},p.ic),
+          h('h3',{style:{marginTop:4}},p.t),
+          h('div',{style:{fontSize:14,lineHeight:1.55,margin:'6px 0 14px'}},p.d),
+          h('div',{style:{display:'flex',justifyContent:'center',gap:6,marginBottom:14}},pasos.map((_,i)=>h('span',{key:i,style:{width:8,height:8,borderRadius:4,background:i===bienvenida?'var(--ac)':'var(--bd)'}}))),
+          ultimo&&!avisosOn&&h('button',{className:'bvip',style:{marginBottom:8,width:'100%'},onClick:activarAvisos},'🔔 Activar avisos'),
+          h('div',{className:'mda'},
+            bienvenida>0?h('button',{className:'btn-c',onClick:()=>setBienvenida(bienvenida-1)},'Atrás'):h('button',{className:'btn-c',onClick:cerrarBienvenida},'Saltear'),
+            h('button',{className:'btn-g',onClick:()=>ultimo?cerrarBienvenida():setBienvenida(bienvenida+1)},ultimo?'¡A jugar!':'Siguiente')),
+          ultimo&&h('div',{style:{fontSize:11,marginTop:10}},'Las reglas completas están en ',h('span',{style:{color:'var(--ac)',cursor:'pointer',fontWeight:700},onClick:()=>{cerrarBienvenida();setPage('reglamento');}},'📋 Reglamento'),'.')));
+    })(),
 
     // Borrar cuenta
     showBorrar&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'&&!borrando)setShowBorrar(false);}},
