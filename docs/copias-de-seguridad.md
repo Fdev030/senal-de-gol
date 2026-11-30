@@ -20,7 +20,7 @@ bash ~/Proyectos/senal-de-gol/scripts/copia-seguridad.sh pruebas    # base de pr
 ```
 
 Cada copia queda en una carpeta con la fecha: `public.dump` (estructura y datos de la app), `auth.sql` (cuentas, con
-las contraseñas cifradas) y `resumen.txt` (filas por tabla, aproximadas, y tamaño de la base). Recomendado: una por
+las contraseñas cifradas) y `resumen.txt` (filas exactas por tabla y tamaño de la base). Recomendado: una por
 semana durante la temporada y siempre antes de correr un SQL nuevo en producción. Las copias viejas no se borran
 solas; ocupan poco.
 
