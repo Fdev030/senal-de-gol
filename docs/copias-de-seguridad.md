@@ -39,6 +39,27 @@ notificación ("Copia hecha" o "Falló la copia") y deja el detalle en `~/Proyec
 - Hacer una ya: `systemctl --user start copia-senal-de-gol.service`
 - Apagarla: `systemctl --user disable --now copia-senal-de-gol.timer`
 
+### Copia en Google Drive (cifrada)
+
+Después de cada copia, el mismo programa sube con **rclone** (paquete `rclone`) la carpeta
+`~/Proyectos/senal-de-gol-copias` (copias y `config`) y `~/Proyectos/senal-de-gol-claves-avisos.txt` al Drive de
+Franco, **cifradas**: en Drive se ve una carpeta `senal-de-gol-copias` con nombres y contenido ilegibles.
+
+- Remotos de rclone (`~/.config/rclone/rclone.conf`): `gdrive` (Google Drive con permiso `drive.file`: solo ve lo
+  que crea rclone) y `senal-cifrado` (cifrado sobre `gdrive:senal-de-gol-copias`).
+- **La clave del cifrado** está en `~/Proyectos/senal-de-gol-clave-drive.txt` y tiene que estar guardada **fuera de la
+  compu** (gestor de contraseñas o papel). No se sube a Drive.
+- Se usa `rclone copy` (no `sync`): lo que se borra en la compu no se borra en Drive.
+- Ver lo que hay: `rclone tree senal-cifrado:` · Verificar: `rclone cryptcheck ~/Proyectos/senal-de-gol-copias senal-cifrado:copias`
+- **Recuperar desde otra compu:** instalar rclone, `rclone config create gdrive drive scope=drive.file` (inicia
+  sesión con la misma cuenta de Google; con `drive.file` solo se ven los archivos creados por rclone, así que si no
+  aparecen hay que usar `scope=drive`), después
+  `rclone config create senal-cifrado crypt remote=gdrive:senal-de-gol-copias password=$(rclone obscure 'LA_CLAVE')`
+  y bajar todo con `rclone copy senal-cifrado: ~/recuperado`.
+- Aviso de rclone: el `client_id` compartido de rclone para Google Drive "se retira durante 2026". Si un domingo
+  llega la notificación "no se pudo subir a Drive", hay que crear un `client_id` propio en Google Cloud
+  (https://rclone.org/drive/#making-your-own-client-id) y cargarlo con `rclone config update gdrive client_id=… client_secret=…`.
+
 ## Restaurar (si se pierde la base)
 
 En un proyecto de Supabase **vacío** (nuevo, o el de pruebas para practicar), con su dirección en `$URL`:
