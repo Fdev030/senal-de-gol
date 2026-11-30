@@ -15,7 +15,11 @@
   `AVISOS_SECRET` (las llamadas de la base volvían 401); se corrigió con `vault.update_secret`.
 - **Verificación:** aviso manual y aviso del chat llegan a Firefox en la compu; `net._http_response` sin errores.
   Maqueta de la fila con los estilos reales a 360 px y a 1100 px de ancho. TypeScript y ESLint sin errores nuevos.
-- **Falta:** probar los avisos de cierre y de fecha nueva (cron), pasar a producción y probar en el celular.
+- **Fecha nueva:** probada en pruebas (llegó el aviso de la fecha 20 del Clausura al completar el horario).
+- **Producción (2026-11-29):** función redesplegada, secretos recargados y vault corregido (había quedado apuntando a
+  la función de pruebas: por eso pruebas recibía una llamada 401 cada 10 minutos). La función responde y acepta el
+  secreto; push de la página.
+- **Falta:** que los usuarios activen los avisos y probarlos en el celular.
 
 ### 2026-11-28 — Proxy de partidos (football-data.org), `index.html` partido y app instalable, en producción
 - **Responsable:** Claude Code (función, SQL y página); Franco (SQL 27, función y secretos en pruebas; prueba en el navegador)

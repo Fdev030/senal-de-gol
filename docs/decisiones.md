@@ -161,7 +161,7 @@
 
 ### D-017 — Avisos push
 - **Fecha:** 2026-11-28
-- **Estado:** Aceptada (falta probar)
+- **Estado:** Aceptada (en producción desde 2026-11-29)
 - **Contexto:** con la app instalable, Franco eligió cuatro avisos: cierre de fecha, mensajes del chat, fecha nueva y
   aviso manual del VIP.
 - **Decisión:** Web Push con claves VAPID (pública en `js/config.js`, privada como secreto) y la función
