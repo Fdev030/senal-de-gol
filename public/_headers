@@ -1,4 +1,7 @@
+# Caché: el navegador guarda los archivos pero pregunta siempre si cambiaron (no-cache = revalidar). Si no cambiaron,
+# Netlify contesta "304 sin cambios" sin volver a mandarlos: ahorra cupo y las actualizaciones llegan igual al toque.
 /*
-  Cache-Control: no-cache, no-store, must-revalidate
-  Pragma: no-cache
-  Expires: 0
+  Cache-Control: no-cache
+# Los íconos casi no cambian: se guardan una semana sin preguntar.
+/iconos/*
+  Cache-Control: public, max-age=604800

@@ -301,7 +301,6 @@ export const TEAM_ASSETS={
   'Sarmiento La Banda': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783312643/IMG_9480_vbbs2f.png',
   'Sp. Barracas': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783312641/IMG_9481_cs3wuf.png',
   'Sp. Belgrano': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783312646/IMG_9482_ee21ep.png',
-  // ── Corrección: Flamengo / Independiente del Valle / Blooming / Boston River ──
   // ── Alias con nombres cortos (mismos escudos, para cuando se cargan partidos con el nombre corto) ──
   'Yupanqui':                'https://res.cloudinary.com/cdupojuy/image/upload/v1783518798/IMG_9501_smasml.png',
   'Gimnasia (LP)': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783183215/IMG_9275_qdwjlk.png',
@@ -355,11 +354,7 @@ export const TEAM_ASSETS={
   'Mitre (SdE)': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783309718/IMG_9458_vwwc5t.png',
   'Newell\'s': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783183213/IMG_9258_xz2ri8.png',
   'Newell’s': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783183213/IMG_9258_xz2ri8.png',
-  'Flamengo': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783296632/IMG_9364_ahcuhb.png',
   'Independiente del Valle': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783296633/IMG_9367_x1omgj.png',
-  'Independiente Del Valle': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783296633/IMG_9367_x1omgj.png',
-  'Blooming': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783307216/IMG_9402_t9q3j8.png',
-  'Boston River': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783307216/IMG_9403_qmegbf.png',
 };
 export function shieldUrl(nombre){
   if(!nombre)return null;

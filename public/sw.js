@@ -2,7 +2,7 @@
 // Siempre va primero a la red (la página cambia seguido y tiene que estar al día); la copia guardada
 // solo se usa si no hay conexión, para que al abrir la app sin internet se vea la página y no un error.
 // No toca nada que no sea de este sitio (Supabase, fuentes, librerías y APIs van directo a la red).
-const CACHE = 'sdg-v1';
+const CACHE = 'sdg-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
@@ -17,7 +17,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith((async () => {
     try {
-      const res = await fetch(req, { cache: 'no-store' });
+      // Caché del navegador con revalidación (_headers: no-cache): si el archivo no cambió, Netlify contesta 304.
+      const res = await fetch(req);
       if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
       return res;
     } catch (err) {

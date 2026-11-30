@@ -855,24 +855,38 @@ export function App(){
   const [avisosOn,setAvisosOn]=useState(false);
   const [avisoTit,setAvisoTit]=useState('');const [avisoTxt,setAvisoTxt]=useState('');
   async function suscripcionActual(){if(!pushPosible)return null;const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription();}
-  useEffect(()=>{if(!user||!pushPosible)return;(async()=>{const sub=await suscripcionActual();if(!sub){setAvisosOn(false);return;}const {data}=await db.from('push_suscripciones').select('id').eq('endpoint',sub.endpoint).maybeSingle();setAvisosOn(!!data);})().catch(()=>{});},[user]);
+  // Registra (o vuelve a registrar) este celular para los avisos de esta cuenta. Devuelve true si quedó guardado.
+  async function registrarSuscripcion(){
+    const reg=await navigator.serviceWorker.ready;
+    const clave=Uint8Array.from(atob(VAPID_PUBLIC.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const guardar=async sub=>{const k=sub.toJSON().keys;return db.from('push_suscripciones').upsert({endpoint:sub.endpoint,p256dh:k.p256dh,auth:k.auth},{onConflict:'endpoint'});};
+    let sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:clave});
+    let {error}=await guardar(sub);
+    // Si este celular estaba registrado con otra cuenta, se crea una suscripción nueva para esta.
+    if(error){await sub.unsubscribe();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:clave});({error}=await guardar(sub));}
+    if(error)throw error;
+    return true;
+  }
+  // Al entrar: si ya dio permiso y no los apagó a propósito, los avisos se reparan solos (el servicio de avisos a
+  // veces vence la suscripción, o el celular se usó con otra cuenta). "sdg_avisos_off" = los desactivó él.
+  useEffect(()=>{if(!user||!pushPosible)return;(async()=>{
+    let apagados=false;try{apagados=localStorage.getItem('sdg_avisos_off')==='1';}catch(e){}
+    if(Notification.permission==='granted'&&!apagados){setAvisosOn(await registrarSuscripcion());return;}
+    const sub=await suscripcionActual();if(!sub){setAvisosOn(false);return;}
+    const {data}=await db.from('push_suscripciones').select('id').eq('endpoint',sub.endpoint).maybeSingle();setAvisosOn(!!data);
+  })().catch(e=>{console.error('push',e);setAvisosOn(false);});},[user]);
   async function activarAvisos(){
     if(!pushPosible){window.alert(esIOS?'En iPhone los avisos funcionan solo con la app instalada. Instalala desde "📲 Instalar app" y activalos desde ahí.':'Este navegador no permite avisos.');return;}
     if(await Notification.requestPermission()!=='granted'){showT('⚠ No diste permiso para los avisos. Podés darlo desde los ajustes del navegador.','warning');return;}
     try{
-      const reg=await navigator.serviceWorker.ready;
-      const clave=Uint8Array.from(atob(VAPID_PUBLIC.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-      const guardar=async sub=>{const k=sub.toJSON().keys;return db.from('push_suscripciones').upsert({endpoint:sub.endpoint,p256dh:k.p256dh,auth:k.auth},{onConflict:'endpoint'});};
-      let sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:clave});
-      let {error}=await guardar(sub);
-      // Si este celular estaba registrado con otra cuenta, se crea una suscripción nueva para esta.
-      if(error){await sub.unsubscribe();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:clave});({error}=await guardar(sub));}
-      if(error)throw error;
+      await registrarSuscripcion();
+      try{localStorage.removeItem('sdg_avisos_off');}catch(e){}
       setAvisosOn(true);showT('🔔 Avisos activados','success');
     }catch(e){showT('❌ No se pudieron activar los avisos','error');console.error('push',e);}
   }
   async function desactivarAvisos(){
     try{const sub=await suscripcionActual();if(sub){await db.from('push_suscripciones').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();}}catch(e){console.error('push',e);}
+    try{localStorage.setItem('sdg_avisos_off','1');}catch(e){}
     setAvisosOn(false);showT('🔕 Avisos desactivados','success');
   }
   async function enviarAvisoVip(){
