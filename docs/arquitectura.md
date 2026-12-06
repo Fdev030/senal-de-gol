@@ -25,6 +25,7 @@ public/js/equipos.js    TEAM_ASSETS (escudos), LEAGUE_MAP, ROUND_HINTS, EQUIPOS_
 public/js/utilidades.js funciones puras (calcPts, randomsSinPuntos, formatos)
 public/js/componentes.js ShieldImg, TorneoIcon
 public/js/api.js        apiFetch (función partidos-api)
+public/js/envivo.js     pestaña En vivo: resultados desde el marcador público de ESPN (D-028)
 public/js/app.js        componente App (casi toda la lógica y las pantallas)
 public/js/actualizacion.js aviso/recarga cuando cambia APP_VERSION
 public/js/main.js       arranque; registra el service worker y guarda el aviso de instalación

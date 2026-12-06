@@ -39,12 +39,20 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Pozo o premios por grupo (opcional):** el admin del grupo decide si lo activa. Texto libre por puesto
       ("1° se lleva el asado"). La app solo lo muestra: no cobra ni maneja dinero.
       Probado el 2026-11-30 (D-023, `sql/33-premios-grupo.sql`).
+- [x] **Premios sin dinero** (D-027): aviso en el formulario y rechazo de cifras, monedas y palabras de dinero.
+      En producción desde el 2026-12-06 (`sql/37`; ningún grupo tenía premios con dinero).
+
+- [x] **En vivo** (D-028): pestaña 🔴 En vivo con los partidos cargados de ayer, hoy y mañana, resultado y minuto desde
+      ESPN, goles y rojas, el resultado a los 90' cuando hay alargue y "Así va el día". Probado con datos inventados y
+      ESPN real (2026-12-01); probado por Franco en localhost y en producción desde el 2026-12-06. No necesita SQL.
 
 ### 3. Antes del lanzamiento (revisión del 2026-11-30, D-024)
 - [x] Probado en pruebas (2026-11-30): tabla calculada en la base (`sql/34`), avisos que se reparan solos, privacidad,
       borrar cuenta (función `cuentas`), bienvenida. Se sacó la comparación con la cuenta vieja.
 - [x] Mail de contacto en `public/privacidad.html`: senaldegol@gmail.com.
-- [ ] Decidir con el papá de Franco si el relleno de randoms se hace solo en los torneos que cada uno juega.
+- [x] Relleno de randoms solo en los torneos que cada uno juega: lo decidió el papá de Franco el 2026-12-01 (D-030).
+      `sql/38` en producción desde el 2026-12-06; ese día se borraron los randoms viejos de torneos que cada uno nunca jugó (Franco).
+- [x] **Carga más rápida** (D-029): escudos livianos, módulos en paralelo y supabase-js fija. En producción desde el 2026-12-06.
 - [x] Copias de seguridad (`scripts/copia-seguridad.sh`, `docs/copias-de-seguridad.md`). Primera copia de producción el
       2026-11-30: 15 MB de base, 11 usuarios, 3913 pronósticos, 379 partidos, 26 torneos.
 - [x] Reglamento cargado en la página (Franco, 2026-11-30).

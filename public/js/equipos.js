@@ -356,11 +356,16 @@ export const TEAM_ASSETS={
   'Newell’s': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783183213/IMG_9258_xz2ri8.png',
   'Independiente del Valle': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783296633/IMG_9367_x1omgj.png',
 };
-export function shieldUrl(nombre){
+// Escudo del tamaño justo: se muestran a 16–58 px, así que se piden a 96 o 192 px (el doble, para pantallas nítidas),
+// en WebP. Antes se pedían a 512 px en PNG: ~34 KB cada uno, ahora ~2 KB. Formato FIJO a propósito: con f_auto/q_auto
+// Cloudinary guarda una copia por navegador y cada celular nuevo esperaba ~0,5 s por escudo. Si se cambia esta
+// transformación, actualizar scripts/precalentar-escudos.sh y correrlo.
+export function shieldUrl(nombre,size=34){
   if(!nombre)return null;
   const url=TEAM_ASSETS[nombre]||TEAM_ASSETS[nombre.trim()]||null;
   if(!url)return null;
-  return url.replace('/image/upload/','/image/upload/e_trim,w_512,h_512,c_pad,b_transparent/');
+  const px=size>48?192:96;
+  return url.replace('/image/upload/',`/image/upload/e_trim,w_${px},h_${px},c_pad,b_transparent,f_webp,q_80/`);
 }
 
 // Torneos que se cargan desde una API (función partidos-api). fd = football-data.org (gratis, temporada actual);

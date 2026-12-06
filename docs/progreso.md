@@ -4,6 +4,33 @@
 
 ## Historial
 
+### 2026-12-06 — En producción: premios sin dinero, En vivo, carga más rápida y randoms solo donde juega
+- **Responsable:** Franco (prueba en localhost con la base de pruebas), Claude Code (SQL con psql y push)
+- **Hecho:** copia de producción `2026-12-06_1254`; `sql/37` y `sql/38` corridos en producción; borrados los randoms
+  viejos de torneos que cada usuario nunca jugó (decisión de Franco: 1578 pronósticos al azar de 11 usuarios; quedaron
+  2335 pronósticos en total) y 32 anotaciones sueltas de `autos_usados`. Borrados el archivo y los datos de la prueba
+  del En vivo (fecha 99) en la base de pruebas. Un solo push con APP_VERSION 2026120601.
+- **Verificación:** SQL 37: trigger creado y ningún grupo con premios con dinero (verificación 2 vacía). SQL 38: índice
+  creado. Después del borrado, 0 randoms en torneos no jugados. En vivo: 20 partidos reales del 6/12 emparejados con ESPN.
+
+### 2026-12-01 — Premios sin dinero (D-027) y pestaña En vivo (D-028), sin subir
+- **Responsable:** Claude Code
+- **Hecho:** los premios no aceptan cifras, monedas ni palabras de dinero (página y `sql/37`). Pestaña 🔴 En vivo
+  (`js/envivo.js`) con datos de ESPN, emparejados solos con los partidos de la app por liga, horario y nombres.
+- **Verificación:** regla de premios con 15 ejemplos en node. En vivo: emparejamiento con 7 partidos reales (incluye
+  local/visitante invertidos, alargue, penales y uno inexistente); capturas en Firefox sin ventana de una página de
+  prueba con datos inventados y ESPN real (hoy, mañana y ancho de celular). El SQL 37 no se corrió todavía.
+- **Después (mismo día):** carga más rápida (D-029; portada probada en Firefox sin ventana con los cambios) y
+  `sql/38`: randoms solo en los torneos que cada uno juega (D-030, no corrido).
+- **Escudos:** con `f_auto` Cloudinary guardaba una copia por navegador (`vary: User-Agent`) y cada celular nuevo esperaba
+  ~0,5 s por escudo; pasaron a WebP fijo (`f_webp,q_80`, una copia para todos) y sin carga diferida.
+  `scripts/precalentar-escudos.sh` fabricó los 212 en 96 y 192 px (424 pedidos, 0 errores). El celular los guarda 30 días.
+- **Prueba del En vivo:** `sql/prueba-en-vivo-2026-12-02.sql` (solo base de pruebas) carga 13 partidos reales del 2/12;
+  los 13 se emparejan con ESPN. Borrar el archivo y los datos después de la prueba.
+  El 2026-12-06 se reemplazó por `sql/prueba-en-vivo-2026-12-06.sql`: 20 partidos reales de ese día en 7 torneos (fecha
+  99, terminados, en juego y por jugar) con 140 pronósticos al azar; los 20 se emparejan con ESPN (prueba en node).
+- **Pendiente:** SQL 37 y 38 en pruebas; probar todo en localhost con la base de pruebas; un solo push.
+
 ### 2026-11-30 — Randoms fantasma: limpieza automática (SQL 36)
 - **Responsable:** Claude Code (corrido con psql en pruebas y en producción, con copia previa `2026-11-30_1959`)
 - **Hecho:** `limpiar_randoms_fantasma()` borra las anotaciones de `autos_usados` sin ningún pronóstico al azar del

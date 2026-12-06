@@ -278,3 +278,52 @@
 - **Decisión:** `sql/36-randoms-fantasma.sql`: el relleno borra primero las anotaciones sin pronósticos `es_auto` del
   usuario en esa fecha. Cubre también fechas borradas y números de fecha reusados en una temporada nueva. No se
   cambió la cuenta de la página ni de `tabla_posiciones`: dejan de ver la anotación cuando la limpieza la borra.
+
+### D-027 — Premios del grupo sin dinero
+- **Fecha:** 2026-12-01
+- **Estado:** Aceptada (falta probarla en la base de pruebas)
+- **Contexto:** al papá de Franco le preocupa que los premios en plata se tomen como juego ilegal (Código Penal, art. 301
+  bis: organizar juegos de azar sin autorización). Con el lanzamiento público, cualquier admin podría escribir montos y
+  la app parecería una plataforma de apuestas.
+- **Decisión:** los premios activos no aceptan cifras, símbolos de moneda ni palabras de dinero (pesos, dólares, lucas,
+  palos, guita, plata, mil, millón, CBU…). La página avisa en el formulario y valida con `textoConDinero()`
+  (`js/utilidades.js`); la base lo exige con un trigger (`sql/37-premios-sin-dinero.sql`). Desactivar siempre se permite.
+- **Límite:** es un filtro de palabras: no impide que lo acuerden por fuera, y algún premio inocente puede rechazarse
+  ("medalla de plata"). No reemplaza una consulta con un abogado antes del lanzamiento.
+
+### D-028 — Resultados en vivo desde ESPN
+- **Fecha:** 2026-12-01
+- **Estado:** Aceptada (falta probarla en localhost y con un partido en juego)
+- **Contexto:** Franco y su papá quieren ver en vivo los partidos cargados, como Promiedos. Cargarlo a mano no sirve
+  (se juegan varios a la vez). football-data.org gratis no tiene en vivo ni la liga argentina; API-Football gratis no
+  tiene la temporada actual; copiar datos de Promiedos va contra sus condiciones y se rompe.
+- **Decisión:** el marcador público de ESPN (`site.api.espn.com/.../soccer/<liga>/scoreboard?dates=AAAAMMDD`): gratis,
+  sin clave, permite pedirlo desde el navegador y tiene liga argentina, Primera Nacional, Copa Argentina, Copas
+  Conmebol, ligas y copas europeas, MLS y selecciones. La página lo pide directo (sin servidor ni función): cada 30 s si
+  hay partidos en juego, cada 2 min si no, y solo con la pestaña a la vista. `ESPN_LIGAS` en `js/envivo.js` relaciona
+  cada torneo con su liga (Trofeo y Supercopa Internacional se buscan en las argentinas). Los partidos se emparejan
+  solos por horario (±3 h) y parecido de nombres, con países traducidos al inglés y local/visitante invertidos.
+- **Reglas:** el prode vale a los 90': con alargue se restan los goles después del minuto 90. Postergados y cancelados
+  no suman. Solo muestra: el resultado oficial lo sigue guardando el VIP y, si ya está, se usa ese.
+- **Riesgo:** no es una API oficial; si ESPN la cambia o la corta, la pestaña muestra "no disponible" y nada más se rompe.
+- **Escudos (2026-12-02):** en En vivo, si el equipo no tiene escudo propio en `TEAM_ASSETS`, se usa el de ESPN del equipo
+  emparejado (versión de 96 px, ~8 KB; `ShieldImg` acepta `respaldo`). En las demás pantallas siguen solo los propios.
+
+### D-029 — Carga más rápida
+- **Fecha:** 2026-12-01
+- **Estado:** Aceptada (falta verla en producción)
+- **Decisión:** los escudos se piden a 96 px (192 px si se muestran a más de 48) en WebP con formato fijo (con `f_auto` Cloudinary guarda una copia por navegador y cada celular nuevo esperaba), en
+  vez de 512 px PNG: ~2 KB en lugar de ~34 KB cada uno (`shieldUrl(nombre, size)`). `scripts/precalentar-escudos.sh` los fabrica de antemano: correrlo al agregar escudos. `index.html` se conecta antes con
+  los servidores externos (`preconnect`), baja todos los módulos de `js/` a la vez (`modulepreload`, antes se pedían
+  en cadena, de a uno) y las librerías con `defer`. supabase-js queda fija en 2.120.0 (la misma que se usaba con `@2`):
+  así el navegador la guarda un año en vez de preguntar cada semana.
+- **Para actualizar supabase-js:** cambiar el número en `index.html` y probar el login en localhost.
+
+### D-030 — Randoms solo en los torneos que cada uno juega
+- **Fecha:** 2026-12-01
+- **Estado:** Aceptada (falta correr `sql/38` en pruebas)
+- **Contexto:** el relleno cargaba al azar a todos los usuarios en todas las fechas cerradas de los 26 torneos. El papá
+  de Franco no quiere eso (ocupa espacio y suma en torneos que no se juegan).
+- **Decisión:** `sql/38-randoms-solo-torneos-que-juega.sql`: el relleno solo va a los torneos donde el usuario cargó al
+  menos un pronóstico propio (ni al azar ni en blanco). Los randoms viejos de torneos que no juega quedan; borrarlos
+  está en el mismo archivo como paso opcional, porque hoy suman puntos y cambiaría las tablas.

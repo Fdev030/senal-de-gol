@@ -3,15 +3,17 @@ import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,AUTO_LIMIT,db,useState,useEffect,useRef,h} 
 import {TEAM_ASSETS,shieldUrl,LEAGUE_MAP,ROUND_HINTS,EQUIPOS_ARG,teamNameFromKey,teamLabel} from './equipos.js';
 import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd} from './utilidades.js';
 
-// Escudo component con fallback a iniciales
-export function ShieldImg({nombre,size=26}){
-  const url=shieldUrl(nombre);
-  const [err,setErr]=useState(false);
-  if(!url||err){
+// Escudo: primero el propio (TEAM_ASSETS); si no hay o falla, el de respaldo (ej. el de ESPN en En vivo); si no, iniciales.
+export function ShieldImg({nombre,size=26,respaldo=null}){
+  const propio=shieldUrl(nombre,size);
+  const fuentes=[propio,respaldo].filter(Boolean);
+  const [fallos,setFallos]=useState(0);
+  const url=fuentes[fallos];
+  if(!url){
     const init=(nombre||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
     return h('div',{className:'shield-fallback',style:{width:size,height:size,fontSize:size>22?11:9}},init);
   }
-  return h('img',{src:url,className:'shield',style:{width:size,height:size},alt:nombre,onError:()=>setErr(true),loading:'lazy'});
+  return h('img',{key:url,src:url,className:'shield',style:{width:size,height:size},alt:nombre,onError:()=>setFallos(n=>n+1),decoding:'async'}); // sin lazy: pesan ~2 KB y conviene pedirlos ya
 }
 
 export function TorneoIcon({icono,size=16}){

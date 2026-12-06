@@ -41,3 +41,15 @@ export function dtLocal(iso){if(!iso)return'';const d=new Date(iso),p=n=>String(
 export function pCls(pts){return pts===4?'p4':pts===2?'p2':pts===1?'p1':pts===0?'p0':'';}
 export function genCode(){return Math.random().toString(36).substring(2,8).toUpperCase();}
 export function renderMd(md){if(!md)return'';return md.replace(/^# (.+)$/gm,'<h1>$1</h1>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/^[\d]+\. (.+)$/gm,'<li>$1</li>').replace(/^- (.+)$/gm,'<li>$1</li>').replace(/(<li>.*?<\/li>\n?)+/gs,s=>`<ul>${s.replace(/\n/g,'')}</ul>`).replace(/\n\n+/g,'</p><p>').replace(/\n/g,'<br>');}
+// Premios del grupo: que no mencionen dinero (riesgo de juegos de azar, D-027). Misma regla que sql/37.
+// Devuelve el motivo si el texto no se acepta, o null si está bien.
+const PALABRAS_DINERO=/\b(pesos?|dolar(es)?|euros?|usd|ars|eur|lucas?|palos?|mangos?|guita|plata|efectivo|transferencias?|cbu|cvu|mercado ?pago|mil|miles|millon(es)?|cien(tos?)?)\b/;
+export function textoConDinero(txt){
+  if(!txt)return null;
+  if(/[0-9]/.test(txt))return 'no uses números ni cifras';
+  if(/\p{Sc}/u.test(txt))return 'no uses símbolos de moneda ($, €, US$…)';
+  const t=txt.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const m=t.match(PALABRAS_DINERO);
+  if(m)return `no menciones dinero ("${m[0]}")`;
+  return null;
+}

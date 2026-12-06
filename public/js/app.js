@@ -1,9 +1,10 @@
 // Señal de Gol — La aplicación (componente App).
 import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,AUTO_LIMIT,VAPID_PUBLIC,db,useState,useEffect,useRef,h} from './config.js';
 import {TEAM_ASSETS,shieldUrl,LEAGUE_MAP,ROUND_HINTS,EQUIPOS_ARG,teamNameFromKey,teamLabel} from './equipos.js';
-import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd} from './utilidades.js';
+import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd,textoConDinero} from './utilidades.js';
 import {ShieldImg,TorneoIcon} from './componentes.js';
 import {apiFetch} from './api.js';
+import {EnVivo} from './envivo.js';
 
 
 // ══════════════════════════════════════════════════════
@@ -739,6 +740,10 @@ export function App(){
     const lista=premiosForm.premios.map(x=>x.trim());
     while(lista.length&&!lista[lista.length-1])lista.pop();
     if(activo&&!lista.some(Boolean)){showT('⚠ Escribí al menos el premio del 1° puesto','warning');return;}
+    if(activo){
+      const malos=[...lista.map((x,i)=>[`${i+1}° puesto`,x]),['Nota',premiosForm.nota.trim()]].map(([q,x])=>[q,textoConDinero(x)]).filter(([,m])=>m);
+      if(malos.length){showT(`⚠ ${malos[0][0]}: ${malos[0][1]}. Los premios no pueden ser de dinero.`,'warning');return;}
+    }
     const fila={grupo_id:currentGrupo.id,activo,premios:lista,nota:premiosForm.nota.trim(),actualizado_en:new Date().toISOString()};
     const {error}=await db.from('grupo_premios').upsert(fila,{onConflict:'grupo_id'});
     if(error){showT('❌ '+error.message,'error');return;}
@@ -915,9 +920,9 @@ export function App(){
   function Avatar({nombre,nreal,equipo,size=28}){
     const eqN=teamNameFromKey(equipo);
     if(eqN&&equipo!=='otra'){
-      const url=shieldUrl(eqN);
+      const url=shieldUrl(eqN,size);
       const [err,setErr]=useState(false);
-      if(url&&!err)return h('img',{src:url,style:{width:size,height:size,borderRadius:'50%',objectFit:'contain',background:'#f0f4f0',border:'1px solid var(--bd)',flexShrink:0},onError:()=>setErr(true),loading:'lazy'});
+      if(url&&!err)return h('img',{src:url,style:{width:size,height:size,borderRadius:'50%',objectFit:'contain',background:'#f0f4f0',border:'1px solid var(--bd)',flexShrink:0},onError:()=>setErr(true),decoding:'async'});
     }
     const init=(nreal||nombre||'?')[0].toUpperCase();
     return h('div',{style:{width:size,height:size,borderRadius:'50%',background:'var(--ac)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,color:'#fff',flexShrink:0,fontSize:Math.round(size*.4)}},init);
@@ -1013,6 +1018,7 @@ export function App(){
 
   const sbItems=[
     {id:'prode',ic:'🎯',lb:'Pronósticos'},
+    {id:'envivo',ic:'🔴',lb:'En vivo'},
     {id:'grupos',ic:'👥',lb:'Grupos'},
     {id:'stats',ic:'📊',lb:'Estadísticas'},
     {id:'compare',ic:'🔍',lb:'Comparativa'},
@@ -1149,6 +1155,9 @@ export function App(){
       ),
 
       h('main',{className:'main-content'},
+
+        // ══ EN VIVO ══ (D-028)
+        page==='envivo'&&h(EnVivo,{user,torneos,allUsers,activeGrupo,abrirPerfil,cargarRandoms}),
 
         // ══ PRONÓSTICOS ══
         page==='prode'&&h('div',{className:'pg'},
@@ -1673,11 +1682,12 @@ export function App(){
         ),
         (currentGrupo.isAdmin||isVip)&&h('div',{className:'vsec',style:{marginTop:14}},
           h('h4',null,'🏆 Premios del grupo'),
-          h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:8}},'Lo que acordaron entre ustedes ("1° se lleva el asado"). Lo ven los miembros en Estadísticas. La app solo lo muestra: no cobra ni maneja dinero.'),
+          h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:8}},'Lo que acordaron entre ustedes ("1° se lleva el asado"). Lo ven los miembros en Estadísticas.'),
+          h('div',{className:'premios-aviso',style:{marginTop:0,marginBottom:8,fontSize:11,color:'#f5b301'}},'⚠ No se aceptan premios en dinero: sin montos, cifras ni símbolos de moneda ($, €, US$). Señal de Gol no cobra ni maneja dinero.'),
           premiosForm===null?h('div',{style:{fontSize:12,color:'var(--tx3)'}},'Cargando...')
           :h('div',null,
             premiosForm.premios.map((p,i)=>h('input',{key:i,className:'mi',style:{marginBottom:6},maxLength:80,placeholder:`${i+1}° puesto${i===0?' (ej: se lleva el asado)':' (opcional)'}`,value:p,onChange:e=>{const v=e.target.value;setPremiosForm(f=>({...f,premios:f.premios.map((x,j)=>j===i?v:x)}));}})),
-            h('input',{className:'mi',style:{marginBottom:8},maxLength:200,placeholder:'Nota (opcional): ej. el pozo lo junta Walter',value:premiosForm.nota,onChange:e=>{const v=e.target.value;setPremiosForm(f=>({...f,nota:v}));}}),
+            h('input',{className:'mi',style:{marginBottom:8},maxLength:200,placeholder:'Nota (opcional): ej. el último paga las facturas',value:premiosForm.nota,onChange:e=>{const v=e.target.value;setPremiosForm(f=>({...f,nota:v}));}}),
             h('div',{style:{display:'flex',gap:6,flexWrap:'wrap'}},
               h('button',{className:'bvip',onClick:()=>guardarPremios(true)},premiosForm.activo?'💾 Guardar premios':'🏆 Activar premios'),
               premiosForm.activo&&h('button',{className:'bdel',onClick:()=>guardarPremios(false)},'Desactivar')))

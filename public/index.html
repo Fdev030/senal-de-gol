@@ -12,15 +12,31 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Señal de Gol">
+<!-- Velocidad (D-029): conectar antes con los servidores externos y bajar todos los módulos juntos. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="preconnect" href="https://fimnnijbommaskdgulbg.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<!-- Versión fija: así el navegador la guarda un año sin volver a preguntar. Para actualizarla, cambiar el número. -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <link rel="stylesheet" href="css/estilos.css">
 <!-- Subir APP_VERSION en cada cambio: así los celulares que tienen la página abierta se actualizan solos. -->
-<script>window.APP_VERSION='2026113015';</script>
+<script>window.APP_VERSION='2026120601';</script>
 <script type="module" src="js/main.js"></script>
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/config.js">
+<link rel="modulepreload" href="js/equipos.js">
+<link rel="modulepreload" href="js/utilidades.js">
+<link rel="modulepreload" href="js/componentes.js">
+<link rel="modulepreload" href="js/api.js">
+<link rel="modulepreload" href="js/envivo.js">
+<link rel="modulepreload" href="js/tabla-publica.js">
+<link rel="modulepreload" href="js/actualizacion.js">
 </head>
 <body>
 <div id="root"></div>
