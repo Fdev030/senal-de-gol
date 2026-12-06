@@ -19,6 +19,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       Comprarlo en nic.ar (ARS 8.500/año; requiere CUIT/CUIL con Clave Fiscal nivel 2). Opcional: `senaldegol.com`
       en Cloudflare (~USD 11/año) redirigiendo al .com.ar. Después: conectarlo en Netlify (gratis, con HTTPS) y
       agregar el dominio nuevo a las URLs de redirección del login en Supabase. Hacerlo antes del lanzamiento.
+      Todo investigado (precio, pasos, cambios y peligros) en `docs/dominio.md` (2026-12-06).
 
 ### 2. Funcionalidades
 - [x] **PWA instalable** (2026-11-28, en producción e instalada en el celular de Franco; D-016).
