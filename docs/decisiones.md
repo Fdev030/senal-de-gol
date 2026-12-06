@@ -327,3 +327,12 @@
 - **Decisión:** `sql/38-randoms-solo-torneos-que-juega.sql`: el relleno solo va a los torneos donde el usuario cargó al
   menos un pronóstico propio (ni al azar ni en blanco). Los randoms viejos de torneos que no juega quedan; borrarlos
   está en el mismo archivo como paso opcional, porque hoy suman puntos y cambiaría las tablas.
+
+### D-031 — Plan de ingresos
+- **Fecha:** 2026-12-06
+- **Estado:** Aceptada (plan; nada construido todavía)
+- **Contexto:** Franco quiere abrirla a todo público en febrero de 2027 y generar ingresos. El 2026-11-26 se sancionó la
+  ley de ludopatía, que prohíbe la publicidad y el patrocinio de apuestas online.
+- **Decisión:** cuatro fuentes en este orden: Cafecito, sponsors (fecha, torneo, grupo), grupos Pro para empresas y
+  premium de jugadores con Mercado Pago. La publicidad común espera a que haya mucho tráfico. Nada de apuestas, pagar
+  nunca da ventaja en los puntos y los datos no se comparten con sponsors. Detalle en `docs/plan-ingresos.md`.

@@ -60,6 +60,15 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       Que el papá de Franco confirme las reglas que se escribieron sin estar definidas: vale el tiempo reglamentario
       (sin alargue ni penales) y "ante cualquier duda decide el Admin VIP".
 
+### 3b. Ingresos (D-031, plan completo en `docs/plan-ingresos.md`)
+- [ ] **Fase 0 — Base:** números de uso en el panel del VIP, términos y condiciones, consulta de monotributo (Franco),
+      medir límites gratis.
+- [ ] **Fase 1 — Cafecito:** cuenta en cafecito.app (Franco) y botón en la app. Antes del lanzamiento.
+- [ ] **Fase 2 — Sponsors:** tabla `sponsors`, panel del VIP y lugares donde se muestran. Lo técnico antes del lanzamiento.
+- [ ] **Fase 3 — Grupos Pro para empresas, clubes y escuelas:** desde marzo–abril.
+- [ ] **Fase 4 — Premium de jugadores con Mercado Pago:** cuando la gente vuelva todas las semanas.
+- [ ] Fase 5 — Publicidad común: en espera hasta que haya mucho tráfico.
+
 ### 4. Después del lanzamiento (ideas)
 - [x] Perfil de jugador y portada nítida (D-025), en producción desde el 2026-11-30.
 - [ ] App en Play Store (TWA): descartada por ahora; cuesta USD 25 una vez y una prueba cerrada con ~12 personas.
