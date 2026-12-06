@@ -4,6 +4,17 @@
 
 ## Historial
 
+### 2026-12-06 — Menos consumo de los planes gratis: consultas en pausa y usuarios a pedido (D-033, sin subir)
+- **Responsable:** Claude Code
+- **Hecho:** las consultas de cada 30 s (chat) y 60 s (mis pronósticos y randoms) no corren con la app oculta y se
+  repiten al volver; el chequeo de versión pasó a 15 minutos y solo a la vista. Ya no se baja la lista entera de
+  usuarios: `cargarUsuarios(ids)` en `app.js` pide solo los que se muestran (Comparativa, En vivo); la lista completa,
+  solo el VIP al cargar un campeón.
+- **Verificación:** Firefox sin ventana manejado por WebDriver BiDi, con sesión de Prueba1 en localhost: 0 pedidos a
+  Supabase en 70 s con la app oculta, 6 al volver, 12 en 70 s a la vista; la Comparativa muestra los 7 jugadores y pide
+  usuarios por id; "Así va el día" con un partido real terminado (Osasuna–Elche, cargado y borrado en pruebas) muestra
+  los 7 jugadores; sin errores en la consola.
+
 ### 2026-12-06 — Fase 0 de ingresos: panel de números y términos; "de plata" en premios (sin subir)
 - **Responsable:** Claude Code
 - **Hecho:** panel 📊 Números del VIP (`js/numeros.js`, `sql/40`: tabla `visitas_dia`, funciones `registrar_visita` y

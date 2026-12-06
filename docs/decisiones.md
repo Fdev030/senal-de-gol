@@ -347,3 +347,13 @@
   400 días); la cuenta del VIP no cuenta. Términos en `public/terminos.html`: no es apuestas, convivencia, sponsors
   (nunca apuestas, alcohol ni política) y pagos que nunca dan ventaja. Además, en premios se acepta "de plata"
   (medalla de plata), pedido de Franco (`sql/39`).
+
+### D-033 — Consultas en pausa con la app oculta y usuarios a pedido
+- **Fecha:** 2026-12-06
+- **Estado:** Aceptada (probada en localhost; falta subir)
+- **Contexto:** la medición de límites gratis (`docs/limites-gratis.md`) mostró que, con muchos usuarios, Supabase y
+  Netlify se agotan por las consultas periódicas y por bajar la lista entera de usuarios.
+- **Decisión:** las consultas periódicas solo corren con la app a la vista; el chequeo de versión, cada 15 minutos.
+  Los usuarios se piden por id cuando se muestran. Sin grupo, la Comparativa muestra a los que tienen pronósticos en la
+  fecha (antes, a todos los usuarios, aunque no jugaran ese torneo; coincide con D-030). Quedan para después: el mail y
+  WhatsApp por mensaje del chat (Franco y su papá) y los pedidos a Netlify (con el dominio).

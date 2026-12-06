@@ -29,7 +29,8 @@ const APP_VERSION=window.APP_VERSION;
   }
   window.addEventListener('load',()=>{
     checkForUpdate(true);
-    setInterval(()=>checkForUpdate(false),5*60*1000); // re-chequea cada 5 minutos
+    // Re-chequea cada 15 minutos, solo con la página a la vista (cada chequeo es un pedido a Netlify; docs/limites-gratis.md).
+    setInterval(()=>{if(!document.hidden)checkForUpdate(false);},15*60*1000);
   });
   // Chequeos extra para celulares: cuando se vuelve a la pestaña (cambiar de app y volver)
   // el navegador a veces restaura la página tal cual estaba, sin recargarla ni disparar

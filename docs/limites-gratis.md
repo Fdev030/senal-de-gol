@@ -40,6 +40,28 @@
    archivos estáticos). Conviene decidirlo junto con el dominio propio, porque los dos cambian la dirección y obligan a
    volver a entrar una sola vez.
 
+## Hecho el 2026-12-06 (D-033)
+- Arreglo 2: las consultas de cada 30 s y 60 s no corren con la app oculta y se hacen una vez al volver; el chequeo de
+  versión pasó de 5 a 15 minutos y solo con la página a la vista. Medido en Firefox sin ventana como Prueba1: 0 pedidos a
+  Supabase en 70 s con la app oculta, 6 al volver y 12 en 70 s a la vista.
+- Arreglo 3: ya no se baja la lista entera de usuarios. La Comparativa pide solo los del grupo o los que tienen
+  pronósticos en la fecha; "Así va el día", los que pronosticaron esos partidos; la lista completa solo la pide el VIP
+  al cargar un campeón.
+- Arreglo 1 (mail y WhatsApp por cada mensaje): lo decide Franco con su papá. Arreglo 4: junto con el dominio.
+
+## Planes pagos y cuándo comprarlos
+Precios en dólares; con tarjeta argentina se suman los impuestos del dólar tarjeta. Confirmar en cada página de precios.
+
+| Servicio | Plan | Precio | Qué da | Comprarlo cuando… |
+|---|---|---|---|---|
+| Netlify | Personal | USD 9/mes | 1.000 créditos (3,3 veces el gratis) | Un mes pasa el **75 % (225 créditos)** antes del día 20. Con el gratis, al 100 % **la página se apaga** |
+| Netlify | Pro | USD 20/mes | 3.000 créditos, varios miembros | Personal no alcanza |
+| Supabase | Pro | USD 25/mes | 8 GB de base, 250 GB de salida, 100.000 usuarios/mes, copias diarias, no se pausa | La salida pasa **3,5 GB** en un mes o la base pasa **350 MB** |
+| EmailJS | Personal | USD 9/mes | 2.000 mails/mes | Pasa **150 mails** en un mes (depende del arreglo 1) |
+
+Regla general: mirar el uso el día 1 y el 15 de cada mes; comprar el plan cuando se pase el 70–75 % del límite gratis,
+no al 100 %, porque Netlify apaga la página y EmailJS deja de mandar mails sin aviso.
+
 ## Dónde mirar el uso real
 - Netlify: *Team → Usage & billing* (créditos usados en el mes).
 - Supabase: *Project → Settings → Usage* (base, salida, usuarios activos).

@@ -124,8 +124,9 @@ async function pedirEspn(liga,dia){
 const inicioDia=off=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+off);return d;};
 const DIAS=[{off:-1,lb:'Ayer'},{off:0,lb:'Hoy'},{off:1,lb:'Mañana'}];
 
-export function EnVivo({user,torneos,allUsers,activeGrupo,abrirPerfil,cargarRandoms}){
+export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,cargarRandoms}){
   const [dia,setDia]=useState(0);
+  const [gente,setGente]=useState([]); // solo los que tienen pronósticos en los partidos del día (D-033)
   const [lista,setLista]=useState(null); // partidos de la app del día (null = cargando)
   const [vivo,setVivo]=useState({}); // partido_id → lo que dice ESPN
   const [espnErr,setEspnErr]=useState(false);
@@ -158,11 +159,12 @@ export function EnVivo({user,torneos,allUsers,activeGrupo,abrirPerfil,cargarRand
       const ids=armados.map(p=>p.id);
       if(ids.length){
         const {data:pr}=await db.from('pronosticos').select('usuario_id,partido_id,torneo_clave,goles_local,goles_visitante,es_auto,es_blanco').in('partido_id',ids);
-        if(vale)setPreds(pr||[]);
+        const g=await cargarUsuarios([...(pr||[]).map(x=>x.usuario_id),user?.id]);
+        if(vale){setPreds(pr||[]);setGente(g);}
         const claves=[...new Set(armados.map(p=>p.torneo.clave))];
         const rr=await Promise.all(claves.map(k=>cargarRandoms(k)));
         if(vale)setSinPts({autos:rr.flatMap(r=>r.autos),renov:rr.flatMap(r=>r.renov)});
-      }else{setPreds([]);setSinPts(null);}
+      }else{setPreds([]);setGente([]);setSinPts(null);}
     })();
     return()=>{vale=false;};
   },[dia,torneos.length]);
@@ -227,7 +229,7 @@ export function EnVivo({user,torneos,allUsers,activeGrupo,abrirPerfil,cargarRand
   const cuenta=pr=>!pr.es_blanco&&!sin.has(pr.usuario_id+'|'+pr.torneo_clave+'|'+(lista.find(p=>p.id===pr.partido_id)?.fecha?.numero));
 
   // Tabla del día: puntos de cada uno con los resultados de ahora (en vivo + terminados).
-  const enTabla=allUsers.filter(u=>!miembros||miembros.has(u.id));
+  const enTabla=gente.filter(u=>!miembros||miembros.has(u.id));
   const nombre=u=>activeGrupo?(u.nombre_real||u.nombre):u.nombre;
   const tabla=enTabla.map(u=>{
     let pts=0,jugados=0;

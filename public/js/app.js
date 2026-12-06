@@ -25,7 +25,9 @@ export function App(){
   const [partidos,setPartidos]=useState([]);
   const [myPreds,setMyPreds]=useState({});
   const [allPreds,setAllPreds]=useState([]);
-  const [allUsers,setAllUsers]=useState([]);
+  const [allUsers,setAllUsers]=useState([]); // jugadores de la comparación (no todos los usuarios)
+  const [champUsers,setChampUsers]=useState([]); // lista completa, solo para el formulario de campeones del VIP
+  const usuariosRef=useRef(new Map());
   const [autoUsed,setAutoUsed]=useState(0);
   const [misSinPts,setMisSinPts]=useState(()=>new Set()); // fechas aleatorias mías que no suman en la general
   const [compareSinPts,setCompareSinPts]=useState(()=>new Set()); // ídem para la comparativa (general o grupo activo)
@@ -185,11 +187,13 @@ export function App(){
     document.body.classList.toggle('landing-bg',screen==='landing');
     return ()=>document.body.classList.remove('landing-bg');
   },[screen]);
-  useEffect(()=>{if(user){loadAllUsers();loadAutoCount();loadMisGrupos();}},[user,curT]);
+  useEffect(()=>{if(user){usuariosRef.current.clear();loadAutoCount();loadMisGrupos();}},[user,curT]);
   useEffect(()=>{if(user)loadUnreadCounts();},[user,misGrupos]);
   useEffect(()=>{
     if(!user)return;
-    const iv=setInterval(async()=>{
+    // Con la app oculta (otra pestaña, celular bloqueado) no se consulta: ahorra cupo de Supabase (docs/limites-gratis.md).
+    const tick=async()=>{
+      if(document.hidden)return;
       // Primero marcar como leído el chat que está abierto, después contar (evita que el badge parpadee)
       if(pageRef.current==='chat'){
         const ck=chatScopeRef.current||'general';
@@ -197,12 +201,16 @@ export function App(){
         await markChatRead(ck,msgs);
       }
       await loadUnreadCounts();
-    },30000);
-    return ()=>clearInterval(iv);
+    };
+    const iv=setInterval(tick,30000);
+    const alVolver=()=>{if(!document.hidden)tick();};
+    document.addEventListener('visibilitychange',alVolver);
+    return ()=>{clearInterval(iv);document.removeEventListener('visibilitychange',alVolver);};
   },[user,misGrupos]);
   useEffect(()=>{if(curT)loadFP();},[curT,curF]);
   useEffect(()=>{if(user&&partidos.length)loadMyPreds();},[user,partidos]);
   useEffect(()=>{if(page==='stats')loadStats();},[page,statsT,statsF,curT,activeGrupo]);
+  useEffect(()=>{if(showChamp&&isVip)loadAllUsers();},[showChamp]);
   useEffect(()=>{if(page!=='stats'||!activeGrupo){setPremiosGrupo(null);return;}db.from('grupo_premios').select('activo,premios,nota').eq('grupo_id',activeGrupo).maybeSingle().then(({data})=>setPremiosGrupo(data||null));},[page,activeGrupo]);
   // Panel "estado de la fecha": se carga al abrirlo y se recarga si cambia la fecha, el grupo o se guardan pronósticos.
   const [estadoOpen,setEstadoOpen]=useState(false);
@@ -220,7 +228,7 @@ export function App(){
   rellenarRef.current=rellenarRandoms; // siempre la versión más reciente (con partidos y torneo actuales)
   useEffect(()=>{if(user?.id&&rellenarRef.current)rellenarRef.current();},[user?.id]);
   // El cron del servidor puede rellenar con la página abierta: refrescar contador y pronósticos cada minuto.
-  useEffect(()=>{if(!user?.id)return;const iv=setInterval(()=>{loadAutoCountRef.current?.();loadMyPredsRef.current?.();},60000);return()=>clearInterval(iv);},[user?.id]);
+  useEffect(()=>{if(!user?.id)return;const tick=()=>{if(document.hidden)return;loadAutoCountRef.current?.();loadMyPredsRef.current?.();};const iv=setInterval(tick,60000);const alVolver=()=>{if(!document.hidden)tick();};document.addEventListener('visibilitychange',alVolver);return()=>{clearInterval(iv);document.removeEventListener('visibilitychange',alVolver);};},[user?.id]);
   useEffect(()=>{
     clearInterval(cdRef.current);
     if(!fechaObj?.deadline){setCd(null);return;}
@@ -232,7 +240,19 @@ export function App(){
   },[fechaObj,user,isVip]);
 
   async function loadTorneos(){const {data}=await db.from('torneos').select('*').order('orden');if(data?.length){setTorneos(data);const vis=(isVip?data:data.filter(t=>t.visible!==false));setCurT(vis[0]||data[0]);}}
-  async function loadAllUsers(){const {data}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito').order('nombre');setAllUsers(data||[]);}
+  // Usuarios: se piden solo los que se muestran (no la lista entera: con miles de usuarios pesaría mucho, D-033).
+  // Quedan guardados en usuariosRef hasta cambiar de torneo.
+  async function cargarUsuarios(ids){
+    const unicos=[...new Set(ids)].filter(Boolean);
+    const faltan=unicos.filter(id=>!usuariosRef.current.has(id));
+    for(let i=0;i<faltan.length;i+=150){
+      const {data}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito').in('id',faltan.slice(i,i+150));
+      (data||[]).forEach(u=>usuariosRef.current.set(u.id,u));
+    }
+    return unicos.map(id=>usuariosRef.current.get(id)).filter(Boolean).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
+  }
+  // Lista completa: solo para el VIP al cargar campeones.
+  async function loadAllUsers(){const {data}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito').order('nombre');setChampUsers(data||[]);}
   async function loadAdminUsers(){const {data}=await db.rpc('usuarios_admin');setAdminUsers(data||[]);} // el email solo lo ve el VIP
   async function loadAdminGrupos(){
     const {data}=await db.from('grupos').select('id,nombre,descripcion,creador_id,created_at').order('nombre');
@@ -320,18 +340,14 @@ export function App(){
 
   async function loadCompare(){
     if(!partidos.length){setAllPreds([]);return;}
-    // Get users to show
-    let usersToShow=allUsers;
-    if(activeGrupo){
-      const ids=await getGroupUserIds(activeGrupo);
-      if(ids)usersToShow=allUsers.filter(u=>ids.includes(u.id));
-    }
+    // Jugadores a mostrar: los del grupo, o (sin grupo) los que tienen pronósticos en esta fecha, y yo.
+    const grupoIds=activeGrupo?await getGroupUserIds(activeGrupo):null;
     const [{data},rr]=await Promise.all([db.from('pronosticos').select('*').in('partido_id',partidos.map(p=>p.id)),curT?cargarRandoms(curT.clave):{autos:[],renov:[]}]);
+    const ids=grupoIds||[...(data||[]).map(p=>p.usuario_id),user?.id];
+    const usersToShow=await cargarUsuarios(ids);
     setCompareSinPts(randomsSinPuntos(rr.autos,rr.renov,activeGrupo));
     setAllPreds(data||[]);
     setAllUsers(usersToShow);
-    // reload all if no group filter
-    if(!activeGrupo)await loadAllUsers();
   }
 
   // Tabla de posiciones: la calcula la base (tabla_posiciones) y devuelve una fila por jugador.
@@ -1158,7 +1174,7 @@ export function App(){
       h('main',{className:'main-content'},
 
         // ══ EN VIVO ══ (D-028)
-        page==='envivo'&&h(EnVivo,{user,torneos,allUsers,activeGrupo,abrirPerfil,cargarRandoms}),
+        page==='envivo'&&h(EnVivo,{user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,cargarRandoms}),
 
         // ══ PRONÓSTICOS ══
         page==='prode'&&h('div',{className:'pg'},
@@ -1416,7 +1432,7 @@ export function App(){
                     h('div',{className:'chat-txt'},textoConMenciones(msg.texto)),
                     (()=>{
                       const rs=reacciones[msg.id]||[];
-                      const nombreDe=id=>chatGente.find(u=>u.id===id)?.nombre||allUsers.find(u=>u.id===id)?.nombre||'?';
+                      const nombreDe=id=>chatGente.find(u=>u.id===id)?.nombre||usuariosRef.current.get(id)?.nombre||'?';
                       const usados=EMOJIS.filter(e=>rs.some(r=>r.emoji===e));
                       return usados.length>0&&h('div',{className:'chat-reacs'},usados.map(e=>{
                         const de=rs.filter(r=>r.emoji===e);
@@ -1605,7 +1621,7 @@ export function App(){
         h('label',{className:'mlbl'},'Nombre'),h('input',{type:'text',className:'mi',placeholder:'Ej: Apertura 2025',value:champForm.nombre,onChange:e=>setChampForm(p=>({...p,nombre:e.target.value}))}),
         h('label',{className:'mlbl'},'Año'),h('input',{type:'number',className:'mi',value:champForm.anio,onChange:e=>setChampForm(p=>({...p,anio:+e.target.value}))}),
         h('label',{className:'mlbl'},'Torneo'),h('select',{className:'mse',value:champForm.torneo_id,onChange:e=>setChampForm(p=>({...p,torneo_id:e.target.value}))},h('option',{value:''},'-- Seleccioná --'),torneos.map(t=>h('option',{key:t.id,value:t.id},t.icono&&t.icono.startsWith('http')?t.nombre:`${t.icono} ${t.nombre}`))),
-        ['1°','2°','3°'].map((pos,idx)=>{const[ik,pk]=[['primer_id','primer_pts'],['segundo_id','segundo_pts'],['tercer_id','tercer_pts']][idx];return h('div',{key:idx},h('label',{className:'mlbl'},`${pos} Puesto`),h('select',{className:'mse',value:champForm[ik],onChange:e=>setChampForm(p=>({...p,[ik]:e.target.value}))},h('option',{value:''},'-- Jugador --'),allUsers.map(u=>h('option',{key:u.id,value:u.id},displayName(u)))),h('input',{type:'number',className:'mi',placeholder:'Puntos',value:champForm[pk],onChange:e=>setChampForm(p=>({...p,[pk]:+e.target.value}))}));}),
+        ['1°','2°','3°'].map((pos,idx)=>{const[ik,pk]=[['primer_id','primer_pts'],['segundo_id','segundo_pts'],['tercer_id','tercer_pts']][idx];return h('div',{key:idx},h('label',{className:'mlbl'},`${pos} Puesto`),h('select',{className:'mse',value:champForm[ik],onChange:e=>setChampForm(p=>({...p,[ik]:e.target.value}))},h('option',{value:''},'-- Jugador --'),champUsers.map(u=>h('option',{key:u.id,value:u.id},displayName(u)))),h('input',{type:'number',className:'mi',placeholder:'Puntos',value:champForm[pk],onChange:e=>setChampForm(p=>({...p,[pk]:+e.target.value}))}));}),
         h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setShowChamp(false);setChampEditId(null);}},'Cancelar'),h('button',{className:'btn-v',onClick:saveChampion},champEditId?'Guardar Cambios':'Guardar'))
       )
     ),
