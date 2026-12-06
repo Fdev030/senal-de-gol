@@ -15,6 +15,9 @@
   recibe "Solo el VIP"; `registrar_visita` guarda una fila. Capturas en Firefox sin ventana del panel (compu y celular,
   con los números reales de pruebas) y de los términos en el celular. `node --check` de los módulos.
 - **Pendiente:** `sql/39` y `sql/40` en producción y un solo push (APP_VERSION 2026120602).
+- **Después (mismo día):** privacidad lista para sponsors (sin "sin fines de lucro" ni "no tiene publicidad"; los
+  sponsors no reciben datos). Límites gratis medidos en `docs/limites-gratis.md` (tamaños reales de respuestas con un
+  usuario de prueba y de los archivos publicados en Netlify).
 
 ### 2026-12-06 — En producción: premios sin dinero, En vivo, carga más rápida y randoms solo donde juega
 - **Responsable:** Franco (prueba en localhost con la base de pruebas), Claude Code (SQL con psql y push)

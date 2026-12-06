@@ -62,7 +62,10 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 
 ### 3b. Ingresos (D-031, plan completo en `docs/plan-ingresos.md`)
 - [ ] **Fase 0 — Base:** números de uso en el panel del VIP y términos y condiciones hechos el 2026-12-06 (D-032; falta
-      `sql/39` y `sql/40` en producción y el push). Falta: consulta de monotributo (Franco) y medir límites gratis.
+      `sql/39` y `sql/40` en producción y el push). Límites gratis medidos (`docs/limites-gratis.md`). Falta: consulta de monotributo (Franco).
+- [ ] **Antes del lanzamiento, por los límites gratis** (`docs/limites-gratis.md`): chat sin mail ni WhatsApp por mensaje
+      (EmailJS se agota y nadie podría recuperar la clave), pausar consultas con la app oculta, no bajar todos los
+      usuarios, menos pedidos a Netlify (o pasar a Cloudflare Pages junto con el dominio).
 - [ ] **Fase 1 — Cafecito:** cuenta en cafecito.app (Franco) y botón en la app. Antes del lanzamiento.
 - [ ] **Fase 2 — Sponsors:** tabla `sponsors`, panel del VIP y lugares donde se muestran. Lo técnico antes del lanzamiento.
 - [ ] **Fase 3 — Grupos Pro para empresas, clubes y escuelas:** desde marzo–abril.
