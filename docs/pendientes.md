@@ -61,8 +61,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       (sin alargue ni penales) y "ante cualquier duda decide el Admin VIP".
 
 ### 3b. Ingresos (D-031, plan completo en `docs/plan-ingresos.md`)
-- [ ] **Fase 0 — Base:** números de uso en el panel del VIP, términos y condiciones, consulta de monotributo (Franco),
-      medir límites gratis.
+- [ ] **Fase 0 — Base:** números de uso en el panel del VIP y términos y condiciones hechos el 2026-12-06 (D-032; falta
+      `sql/39` y `sql/40` en producción y el push). Falta: consulta de monotributo (Franco) y medir límites gratis.
 - [ ] **Fase 1 — Cafecito:** cuenta en cafecito.app (Franco) y botón en la app. Antes del lanzamiento.
 - [ ] **Fase 2 — Sponsors:** tabla `sponsors`, panel del VIP y lugares donde se muestran. Lo técnico antes del lanzamiento.
 - [ ] **Fase 3 — Grupos Pro para empresas, clubes y escuelas:** desde marzo–abril.

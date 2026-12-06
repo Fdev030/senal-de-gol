@@ -24,7 +24,9 @@
 
 ---
 
-## Fase 0 — Base (sin esto no se puede vender nada)
+## Fase 0 — Base (sin esto no se puede vender nada) — en curso
+> 2026-12-06: hechos el panel de números (`sql/40`, `js/numeros.js`) y los términos (`public/terminos.html`).
+> Falta subirlos (con `sql/39` y `sql/40` en producción), la consulta del monotributo y medir los límites gratis.
 **Por qué:** para venderle a un sponsor o a una empresa hay que mostrar números y poder facturar.
 
 - **Números de uso (panel del VIP):** jugadores activos por semana (cargaron al menos un pronóstico propio), grupos
@@ -33,7 +35,14 @@
 - **Términos y condiciones** (`public/terminos.html`), al lado de la página de privacidad: qué es la app, que no es
   un juego de azar, reglas de sponsors y de pagos, cómo se cancela el premium.
 - **Monotributo:** para cobrar sponsors, empresas o premium hay que facturar. Consultarlo con un contador antes de cobrar
-  el primer peso. Lo hace Franco.
+  el primer peso. Lo hace Franco. Preguntas para el contador:
+  - ¿Me tengo que inscribir en el monotributo? ¿En qué actividad y categoría (servicios de publicidad o de software)?
+  - ¿Cuánto pago por mes y qué incluye (obra social, jubilación)? ¿Es compatible con mi trabajo actual?
+  - ¿Ingresos Brutos de mi provincia (o Convenio Multilateral si vendo a comercios de otras provincias)?
+  - ¿Qué factura hago (C) y cómo la hago desde ARCA?
+  - Las donaciones de Cafecito, ¿son ingresos que tengo que declarar?
+  - Cobros de Mercado Pago: ¿retenciones? ¿Y si algún día cobro en dólares a alguien de afuera?
+  - ¿Me conviene que la cuenta del dominio, Mercado Pago y Cafecito estén a mi nombre?
 - **Límites gratis:** medir cuánto aguantan gratis Supabase, Netlify y EmailJS con muchos usuarios (ya está en
   riesgos de `pendientes.md`). Parte de lo que entre puede tener que ir a pagar planes.
 
@@ -61,7 +70,7 @@ futbolero. El sponsor también puede poner el premio del grupo (el asado del 1°
   - Un sponsor de grupo lo puede pedir el admin del grupo; lo aprueba el VIP.
 - **Venta:** a mano. Una hoja con los números de la fase 0 (el "kit para sponsors"), precio por fecha, por mes o por
   temporada, cobro por transferencia o Mercado Pago, con factura.
-- **Rubros que no:** apuestas. A decidir: alcohol, política.
+- **Rubros que no:** apuestas, alcohol y política (Franco, 2026-12-06).
 - **Esfuerzo:** mediano (SQL, panel del VIP y componentes en 3–4 pantallas).
 
 ## Fase 3 — Prode para empresas, clubes y escuelas (grupos "Pro")
@@ -100,8 +109,17 @@ Cuando haya mucho tráfico. Pocos avisos (uno en la tabla, ninguno al pronostica
 - Instagram y TikTok de Señal de Gol con el ranking de la semana.
 - La tabla pública del grupo ya existe (D-021).
 
-## Decisiones pendientes de Franco
-- Precios de sponsors (por fecha, mes o temporada), del grupo Pro y del premium.
-- Rubros prohibidos para sponsors además de apuestas (¿alcohol?, ¿política?).
-- Quién sale a vender sponsors y empresas (Franco, su papá, los dos).
-- Monotributo: hablar con un contador antes del primer cobro.
+## Decidido (2026-12-06)
+- Rubros prohibidos para sponsors: apuestas, alcohol y política.
+- Vende Franco.
+
+## Precios de sponsors (cómo ponerlos, sin experiencia previa)
+1. **Los primeros uno o dos, por canje:** el comercio pone el premio de una fecha o de un grupo (el asado, una
+   camiseta) a cambio de aparecer. No hay que facturar y sirve de ejemplo para mostrarle al siguiente.
+2. **Después, por mes:** preguntarle al comercio cuánto gasta en promocionar una publicación de Instagram o en un aviso
+   de radio local, y cobrar parecido o algo menos. Es el gasto que ya conoce.
+3. **Revisar el precio cada 3 meses** con los números del panel: si se duplicó la gente que entra, se puede subir.
+
+## Pendiente de Franco
+- Precios del grupo Pro y del premium (más adelante).
+- Monotributo: hablar con un contador antes del primer cobro (preguntas en la fase 0 de abajo).

@@ -4,6 +4,18 @@
 
 ## Historial
 
+### 2026-12-06 — Fase 0 de ingresos: panel de números y términos; "de plata" en premios (sin subir)
+- **Responsable:** Claude Code
+- **Hecho:** panel 📊 Números del VIP (`js/numeros.js`, `sql/40`: tabla `visitas_dia`, funciones `registrar_visita` y
+  `estadisticas_uso`) con datos por semana, torneos más jugados y botón "Copiar resumen para un sponsor".
+  `public/terminos.html` enlazado en la portada, el registro y el perfil; privacidad actualizada (días de entrada,
+  números solo totales). Premios: "medalla de plata" / "copa de plata" se aceptan (`utilidades.js` y `sql/39`).
+- **Verificación:** `sql/39` y `sql/40` corridos en pruebas. SQL 39: "Medalla de plata y copa de plata" pasa y
+  "Se lleva la plata" da error; misma regla en node con 7 ejemplos. SQL 40: el VIP ve los números y un usuario común
+  recibe "Solo el VIP"; `registrar_visita` guarda una fila. Capturas en Firefox sin ventana del panel (compu y celular,
+  con los números reales de pruebas) y de los términos en el celular. `node --check` de los módulos.
+- **Pendiente:** `sql/39` y `sql/40` en producción y un solo push (APP_VERSION 2026120602).
+
 ### 2026-12-06 — En producción: premios sin dinero, En vivo, carga más rápida y randoms solo donde juega
 - **Responsable:** Franco (prueba en localhost con la base de pruebas), Claude Code (SQL con psql y push)
 - **Hecho:** copia de producción `2026-12-06_1254`; `sql/37` y `sql/38` corridos en producción; borrados los randoms

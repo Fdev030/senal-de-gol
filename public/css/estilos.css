@@ -538,3 +538,20 @@ img,video{max-width:100%;}
 .ev-fila.ev-yo{background:var(--sf2);border-radius:6px;}
 .ev-pos{color:var(--tx3);font-size:11px;font-weight:800;}
 .ev-fuente{text-align:center;font-size:10px;color:#bcdcb0;margin-top:14px;}
+/* Panel de números del VIP (D-032) */
+.nm-datos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:10px;}
+.nm-dato{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;}
+.nm-valor{font-family:'Bebas Neue',sans-serif;font-size:30px;line-height:1;color:var(--ac);}
+.nm-titulo{font-size:12px;font-weight:700;color:var(--tx2);margin-top:4px;}
+.nm-nota{font-size:11px;color:#bcdcb0;}
+.nm-dato .nm-nota{color:var(--tx3);}
+.nm-sub{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.5px;color:#bcdcb0;margin:14px 0 6px;}
+.nm-barras{display:flex;gap:6px;align-items:stretch;height:140px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px 10px 4px;}
+.nm-col{flex:1;display:flex;flex-direction:column;min-width:0;}
+.nm-par{flex:1;display:flex;align-items:flex-end;gap:2px;justify-content:center;}
+.nm-b{width:42%;max-width:16px;border-radius:3px 3px 0 0;min-height:2px;}
+.nm-b1{background:var(--ac);}
+.nm-b2{background:var(--ac2);}
+.nm-lb{font-size:10px;color:var(--tx3);text-align:center;margin-top:3px;white-space:nowrap;overflow:hidden;}
+.nm-ley{display:flex;align-items:center;gap:6px;font-size:11px;color:#bcdcb0;margin:6px 0 10px;}
+.nm-cu{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:6px;}

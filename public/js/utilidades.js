@@ -48,7 +48,8 @@ export function textoConDinero(txt){
   if(!txt)return null;
   if(/[0-9]/.test(txt))return 'no uses números ni cifras';
   if(/\p{Sc}/u.test(txt))return 'no uses símbolos de moneda ($, €, US$…)';
-  const t=txt.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  // "de plata" se permite (medalla de plata, copa de plata): Franco, 2026-12-06. "La plata" sola sigue sin pasar.
+  const t=txt.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\bde plata\b/g,'de metal');
   const m=t.match(PALABRAS_DINERO);
   if(m)return `no menciones dinero ("${m[0]}")`;
   return null;

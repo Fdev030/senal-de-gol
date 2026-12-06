@@ -336,3 +336,14 @@
 - **Decisión:** cuatro fuentes en este orden: Cafecito, sponsors (fecha, torneo, grupo), grupos Pro para empresas y
   premium de jugadores con Mercado Pago. La publicidad común espera a que haya mucho tráfico. Nada de apuestas, pagar
   nunca da ventaja en los puntos y los datos no se comparten con sponsors. Detalle en `docs/plan-ingresos.md`.
+
+### D-032 — Números de uso y términos y condiciones (fase 0 de ingresos)
+- **Fecha:** 2026-12-06
+- **Estado:** Aceptada (probada en pruebas; falta producción)
+- **Contexto:** para venderle a un sponsor hay que mostrar cuánta gente usa la app, y para cobrar hacen falta reglas
+  de uso. Franco no quiere pagar servicios.
+- **Decisión:** los números los calcula la base (`sql/40`), sin servicios de estadísticas ni cookies de terceros. Lo
+  único nuevo que se guarda es el día en que cada usuario abre la app (`visitas_dia`, sin hora ni IP, se borra a los
+  400 días); la cuenta del VIP no cuenta. Términos en `public/terminos.html`: no es apuestas, convivencia, sponsors
+  (nunca apuestas, alcohol ni política) y pagos que nunca dan ventaja. Además, en premios se acepta "de plata"
+  (medalla de plata), pedido de Franco (`sql/39`).

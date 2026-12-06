@@ -26,10 +26,12 @@ public/js/utilidades.js funciones puras (calcPts, randomsSinPuntos, formatos)
 public/js/componentes.js ShieldImg, TorneoIcon
 public/js/api.js        apiFetch (función partidos-api)
 public/js/envivo.js     pestaña En vivo: resultados desde el marcador público de ESPN (D-028)
+public/js/numeros.js    panel 📊 Números del VIP y registrarVisita (D-032, sql/40)
 public/js/app.js        componente App (casi toda la lógica y las pantallas)
 public/js/actualizacion.js aviso/recarga cuando cambia APP_VERSION
 public/js/main.js       arranque; registra el service worker y guarda el aviso de instalación
 public/js/tabla-publica.js página pública de un grupo (?tabla=<token>, sin sesión)
+public/terminos.html    términos y condiciones (D-032); privacidad.html, política de privacidad
 public/manifest.json    app instalable (nombre, colores, íconos)
 public/sw.js            service worker: siempre red primero; copia guardada solo sin conexión; muestra los avisos push
 public/iconos/          íconos de la app (hechos con el logo circular de Señal de Gol)
