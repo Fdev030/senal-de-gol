@@ -71,9 +71,10 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       (EmailJS se agota y nadie podría recuperar la clave; **lo decide Franco con su papá**) y menos pedidos a Netlify
       (o pasar a Cloudflare Pages, **junto con el dominio**). Hechos el 2026-12-06 (D-033): pausar consultas con la app
       oculta y no bajar todos los usuarios.
-- [ ] **Fase 1 — Cafecito:** botón y mensaje hechos el 2026-12-06 (D-035), escondidos hasta tener el link. Falta: cuenta en
-      cafecito.app (Franco) y poner el link en `CAFECITO_URL`.
-- [ ] **Fase 2 — Sponsors:** tabla `sponsors`, panel del VIP y lugares donde se muestran. Lo técnico antes del lanzamiento.
+- [ ] **Fase 1 — Cafecito:** botón y mensaje hechos el 2026-12-06 (D-035), con el link
+      https://cafecito.app/senaldegol. Falta subirlo.
+- [ ] **Fase 2 — Sponsors:** hecho el 2026-12-06 (D-036, `sql/42` en pruebas). Falta: Franco prueba el panel como VIP;
+      `sql/42` en producción y push. Después: sponsor de grupo pedido por su admin. Venta desde febrero (Franco).
 - [ ] **Fase 3 — Grupos Pro para empresas, clubes y escuelas:** desde marzo–abril.
 - [ ] **Fase 4 — Premium de jugadores con Mercado Pago:** cuando la gente vuelva todas las semanas.
 - [ ] Fase 5 — Publicidad común: en espera hasta que haya mucho tráfico.

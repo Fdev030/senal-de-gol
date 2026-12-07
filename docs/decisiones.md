@@ -377,9 +377,23 @@
 
 ### D-035 — Cafecito: botón y mensaje al cerrar la fecha
 - **Fecha:** 2026-12-06
-- **Estado:** Aceptada (hecha; se ve cuando se cargue el link en `CAFECITO_URL`)
+- **Estado:** Aceptada (link cargado: https://cafecito.app/senaldegol; falta subir)
 - **Contexto:** fase 1 del plan de ingresos (D-031). Franco todavía no creó la cuenta en cafecito.app.
 - **Decisión:** `CAFECITO_URL` en `js/config.js`; vacío, no se muestra nada. Con link: "☕ Invitame un cafecito" en el
   menú, link en el perfil (al lado de Privacidad y Términos) y un mensaje en la pantalla de pronósticos de una fecha que
   cerró hace menos de 7 días y en la que el usuario jugó (no al VIP). La ✕ lo cierra para esa fecha en ese celular
   (`sdg_cafecito_cerrados`). Sin SQL. No aparece mientras la fecha está abierta: no molesta al pronosticar.
+
+### D-036 — Sponsors (primera versión)
+- **Fecha:** 2026-12-06
+- **Estado:** Aceptada (probada en localhost con la base de pruebas; falta que Franco pruebe el panel como VIP y subir)
+- **Contexto:** fase 2 del plan de ingresos (D-031). Lo técnico tiene que estar antes del lanzamiento; la venta, desde
+  febrero.
+- **Decisión:** tabla `sponsors` (`sql/42`): general, de torneo o de una fecha de un torneo (por número), con logo de
+  Cloudinary, link `https://`, desde/hasta y activo. La carga solo el VIP (panel "🤝 Sponsors"). Se muestra uno por
+  lugar, el más específico (fecha > torneo > general), con la etiqueta "Sponsor": en la fecha cerrada (nunca mientras
+  se pronostica), en Estadísticas (tabla de posiciones) y en la tabla pública del grupo. Vistas (una por sesión y
+  lugar) y clics por día y lugar en `sponsor_numeros`, solo totales, con `sponsor_contar()`; el VIP no cuenta. Botón
+  "Informe para el sponsor" que copia los números.
+- **Quedan para después:** sponsor de grupo pedido por su admin (con aprobación del VIP) y el sponsor en el aviso de
+  cierre de fecha. Los conteos se pueden inflar llamando a la función a mano: son orientativos.

@@ -6,6 +6,7 @@ import {ShieldImg,TorneoIcon} from './componentes.js';
 import {apiFetch} from './api.js';
 import {EnVivo} from './envivo.js';
 import {Numeros,registrarVisita} from './numeros.js';
+import {SponsorBanda,SponsorsPanel} from './sponsors.js';
 
 
 // ══════════════════════════════════════════════════════
@@ -1102,7 +1103,7 @@ export function App(){
     {id:'reglamento',ic:'📋',lb:'Reglamento'},
     {id:'chat',ic:'💬',lb:'Chat'},
   ];
-  const mobileItems=[...sbItems,...(isVip?[{id:'vip',ic:'⚙️',lb:'Admin',vip:true},{id:'admin_users',ic:'👤',lb:'Usuarios',vip:true},{id:'numeros',ic:'📊',lb:'Números',vip:true}]:[]),'sep',...torneos.map(t=>({id:'t:'+t.id,ic:t.icono,lb:t.nombre,torneo:t}))];
+  const mobileItems=[...sbItems,...(isVip?[{id:'vip',ic:'⚙️',lb:'Admin',vip:true},{id:'admin_users',ic:'👤',lb:'Usuarios',vip:true},{id:'numeros',ic:'📊',lb:'Números',vip:true},{id:'sponsors',ic:'🤝',lb:'Sponsors',vip:true}]:[]),'sep',...torneos.map(t=>({id:'t:'+t.id,ic:t.icono,lb:t.nombre,torneo:t}))];
 
   // Control de zoom para tablas (para que cada usuario pueda agrandar/achicar, útil para sacar capturas)
   // Panel "estado de la fecha" (solo el VIP): quién tiene todos los pronósticos, quién algunos y quién ninguno.
@@ -1222,7 +1223,7 @@ export function App(){
       h('nav',{className:'sidebar'},
         h('div',{className:'sblbl'},'Navegación'),
         sbItems.map(it=>h('div',{key:it.id,className:`sbit${page===it.id?' on':''}`,onClick:()=>setPage(it.id)},h('span',{className:'sbic'},it.ic),it.lb,it.id==='chat'&&Object.values(unreadCounts).reduce((a,b)=>a+b,0)>0&&h('span',{className:'chat-badge'},Object.values(unreadCounts).reduce((a,b)=>a+b,0)))),
-        isVip&&h('div',null,h('hr',{className:'sbdiv'}),h('div',{className:'sblbl vip-l'},'👑 Admin'),h('div',{className:`sbit von${page==='vip'?' on':''}`,onClick:()=>setPage('vip')},h('span',{className:'sbic'},'⚙️'),'Panel Admin'),h('div',{className:`sbit von${page==='admin_users'?' on':''}`,onClick:()=>setPage('admin_users')},h('span',{className:'sbic'},'👤'),'Ver Usuarios'),h('div',{className:`sbit von${page==='admin_grupos'?' on':''}`,onClick:()=>setPage('admin_grupos')},h('span',{className:'sbic'},'👥'),'Ver Grupos'),h('div',{className:`sbit von${page==='numeros'?' on':''}`,onClick:()=>setPage('numeros')},h('span',{className:'sbic'},'📊'),'Números')),
+        isVip&&h('div',null,h('hr',{className:'sbdiv'}),h('div',{className:'sblbl vip-l'},'👑 Admin'),h('div',{className:`sbit von${page==='vip'?' on':''}`,onClick:()=>setPage('vip')},h('span',{className:'sbic'},'⚙️'),'Panel Admin'),h('div',{className:`sbit von${page==='admin_users'?' on':''}`,onClick:()=>setPage('admin_users')},h('span',{className:'sbic'},'👤'),'Ver Usuarios'),h('div',{className:`sbit von${page==='admin_grupos'?' on':''}`,onClick:()=>setPage('admin_grupos')},h('span',{className:'sbic'},'👥'),'Ver Grupos'),h('div',{className:`sbit von${page==='numeros'?' on':''}`,onClick:()=>setPage('numeros')},h('span',{className:'sbic'},'📊'),'Números'),h('div',{className:`sbit von${page==='sponsors'?' on':''}`,onClick:()=>setPage('sponsors')},h('span',{className:'sbic'},'🤝'),'Sponsors')),
         h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Torneos'),
         (isVip?torneos:torneos.filter(t=>t.visible!==false)).map(t=>h('div',{key:t.id,className:`sbit${curT?.id===t.id&&['prode','compare','vip'].includes(page)?' on':''}`,onClick:()=>{setCurT(t);setCurF(1);setPage(isVip?'vip':'prode');}},h('span',{className:'sbic'},h(TorneoIcon,{icono:t.icono,size:15})),h('span',{style:{fontSize:10,lineHeight:1.2}},t.nombre))),
         h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Mi Cuenta'),
@@ -1251,7 +1252,10 @@ export function App(){
             h('div',{className:'alpips'},[0,1,2].map(i=>h('div',{key:i,className:`alpip${i<autoUsed?(autoBanned?' ban':' used'):''}`}))),
             h('span',{style:{color:autoBanned?'var(--dg)':'var(--tx3)'}},autoBanned?'⛔ Límite alcanzado':`${AUTO_LIMIT-autoUsed} auto${AUTO_LIMIT-autoUsed!==1?'s':''} disponible${AUTO_LIMIT-autoUsed!==1?'s':''}`)
           ),
-          h(FechaTabs,null),h(CdBanner,null),h(CafecitoCard,null),
+          h(FechaTabs,null),h(CdBanner,null),
+          // Sponsor solo con la fecha cerrada: nunca mientras se pronostica (D-036).
+          fechaObj?.deadline&&Date.parse(fechaObj.deadline)<=Date.now()&&h(SponsorBanda,{lugar:'fecha',torneoId:curT?.id,fecha:curF}),
+          h(CafecitoCard,null),
           loading?h('div',{className:'empty'},h('span',{className:'spin'}),'Cargando...')
           :partidos.length===0?h('div',{className:'empty'},h('div',{className:'empty-ico'},'📋'),h('p',null,'El Admin VIP debe cargar los partidos.'))
           :h('div',{className:'ptbl'},
@@ -1289,6 +1293,7 @@ export function App(){
             premiosGrupo.nota&&h('div',{className:'premios-nota'},premiosGrupo.nota),
             h('div',{className:'premios-aviso'},'Lo acordó el grupo. Señal de Gol no cobra ni maneja dinero.')),
           h('div',{className:'divider'}),
+          h(SponsorBanda,{lugar:'tabla',torneoClave:statsT,fecha:statsF}),
           h('div',{className:'info-box',style:{background:'#f0fdf4',border:'1px solid #86efac',borderRadius:10,padding:'9px 14px',marginBottom:12,fontSize:11,lineHeight:1.7}},
             h('strong',{style:{color:'var(--ac)'}},'Sistema de puntos: '),
             '🟡 4 pts (exacto, 4 goles o más entre ambos)  🟢 2 pts (exacto, 3 goles o menos)  🔵 1 pt (solo ganador o empate)  🔴 0 pts'
@@ -1642,6 +1647,7 @@ export function App(){
 
         // ══ ADMIN: VER GRUPOS ══
         page==='numeros'&&isVip&&h(Numeros,null),
+        page==='sponsors'&&isVip&&h(SponsorsPanel,{torneos,showT}),
         page==='admin_grupos'&&isVip&&h('div',{className:'pg'},
           h('div',{className:'stitle',style:{color:'#d9aefb'}},'👥 GRUPOS'),
           h('div',{className:'ssub'},'Todos los grupos creados en la página'),

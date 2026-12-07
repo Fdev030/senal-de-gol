@@ -4,6 +4,21 @@
 
 ## Historial
 
+### 2026-12-06 — Sponsors (D-036) y link de Cafecito, sin subir
+- **Responsable:** Claude Code
+- **Hecho:** `sql/42` (tablas `sponsors` y `sponsor_numeros`, función `sponsor_contar`), `js/sponsors.js` (banda y panel
+  del VIP), banda en la fecha cerrada, Estadísticas y tabla pública; "🤝 Sponsors" en el menú del VIP.
+  `CAFECITO_URL` = https://cafecito.app/senaldegol.
+- **Verificación:** `sql/42` corrido en pruebas (primero falló por un nombre de columna ambiguo en la función; se
+  corrigió). Permisos con psql en una transacción deshecha: sin sesión y usuarios comunes ven solo activos y vigentes,
+  no editan ni leen números; el VIP ve todos y no suma; la base rechaza logos que no son de Cloudinary y un sponsor de
+  fecha sin torneo. Firefox sin ventana con Prueba1 y un sponsor de prueba: no aparece en la fecha 1 (sin horario),
+  aparece en la fecha 16 cerrada, en Estadísticas y en la tabla pública (que tarda un poco más con sesión iniciada);
+  `sponsor_numeros` sumó una vista en cada lugar. Panel (copia de la página abierta como Prueba1): lista, aviso de logo
+  inválido y la base no deja guardar a quien no es VIP. Datos de prueba borrados.
+- **Pendiente:** Franco: probar el panel como VIP en localhost (crear, editar, informe). Después: `sql/42` en
+  producción y un push.
+
 ### 2026-12-06 — Cafecito (D-035, sin subir)
 - **Responsable:** Claude Code
 - **Hecho:** `CAFECITO_URL` en `config.js` (vacío por ahora), botón en el menú, link en el perfil y mensaje en una fecha

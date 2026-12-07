@@ -11,7 +11,7 @@ if(ES_PRUEBAS)addEventListener('DOMContentLoaded',()=>{const b=document.createEl
 
 export const AUTO_LIMIT  = 3;
 // Fase 1 de ingresos (D-035): link de Señal de Gol en cafecito.app. Vacío = el botón y el mensaje no se muestran.
-export const CAFECITO_URL = '';
+export const CAFECITO_URL = 'https://cafecito.app/senaldegol';
 // Clave pública de los avisos push (la privada es secreto de la función avisos-push). Misma en pruebas y producción.
 export const VAPID_PUBLIC = 'BKOyTYwRj6qd8735fgqM4YJK4ikno5ZCYMdfOqc3Aq8LS-imMmL54Mz4RPDLTpFyq4tspoAQpxlMekxWaqUq5qk';
 

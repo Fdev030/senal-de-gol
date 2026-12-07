@@ -27,6 +27,7 @@ public/js/componentes.js ShieldImg, TorneoIcon
 public/js/api.js        apiFetch (función partidos-api)
 public/js/envivo.js     pestaña En vivo: resultados desde el marcador público de ESPN (D-028)
 public/js/numeros.js    panel 📊 Números del VIP y registrarVisita (D-032, sql/40)
+public/js/sponsors.js   banda del sponsor (fecha cerrada, Estadísticas, tabla pública) y panel 🤝 Sponsors del VIP (D-036, sql/42)
 public/js/app.js        componente App (casi toda la lógica y las pantallas)
 public/js/actualizacion.js aviso/recarga cuando cambia APP_VERSION
 public/js/main.js       arranque; registra el service worker y guarda el aviso de instalación
