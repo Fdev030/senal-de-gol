@@ -230,6 +230,7 @@ export function App(){
     aplicarTema({premium_hasta:ph});
     setPremiumIds(new Set((todos.data||[]).map(x=>x.id)));
   }
+  useEffect(()=>{cargarAjustes().then(setAjustes);},[]); // para el botón de arrepentimiento de la portada
   useEffect(()=>{if(user?.id)cargarPremium();},[user?.id]);
   useEffect(()=>{
     if(!user?.id)return;
@@ -1064,7 +1065,7 @@ export function App(){
         h('button',{className:'btn-lp',onClick:()=>setScreen('auth')},'JUGAR AHORA')
       ),
       h('div',{className:'land-feats'},h('span',null,'⚽ Pronosticá'),h('span',null,'👥 Armá tu grupo'),h('span',null,'🏆 Ganá el prode')),
-      h('div',{style:{marginTop:18,fontSize:11,color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.9)'}},h('a',{href:'/privacidad.html',style:{color:'#fff'}},'Política de privacidad'),' · ',h('a',{href:'/terminos.html',style:{color:'#fff'}},'Términos y condiciones')),
+      h('div',{style:{marginTop:18,fontSize:11,color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.9)'}},h('a',{href:'/privacidad.html',style:{color:'#fff'}},'Política de privacidad'),' · ',h('a',{href:'/terminos.html',style:{color:'#fff'}},'Términos y condiciones'),ajustes.cobros_activos&&' · ',ajustes.cobros_activos&&h('a',{href:'/terminos.html#arrepentimiento',style:{color:'#fff'}},'Botón de arrepentimiento')),
     )
   );
 

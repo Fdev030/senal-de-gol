@@ -96,6 +96,12 @@ bien, y el producto casi está: grupos, tabla pública, premios y chat.
 
 ## Fase 4 — Premium para jugadores
 > **Estado (2026-12-07):** programada y apagada (D-038). Para prenderla: `docs/cobros-mercado-pago.md`.
+>
+> **Precio (investigado 2026-12-07):** lista **$4.990 por temporada**, lanzamiento **$3.990** (20%, igual que el Pro).
+> Referencias: Spotify Premium Individual ~$4.500/mes + impuestos; Prode 26 cobró $1.500 una vez por todo el Mundial
+> (solo la entrada); Gran DT cobra ~$29.000 por torneo, pero con premios en dinero (no comparable). El premium de Señal
+> de Gol no da puntos ni premios, así que va como compra de impulso: un año entero por menos de un mes de Spotify.
+> Con Mercado Pago (acreditación en el momento, ~6% + IVA) quedan unos $3.700 por venta.
 
 **Qué es:** suscripción por temporada para quien quiera más. Va al final porque necesita cobro automático y mucha gente.
 

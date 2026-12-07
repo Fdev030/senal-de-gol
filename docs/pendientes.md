@@ -79,8 +79,10 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       SQL, función y página en producción el 2026-12-07, precios en `empresas.html`. Falta: venta desde marzo–abril (Franco).
 - [ ] **Fase 4 — Premium de jugadores con Mercado Pago:** programada y apagada (2026-12-07, D-038). Falta (Franco):
       `sql/44` en producción, credenciales de prueba y probar un pago (`docs/cobros-mercado-pago.md`, paso 1); con el
-      monotributo, credenciales reales y prender los cobros (paso 2). Decidir el precio del premium (hoy $4.990). Antes de prender:
-      sumar a `terminos.html` y al reglamento el premium, el tope de 3 grupos y cómo son las devoluciones.
+      monotributo, credenciales reales y prender los cobros (paso 2). Al prender, poner el premium en $3.990 de lanzamiento
+      (lista $4.990; ver `docs/plan-ingresos.md`) y pegar el reglamento nuevo (`docs/reglamento.md`: grupos Pro, tope
+      y sección 10). Términos con premium y botón de arrepentimiento: hecho el 2026-12-07; confirmar con el contador que
+      el botón cumple la norma vigente (la Res. 424/2020 fue reemplazada en 2025).
       Antes: cuando la gente vuelva todas las semanas.
       Antes, Franco quiere saber si necesita monotributo y si puede cobrar con su cuenta personal de Mercado Pago.
 - [ ] Fase 5 — Publicidad común: en espera hasta que haya mucho tráfico.

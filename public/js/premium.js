@@ -147,9 +147,9 @@ export function PremiumPage({user,torneos,ajustes,showT,cargarUsuarios}){
        ['👥','Grupos sin tope',`Sin premium se puede estar en hasta ${ajustes?.tope_grupos_gratis||3} grupos.`]]
       .map(([i,t,d])=>h('div',{key:t,className:'prem-ventaja'},h('div',{className:'prem-v-i'},i),h('div',null,h('b',null,t),h('div',null,d))))),
     h('button',{className:'prem-btn',onClick:()=>pagar('premium',null,showT)},`Pagar ${pesos(ajustes?.precio_premium)} con Mercado Pago`),
-    h('div',{style:{fontSize:11,color:'rgba(255,255,255,.75)',marginTop:8,textAlign:'center'}},'Pago único: no se renueva solo. Al terminar la temporada seguís jugando gratis como siempre.'));
+    h('div',{style:{fontSize:11,color:'rgba(255,255,255,.75)',marginTop:8,textAlign:'center'}},'Pago único: no se renueva solo. Al terminar la temporada seguís jugando gratis como siempre. ',h('a',{href:'/terminos.html#arrepentimiento',target:'_blank',style:{color:'#fff'}},'Condiciones y botón de arrepentimiento'),'.'));
   return h('div',null,
-    h('div',{className:'prem-hero'},h('div',{className:'prem-hero-t'},'⭐ Sos premium'),h('div',{className:'prem-hero-s'},`Hasta el ${fmtDia(user.premium_hasta)}. ¡Gracias por bancar Señal de Gol!`)),
+    h('div',{className:'prem-hero'},h('div',{className:'prem-hero-t'},'⭐ Sos premium'),h('div',{className:'prem-hero-s'},`Hasta el ${fmtDia(user.premium_hasta)}. ¡Gracias por bancar Señal de Gol!`),h('div',{style:{fontSize:11,marginTop:4}},h('a',{href:'/terminos.html#arrepentimiento',target:'_blank',style:{color:'#fff'}},'Botón de arrepentimiento'))),
     h('div',{className:'vsec'},
       h('h4',null,'🎨 Tema de colores'),
       h('div',{className:'prem-temas'},TEMAS.map(t=>h('button',{key:t.k,className:`prem-tema${tema===t.k?' on':''}`,onClick:()=>{setTema(t.k);localStorage.setItem('sdg_tema',t.k);aplicarTema(user);}},
@@ -218,7 +218,7 @@ export function ComprarPro({grupo,miembros,ajustes,showT}){
       const entra=(miembros||0)<=tope;
       return h('button',{key:tipo,className:'bvip',disabled:!entra,title:entra?'':`El grupo tiene ${miembros} jugadores`,onClick:()=>pagar(tipo,grupo.id,showT)},`${n} (hasta ${tope}) · ${pesos(precio)}`);
     })),
-    h('div',{style:{fontSize:11,color:'var(--tx3)',marginTop:6}},'¿Más de 100 jugadores? Escribinos desde ',h('a',{href:'/empresas.html',target:'_blank'},'la página para empresas'),'.'));
+    h('div',{style:{fontSize:11,color:'var(--tx3)',marginTop:6}},'¿Más de 100 jugadores? Escribinos desde ',h('a',{href:'/empresas.html',target:'_blank'},'la página para empresas'),'. ',h('a',{href:'/terminos.html#arrepentimiento',target:'_blank'},'Condiciones y botón de arrepentimiento'),'.'));
 }
 
 // Traduce los errores de tope de la base a un mensaje para el jugador.

@@ -7,7 +7,7 @@ el tope de grupos. Se prende y se apaga desde **👑 Admin → 💳 Pagos**.
 
 | Qué | Precio inicial | Cuánto dura | Qué da |
 |-----|----------------|-------------|--------|
-| ⭐ Premium (jugador) | $4.990 | hasta el 31/12 | estadísticas avanzadas, insignia ⭐, temas de colores, grupos sin tope |
+| ⭐ Premium (jugador) | $4.990 (lanzamiento recomendado: $3.990) | hasta el 31/12 | estadísticas avanzadas, insignia ⭐, temas de colores, grupos sin tope |
 | Grupo Pro Chico | $48.000 | hasta el 31/12 | lo de D-037, hasta 30 jugadores |
 | Grupo Pro Mediano | $120.000 | hasta el 31/12 | lo de D-037, hasta 100 jugadores |
 

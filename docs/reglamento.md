@@ -48,7 +48,9 @@ Vale el resultado al final del **tiempo reglamentario** (90 minutos más el adic
 - activar una **🌐 tabla pública**: un link para compartir la tabla del grupo con quien quiera, sin que tenga que entrar a la página (muestra los apodos, no los nombres reales);
 - cargar los **🏆 premios** del grupo (por ejemplo "1° se lleva el asado"), que los miembros ven en Estadísticas.
 - Los premios **no pueden ser dinero**: la página no acepta montos, símbolos de moneda ni palabras como "pesos" o "plata" (sí "medalla de plata").
-- **Señal de Gol no cobra, no maneja dinero ni entrega premios.** Lo que acuerde cada grupo es entre sus miembros.
+- **Señal de Gol no cobra por jugar, no maneja dinero de apuestas ni entrega premios.** Lo que acuerde cada grupo es entre sus miembros.
+- Sin ⭐ Premium se puede estar en **hasta 3 grupos** a la vez (a nadie se lo saca de los que ya tiene).
+- **⭐ Grupos Pro** (para empresas, clubes y escuelas: los detalles están en senaldegol.netlify.app/empresas.html): el admin le pone el **logo** y el **color** del grupo, elige qué **torneos** cuentan para su tabla, puede pedir **aprobación para entrar**, deja un **mensaje fijado** y baja la tabla en planilla. El grupo no muestra sponsors. El plan dura la temporada y tiene un tope de jugadores; al vencer, el grupo sigue andando como uno gratis, con toda su historia. Se paga desde **Grupos → Miembros** o por WhatsApp.
 
 ## 6. Chat
 
@@ -87,7 +89,14 @@ En iPhone, primero tenés que instalar la app (**📲 Instalar app**) y activar 
 - Algunas pantallas pueden mostrar un **sponsor**, siempre marcado como "Sponsor". Nunca aparece mientras pronosticás, y nunca hay sponsors de apuestas.
 - Si te gusta Señal de Gol, podés bancarla con un **☕ cafecito** desde el menú. Es voluntario: no da puntos ni ninguna ventaja en el prode.
 
-## 10. El Admin VIP
+## 10. ⭐ Premium
+
+- Es opcional y se paga una sola vez por temporada con Mercado Pago (hasta el 31/12). **No se renueva solo.**
+- Da **estadísticas avanzadas** (efectividad por torneo, rachas, mejor y peor fecha, y comparación con otro jugador), la **insignia ⭐** al lado de tu nombre, **temas de colores** y **grupos sin tope**.
+- **Nunca da puntos ni ventaja en el prode.** Las tablas son iguales para todos.
+- Tenés 10 días para arrepentirte y que te devolvamos todo: está en los **términos y condiciones** (link al pie de la portada), con el botón de arrepentimiento.
+
+## 11. El Admin VIP
 
 El Admin VIP carga los torneos, las fechas, los partidos, los horarios de cierre y los resultados. Si hay un error en un resultado o un partido suspendido, lo corrige él y las tablas se actualizan solas.
 

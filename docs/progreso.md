@@ -4,6 +4,14 @@
 
 ## Historial
 
+### 2026-12-07 — Términos y reglamento con el premium; precio investigado
+- **Responsable:** Claude Code; Franco corrió `sql/44` en producción.
+- **Hecho:** `terminos.html` sección 7 (premium y grupos Pro: precio, pago único, duración, tope de 3 grupos,
+  arrepentimiento de 10 días con link sin sesión y respuesta en 24 h). Link "Botón de arrepentimiento" en la portada,
+  la pantalla Premium, la compra del Pro y `empresas.html`, solo con los cobros prendidos. `docs/reglamento.md`: grupos
+  Pro y tope en Grupos, sección 10 ⭐ Premium (el VIP pasa a 11). Precio recomendado en `docs/plan-ingresos.md`.
+- **Verificado:** portada en Firefox con cobros prendidos muestra el botón y apagados no; ancla `#arrepentimiento`.
+
 ### 2026-12-07 — Cobros con Mercado Pago listos y apagados (fase 4, D-038)
 - **Responsable:** Claude Code
 - **Hecho:** `sql/44-pagos-premium.sql`, funciones `pagos` y `mp-aviso`, `public/js/premium.js`,
