@@ -573,3 +573,8 @@ img,video{max-width:100%;}
 .campana-txt{font-size:13px;color:var(--tx2);line-height:1.45;margin-top:2px;}
 .campana-fecha{font-size:11px;color:var(--tx3);margin-top:4px;}
 @media(max-width:680px){.cartel-avisos{padding:7px 12px;font-size:12px;}}
+
+/* Cafecito (D-035) */
+.cafecito-card{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff8ef;border:1px solid #f1cf9c;border-radius:11px;padding:10px 12px;margin-bottom:12px;font-size:13px;font-weight:600;color:#5b3a12;line-height:1.4;}
+.cafecito-btn{background:#7a4a1c;color:#fff;border-radius:8px;padding:7px 12px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;white-space:nowrap;}
+.cafecito-x{border:none;background:none;color:#8a6a45;font-size:14px;cursor:pointer;padding:4px;}

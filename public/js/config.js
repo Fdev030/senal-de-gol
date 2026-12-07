@@ -10,6 +10,8 @@ export const SUPA_KEY  = ES_PRUEBAS ? "sb_publishable_e0SV9gOcDvLbVTzTEJNdpg_NKa
 if(ES_PRUEBAS)addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='BASE DE PRUEBAS';b.style.cssText='position:fixed;bottom:6px;left:6px;z-index:99999;background:#f59e0b;color:#000;font:700 11px sans-serif;padding:3px 8px;border-radius:4px;pointer-events:none';document.body.appendChild(b);});
 
 export const AUTO_LIMIT  = 3;
+// Fase 1 de ingresos (D-035): link de Señal de Gol en cafecito.app. Vacío = el botón y el mensaje no se muestran.
+export const CAFECITO_URL = '';
 // Clave pública de los avisos push (la privada es secreto de la función avisos-push). Misma en pruebas y producción.
 export const VAPID_PUBLIC = 'BKOyTYwRj6qd8735fgqM4YJK4ikno5ZCYMdfOqc3Aq8LS-imMmL54Mz4RPDLTpFyq4tspoAQpxlMekxWaqUq5qk';
 

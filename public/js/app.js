@@ -1,5 +1,5 @@
 // Señal de Gol — La aplicación (componente App).
-import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,AUTO_LIMIT,VAPID_PUBLIC,db,useState,useEffect,useRef,h} from './config.js';
+import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,AUTO_LIMIT,VAPID_PUBLIC,CAFECITO_URL,db,useState,useEffect,useRef,h} from './config.js';
 import {TEAM_ASSETS,shieldUrl,LEAGUE_MAP,ROUND_HINTS,EQUIPOS_ARG,teamNameFromKey,teamLabel} from './equipos.js';
 import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd,textoConDinero} from './utilidades.js';
 import {ShieldImg,TorneoIcon} from './componentes.js';
@@ -999,6 +999,21 @@ export function App(){
     return h('div',{className:`cd ${warn?'warn':'open'}`},h('span',null,warn?'⚠':'✅'),h('div',null,h('div',{className:'cdt'},warn?'¡Cerrando pronto!':'Pronósticos abiertos'),h('div',{className:'cds'},`Cierre: ${ds}`)),countdown!==null&&countdown>0&&h('div',{className:`cdclock${warn?' w':''}`},fmtClock(countdown)));
   }
 
+  // Cafecito (D-035): mensaje suave en una fecha que cerró hace menos de 7 días y en la que jugó. Se cierra con la ✕
+  // y no vuelve a salir para esa fecha (se guarda en el celular).
+  const [cafecitoCerrados,setCafecitoCerrados]=useState(()=>{try{return JSON.parse(localStorage.getItem('sdg_cafecito_cerrados')||'[]');}catch(e){return [];}});
+  function CafecitoCard(){
+    if(!CAFECITO_URL||isVip||!fechaObj?.id||!fechaObj.deadline||cafecitoCerrados.includes(fechaObj.id))return null;
+    const hace=Date.now()-Date.parse(fechaObj.deadline);
+    if(hace<=0||hace>7*864e5||!Object.keys(myPreds).length)return null;
+    const cerrar=()=>{const ids=[...cafecitoCerrados,fechaObj.id].slice(-50);setCafecitoCerrados(ids);try{localStorage.setItem('sdg_cafecito_cerrados',JSON.stringify(ids));}catch(e){}};
+    return h('div',{className:'cafecito-card'},
+      h('span',{style:{fontSize:22}},'☕'),
+      h('div',{style:{flex:1}},'¿Te gusta Señal de Gol? Es gratis: si querés, bancala con un cafecito.'),
+      h('a',{className:'cafecito-btn',href:CAFECITO_URL,target:'_blank',rel:'noopener'},'Invitar un cafecito'),
+      h('button',{className:'cafecito-x',title:'Cerrar',onClick:cerrar},'✕'));
+  }
+
   // ════════════════════════════════
   // LANDING
   // ════════════════════════════════
@@ -1214,6 +1229,7 @@ export function App(){
         !isVip&&h('div',{className:'sbit',onClick:()=>setShowPerf(true)},h('span',{className:'sbic'},'👤'),'Mi Perfil'),
         !isVip&&h('div',{className:'sbit',onClick:()=>setShowPass(true)},h('span',{className:'sbic'},'🔑'),'Contraseña'),
         !yaInstalada&&(instalable||esIOS)&&h('div',{className:'sbit',onClick:instalarApp},h('span',{className:'sbic'},'📲'),'Instalar app'),
+        CAFECITO_URL&&h('a',{className:'sbit',href:CAFECITO_URL,target:'_blank',rel:'noopener',style:{textDecoration:'none'}},h('span',{className:'sbic'},'☕'),'Invitame un cafecito'),
         h('div',{className:'sbit',onClick:avisosOn?abrirAvisos:activarAvisos},h('span',{className:'sbic'},'🔔'),avisosOn?'Avisos':'Activar avisos')
       ),
 
@@ -1235,7 +1251,7 @@ export function App(){
             h('div',{className:'alpips'},[0,1,2].map(i=>h('div',{key:i,className:`alpip${i<autoUsed?(autoBanned?' ban':' used'):''}`}))),
             h('span',{style:{color:autoBanned?'var(--dg)':'var(--tx3)'}},autoBanned?'⛔ Límite alcanzado':`${AUTO_LIMIT-autoUsed} auto${AUTO_LIMIT-autoUsed!==1?'s':''} disponible${AUTO_LIMIT-autoUsed!==1?'s':''}`)
           ),
-          h(FechaTabs,null),h(CdBanner,null),
+          h(FechaTabs,null),h(CdBanner,null),h(CafecitoCard,null),
           loading?h('div',{className:'empty'},h('span',{className:'spin'}),'Cargando...')
           :partidos.length===0?h('div',{className:'empty'},h('div',{className:'empty-ico'},'📋'),h('p',null,'El Admin VIP debe cargar los partidos.'))
           :h('div',{className:'ptbl'},
@@ -1797,7 +1813,7 @@ export function App(){
           h('button',{className:'btn-g',onClick:savePerfil},'Guardar')
         ),
         h('div',{style:{display:'flex',justifyContent:'space-between',marginTop:14,fontSize:12}},
-          h('span',null,h('a',{href:'/privacidad.html',target:'_blank',rel:'noopener'},'🔒 Privacidad'),' · ',h('a',{href:'/terminos.html',target:'_blank',rel:'noopener'},'📜 Términos')),
+          h('span',null,h('a',{href:'/privacidad.html',target:'_blank',rel:'noopener'},'🔒 Privacidad'),' · ',h('a',{href:'/terminos.html',target:'_blank',rel:'noopener'},'📜 Términos'),CAFECITO_URL&&' · ',CAFECITO_URL&&h('a',{href:CAFECITO_URL,target:'_blank',rel:'noopener'},'☕ Cafecito')),
           h('span',{style:{color:'var(--dg)',cursor:'pointer',fontWeight:700},onClick:()=>{setBorrarPass('');setBorrarTxt('');setBorrarErr('');setShowBorrar(true);}},'🗑 Borrar mi cuenta'))
       )
     ),

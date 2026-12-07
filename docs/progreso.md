@@ -4,6 +4,14 @@
 
 ## Historial
 
+### 2026-12-06 — Cafecito (D-035, sin subir)
+- **Responsable:** Claude Code
+- **Hecho:** `CAFECITO_URL` en `config.js` (vacío por ahora), botón en el menú, link en el perfil y mensaje en una fecha
+  cerrada hace menos de 7 días en la que jugó, que se cierra con la ✕.
+- **Verificación:** Firefox sin ventana con Prueba1 sobre una copia de la página con un link de prueba y sin el límite
+  de 7 días: botón en el menú, mensaje en la fecha 16 cerrada (compu y celular) y la ✕ lo cierra. `node --check`.
+- **Pendiente:** Franco: crear la cuenta y pasar el link; después, un push.
+
 ### 2026-12-06 — En producción: Fase 0 de ingresos, menos consumo y avisos importantes con campanita
 - **Responsable:** Claude Code (copia, SQL con psql y push); Franco (función `avisos-push` en producción)
 - **Hecho:** copia de producción `2026-12-06_2153`; `sql/39`, `sql/40` y `sql/41` corridos en producción; un solo push

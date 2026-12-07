@@ -374,3 +374,12 @@
   cierre en la campanita es general ("revisá que tengas todo cargado"); al celular sigue llegando solo a quien le faltan
   pronósticos. Cada aviso se puede borrar (✕ o "Borrar todos", pedido de Franco): se esconde solo en ese celular
   (`sdg_campana_borrados` en el navegador), porque la fila es compartida; igual se borran solos a los 30 días.
+
+### D-035 — Cafecito: botón y mensaje al cerrar la fecha
+- **Fecha:** 2026-12-06
+- **Estado:** Aceptada (hecha; se ve cuando se cargue el link en `CAFECITO_URL`)
+- **Contexto:** fase 1 del plan de ingresos (D-031). Franco todavía no creó la cuenta en cafecito.app.
+- **Decisión:** `CAFECITO_URL` en `js/config.js`; vacío, no se muestra nada. Con link: "☕ Invitame un cafecito" en el
+  menú, link en el perfil (al lado de Privacidad y Términos) y un mensaje en la pantalla de pronósticos de una fecha que
+  cerró hace menos de 7 días y en la que el usuario jugó (no al VIP). La ✕ lo cierra para esa fecha en ese celular
+  (`sdg_cafecito_cerrados`). Sin SQL. No aparece mientras la fecha está abierta: no molesta al pronosticar.
