@@ -4,6 +4,12 @@
 
 ## Historial
 
+### 2026-12-06 — En producción: Cafecito y Sponsors
+- **Responsable:** Claude Code (copia, SQL con psql y push); Franco (prueba del panel como VIP en localhost)
+- **Hecho:** copia `2026-12-06_2322`; `sql/42` en producción; un push con APP_VERSION 2026120603.
+- **Verificación:** SQL 42: tablas con RLS, 3 políticas y `sponsor_contar`. Netlify publicó 2026120603; `sponsors.js`
+  responde 200 y `config.js` tiene el link de Cafecito.
+
 ### 2026-12-06 — Sponsors (D-036) y link de Cafecito, sin subir
 - **Responsable:** Claude Code
 - **Hecho:** `sql/42` (tablas `sponsors` y `sponsor_numeros`, función `sponsor_contar`), `js/sponsors.js` (banda y panel
