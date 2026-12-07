@@ -13,7 +13,8 @@
 - **Producción (Franco, 2026-12-07):** `sql/46` y `avisos-push` publicada. Verificado: `sponsor_sumar_avisos` existe en
   producción y no la puede llamar nadie sin service role; en pruebas, la revisión cada 10 minutos sigue respondiendo
   bien con la función nueva (sin errores).
-- **No probado:** un aviso de cierre real con sponsor (hace falta una fecha que cierre dentro de la hora).
+- **Prueba real en pruebas (22:20 UTC):** fecha 99 de la Premier cerrando en 50 min con un sponsor de esa fecha: la
+  revisión mandó 2 avisos de cierre sin errores y contó 2 en `sponsor_numeros` (lugar aviso). Datos de prueba borrados.
 
 ### 2026-12-07 — Precio del sponsor de grupo
 - **Responsable:** Claude Code
