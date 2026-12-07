@@ -68,7 +68,7 @@ export function SponsorBanda({lugar,torneoId,torneoClave,fecha,grupoId,soloGrupo
 const VACIO={id:null,nombre:'',logo_url:'',link:'',alcance:'general',torneo_id:'',fecha_numero:'',grupo_id:null,desde:'',hasta:'',activo:true};
 const fmtN=n=>(n??0).toLocaleString('es-AR');
 const fmtDia=d=>d?new Date(d+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'numeric',year:'2-digit'}):'';
-const LUGARES={fecha:'fecha cerrada',tabla:'tabla de posiciones',publica:'tablas públicas'};
+const LUGARES={fecha:'fecha cerrada',tabla:'tabla de posiciones',publica:'tablas públicas',aviso:'avisos al celular de cierre de fecha'};
 const CAMPOS_VIP='id,nombre,logo_url,link,alcance,torneo_id,fecha_numero,grupo_id,estado,desde,hasta,activo,creado_en,pedido_logo,pedido_nota,respuesta,grupos(nombre,plan,pro_hasta),usuarios(nombre)';
 
 export function SponsorsPanel({torneos,showT}){
@@ -138,7 +138,7 @@ export function SponsorsPanel({torneos,showT}){
   const periodo=s=>s.desde||s.hasta?`${s.desde?'del '+fmtDia(s.desde):''}${s.hasta?' al '+fmtDia(s.hasta):''}`.trim():'sin fecha de fin';
   async function copiarInforme(s){
     const n=nums[s.id]||{vistas:0,clics:0,lugares:{}};
-    const det=Object.entries(n.lugares).map(([l,x])=>`- En ${LUGARES[l]||l}: ${fmtN(x.vistas)} vistas, ${fmtN(x.clics)} clics`).join('\n');
+    const det=Object.entries(n.lugares).map(([l,x])=>l==='aviso'?`- En ${LUGARES.aviso}: llegó en ${fmtN(x.vistas)} avisos`:`- En ${LUGARES[l]||l}: ${fmtN(x.vistas)} vistas, ${fmtN(x.clics)} clics`).join('\n');
     const txt=`Informe para ${s.nombre} — Señal de Gol\nDónde: ${dondeTxt(s)} (${periodo(s)})\nTu marca se vio ${fmtN(n.vistas)} veces y la tocaron ${fmtN(n.clics)} veces.${det?'\n'+det:''}\n(Cada persona cuenta una vez por visita.)`;
     try{await navigator.clipboard.writeText(txt);setCopiado(s.id);setTimeout(()=>setCopiado(''),2000);}catch(e){window.prompt('Copiá el informe:',txt);}
   }
@@ -147,7 +147,7 @@ export function SponsorsPanel({torneos,showT}){
   const pedidos=(lista||[]).filter(s=>s.estado==='pedido');
   return h('div',{className:'pg'},
     h('div',{className:'stitle',style:{color:'#d9aefb'}},'🤝 SPONSORS'),
-    h('div',{className:'ssub'},'Se muestra uno por lugar: el del grupo (si lo pidió su admin y lo aprobaste), si no el de la fecha, si no el del torneo, si no el general. Aparece en la fecha cerrada, la tabla de posiciones y las tablas públicas; nunca mientras se pronostica. Rubros que no: apuestas, alcohol y política.'),
+    h('div',{className:'ssub'},'Se muestra uno por lugar: el del grupo (si lo pidió su admin y lo aprobaste), si no el de la fecha, si no el del torneo, si no el general. Aparece en la fecha cerrada, la tabla de posiciones, las tablas públicas y el aviso al celular de "cierra en menos de 1 hora" (los de grupo, solo en su grupo); nunca mientras se pronostica. Rubros que no: apuestas, alcohol y política.'),
     !form&&pedidos.length>0&&h('div',{className:'vsec'},
       h('h4',null,`🙋 Pedidos de sponsor de grupo (${pedidos.length})`),
       h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:8}},'Los pide el admin del grupo. Revisá el rubro (nada de apuestas, alcohol ni política). Al aprobar, subí el logo a Cloudinary y pegá ese link.'),

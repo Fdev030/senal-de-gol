@@ -4,6 +4,14 @@
 
 ## Historial
 
+### 2026-12-07 — Sponsor en el aviso de cierre de fecha (D-040)
+- **Responsable:** Claude Code; Franco probó el panel 🤝 Sponsors como VIP (anda).
+- **Hecho:** `sql/46-sponsor-aviso-cierre.sql`, función `avisos-push` (elige el sponsor de la fecha y cuenta los
+  avisos), informe del sponsor con "llegó en N avisos" y texto del panel; reglamento (sección 9).
+- **Verificado:** sql/46 en pruebas; `sponsor_sumar_avisos` suma (3 + 2 = 5) y un jugador no puede llamarla; la
+  elección probada en node con los casos fecha, torneo, general y sin sponsor; sintaxis de la función.
+- **No probado:** un aviso de cierre real con sponsor (hace falta la función publicada y una fecha que cierre).
+
 ### 2026-12-07 — Precio del sponsor de grupo
 - **Responsable:** Claude Code
 - **Hecho:** $12.000 por temporada (lanzamiento; lista $15.000), gratis en grupos Pro: `ajustes_cobro.precio_sponsor_grupo`

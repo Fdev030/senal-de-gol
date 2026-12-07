@@ -448,3 +448,13 @@
   lista $15.000), gratis en los grupos Pro. Por ahora se cobra a mano: el VIP lo aprueba sin "Activo" y lo activa
   cuando se acredita el pago (el admin ve "aprobado, falta el pago").
 
+### D-040 — Sponsor en el aviso de cierre de fecha
+- **Fecha:** 2026-12-07
+- **Estado:** Aceptada (probada en la base de pruebas sin mandar avisos reales; falta producción)
+- **Contexto:** lo último que quedaba de la fase 2 (D-036): el aviso de cierre es lo que más se ve de Señal de Gol.
+- **Decisión:** el aviso "⏰ Cierra en menos de 1 hora" termina con "Te la trae <sponsor>": el mismo que se ve en esa
+  fecha cerrada (de la fecha, si no del torneo, si no el general; nunca uno de grupo, porque el aviso es para todos). Si
+  a alguien le cierran varias fechas, va el de la primera. Sin sponsor, el aviso no cambia. Cada aviso que lleva el
+  nombre se cuenta en `sponsor_numeros` con el lugar `aviso` (`sponsor_sumar_avisos`, solo service role, `sql/46`) y
+  sale en el informe para el sponsor ("llegó en N avisos"). La campanita no lleva sponsor.
+

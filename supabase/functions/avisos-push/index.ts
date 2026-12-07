@@ -107,11 +107,34 @@ async function marcar(db: SupabaseClient, clave: string) {
 type Fecha = {
   id: string;
   numero: number;
+  torneo_id: string;
   deadline: string | null;
   torneos: { nombre: string; label_fecha: string | null; visible: boolean } | null;
   partidos: { id: string; created_at: string; horario: string | null }[];
 };
 const nombreFecha = (f: Fecha) => `${f.torneos?.nombre} · ${f.torneos?.label_fecha || "Fecha"} ${f.numero}`;
+
+// Sponsor del aviso de cierre (D-040): el mismo que se ve en esa fecha cerrada (fecha > torneo > general, sin los de
+// grupo, porque el aviso es de toda la app). Solo aprobados, activos y vigentes (hora argentina).
+type Sponsor = { id: string; nombre: string; alcance: string; torneo_id: string | null; fecha_numero: number | null };
+async function sponsorsVigentes(db: SupabaseClient): Promise<Sponsor[]> {
+  const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
+  const { data } = await db.from("sponsors").select("id,nombre,alcance,torneo_id,fecha_numero,desde,hasta")
+    .eq("activo", true).eq("estado", "aprobado").neq("alcance", "grupo").order("creado_en");
+  return ((data || []) as (Sponsor & { desde: string | null; hasta: string | null })[])
+    .filter((x) => (!x.desde || x.desde <= hoy) && (!x.hasta || x.hasta >= hoy));
+}
+function sponsorDe(lista: Sponsor[], f: Fecha): Sponsor | null {
+  return lista.find((x) => x.alcance === "fecha" && x.torneo_id === f.torneo_id && x.fecha_numero === f.numero)
+    || lista.find((x) => x.alcance === "torneo" && x.torneo_id === f.torneo_id)
+    || lista.find((x) => x.alcance === "general") || null;
+}
+
+// Cuenta los avisos de cierre que llevaron el nombre del sponsor (lugar 'aviso' de sponsor_numeros, sql/46).
+async function sumarAvisos(db: SupabaseClient, sponsorId: string, n: number) {
+  const { error } = await db.rpc("sponsor_sumar_avisos", { s: sponsorId, n });
+  if (error) console.error("sponsor_sumar_avisos", error.message);
+}
 
 async function revisar(db: SupabaseClient) {
   const usuarios = await suscriptos(db);
@@ -119,7 +142,7 @@ async function revisar(db: SupabaseClient) {
   // La campanita guarda 30 días.
   await db.from("avisos").delete().lt("creado_en", new Date(ahora - DIAS_CAMPANITA * 24 * HORA).toISOString());
   const { data } = await db.from("fechas")
-    .select("id,numero,deadline,torneos(nombre,label_fecha,visible),partidos(id,created_at,horario)")
+    .select("id,numero,torneo_id,deadline,torneos(nombre,label_fecha,visible),partidos(id,created_at,horario)")
     .or(`deadline.is.null,deadline.gt.${new Date(ahora).toISOString()}`);
   const fechas = ((data || []) as unknown as Fecha[]).filter((f) => f.torneos?.visible && f.partidos?.length);
   const ya = await todas<{ clave: string }>((a, b) => db.from("avisos_enviados").select("clave").order("clave").range(a, b));
@@ -138,15 +161,20 @@ async function revisar(db: SupabaseClient) {
     const preds = await todas<{ usuario_id: string; partido_id: string }>((a, b) =>
       db.from("pronosticos").select("usuario_id,partido_id").in("partido_id", partidoIds).order("id").range(a, b));
     const tiene = new Set(preds.map((p) => `${p.usuario_id}|${p.partido_id}`));
+    const sponsors = await sponsorsVigentes(db);
+    const porSponsor = new Map<string, number>(); // avisos con cada sponsor, para su informe
     for (const u of usuarios) {
       const faltan = cierran.filter((f) => f.partidos.some((p) => !tiene.has(`${u}|${p.id}`)));
       if (!faltan.length) continue;
+      const sp = sponsorDe(sponsors, faltan[0]);
+      if (sp) porSponsor.set(sp.id, (porSponsor.get(sp.id) || 0) + 1);
       avisosCierre.set(u, {
         titulo: "⏰ Cierra en menos de 1 hora",
-        cuerpo: `Te faltan pronósticos: ${faltan.map(nombreFecha).join(", ")}`,
+        cuerpo: `Te faltan pronósticos: ${faltan.map(nombreFecha).join(", ")}${sp ? `. Te la trae ${sp.nombre}` : ""}`,
         tag: "cierre",
       });
     }
+    for (const [id, n] of porSponsor) await sumarAvisos(db, id, n);
   }
 
   // Fecha nueva: todos sus partidos tienen día y horario (el VIP puede cargar el fixture sin horarios y completarlos
