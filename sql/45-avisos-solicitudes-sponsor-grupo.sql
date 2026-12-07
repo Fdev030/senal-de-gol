@@ -7,9 +7,13 @@
 --    pedido queda en `sponsors` con estado 'pedido' y sin mostrarse; al VIP le llega un aviso y lo aprueba o rechaza en
 --    "🤝 Sponsors" (subiendo el logo a Cloudinary). Aprobado, se muestra solo en ese grupo (Estadísticas y su tabla
 --    pública), antes que cualquier otro sponsor; también en los grupos Pro, porque lo pidió su admin. Al admin le llega
---    un aviso con la respuesta.
+--    un aviso con la respuesta. Precio: ajustes_cobro.precio_sponsor_grupo por temporada (gratis en los grupos Pro); el
+--    VIP lo marca "Activo" cuando se acredita el pago (por ahora a mano, como los sponsors generales).
 
 begin;
+
+alter table public.ajustes_cobro add column if not exists precio_sponsor_grupo integer not null default 12000;
+grant update (precio_sponsor_grupo) on public.ajustes_cobro to authenticated;
 
 -- 1. Sponsors de grupo y pedidos
 alter table public.sponsors add column if not exists grupo_id uuid references public.grupos(id) on delete cascade;

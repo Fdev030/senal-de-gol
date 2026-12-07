@@ -2,6 +2,8 @@
 // Un solo sponsor por lugar, el más específico: de la fecha, si no del torneo, si no el general.
 // Lugares: 'fecha' (fecha cerrada), 'tabla' (tabla de posiciones) y 'publica' (tabla pública del grupo).
 import {db,useState,useEffect,h} from './config.js';
+import {cargarAjustes,pesos} from './premium.js';
+import {esPro} from './grupos-pro.js';
 
 const hoyAR=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Argentina/Buenos_Aires'});
 const CAMPOS='id,nombre,logo_url,link,alcance,torneo_id,fecha_numero,grupo_id,estado,desde,hasta,activo,creado_en,torneos(clave)';
@@ -67,7 +69,7 @@ const VACIO={id:null,nombre:'',logo_url:'',link:'',alcance:'general',torneo_id:'
 const fmtN=n=>(n??0).toLocaleString('es-AR');
 const fmtDia=d=>d?new Date(d+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'numeric',year:'2-digit'}):'';
 const LUGARES={fecha:'fecha cerrada',tabla:'tabla de posiciones',publica:'tablas públicas'};
-const CAMPOS_VIP='id,nombre,logo_url,link,alcance,torneo_id,fecha_numero,grupo_id,estado,desde,hasta,activo,creado_en,pedido_logo,pedido_nota,respuesta,grupos(nombre),usuarios(nombre)';
+const CAMPOS_VIP='id,nombre,logo_url,link,alcance,torneo_id,fecha_numero,grupo_id,estado,desde,hasta,activo,creado_en,pedido_logo,pedido_nota,respuesta,grupos(nombre,plan,pro_hasta),usuarios(nombre)';
 
 export function SponsorsPanel({torneos,showT}){
   const [lista,setLista]=useState(null);
@@ -111,7 +113,8 @@ export function SponsorsPanel({torneos,showT}){
     setForm(null);showT(f.aprobando?'✅ Sponsor aprobado: ya se ve en el grupo':'✓ Sponsor guardado','success');cargar();
   }
   // Pedidos de sponsor de grupo (D-039): aprobar abre el formulario (para subir el logo a Cloudinary); rechazar pide el motivo.
-  function aprobar(s){setForm({...VACIO,...s,aprobando:true,activo:true,logo_url:s.logo_url||'',link:s.link||'',torneo_id:'',fecha_numero:'',desde:s.desde||'',hasta:s.hasta||''});setErr('');scrollTo({top:0,behavior:'smooth'});}
+  // En los grupos Pro es gratis: se muestra enseguida. Si no, "Activo" se marca cuando se acredita el pago.
+  function aprobar(s){setForm({...VACIO,...s,aprobando:true,activo:!!(s.grupos&&esPro(s.grupos)),logo_url:s.logo_url||'',link:s.link||'',torneo_id:'',fecha_numero:'',desde:s.desde||'',hasta:s.hasta||''});setErr('');scrollTo({top:0,behavior:'smooth'});}
   async function rechazar(s){
     const motivo=window.prompt(`¿Por qué no se aprueba "${s.nombre}"? (le llega al admin del grupo; podés dejarlo vacío)`,'');
     if(motivo===null)return;
@@ -160,6 +163,7 @@ export function SponsorsPanel({torneos,showT}){
     !form&&h('button',{className:'bvip',style:{marginBottom:14},onClick:()=>{setForm({...VACIO});setErr('');}},'➕ Nuevo sponsor'),
     form&&h('div',{className:'vsec'},
       h('h4',null,form.aprobando?'Aprobar sponsor de grupo':form.id?'Editar sponsor':'Nuevo sponsor'),
+      form.aprobando&&h('div',{style:{fontSize:12,marginBottom:6,fontWeight:700,color:'var(--vi)'}},form.activo?'Grupo Pro: el sponsor de grupo está incluido, se muestra enseguida.':'Se cobra por temporada (precio en 💳 Pagos). Dejá "Activo" sin marcar hasta que pague; al aprobarlo, al admin le llega un aviso de que le vas a escribir.'),
       form.aprobando&&form.pedido_logo&&h('div',{style:{fontSize:12,marginBottom:6}},'Logo que mandó el admin: ',h('a',{href:form.pedido_logo,target:'_blank',rel:'noopener'},'abrir para bajarlo'),' (subilo a Cloudinary y pegá el link abajo).'),
       err&&h('div',{className:'mdl-err'},err),
       h('label',{className:'mlbl'},'Nombre'),h('input',{className:'mi',value:form.nombre,maxLength:60,placeholder:'Ej: Parrilla Don José',onChange:e=>set('nombre',e.target.value)}),
@@ -203,6 +207,8 @@ export function SponsorGrupo({grupo,showT}){
   const [lista,setLista]=useState(null);
   const [form,setForm]=useState(null);
   const [err,setErr]=useState('');
+  const [precio,setPrecio]=useState(null);
+  useEffect(()=>{cargarAjustes().then(a=>setPrecio(a?.precio_sponsor_grupo||null));},[]);
   async function cargar(){
     const {data}=await db.from('sponsors').select('id,nombre,logo_url,link,estado,activo,desde,hasta,respuesta,pedido_por,creado_en')
       .eq('grupo_id',grupo.id).order('creado_en',{ascending:false});
@@ -213,6 +219,8 @@ export function SponsorGrupo({grupo,showT}){
   const hoy=hoyAR();
   const actual=lista.find(s=>s.estado==='aprobado'&&vigente(s,hoy));
   const pedido=lista.find(s=>s.estado==='pedido');
+  const sinPagar=!actual&&lista.find(s=>s.estado==='aprobado'&&!s.activo);
+  const pro=esPro(grupo);
   const rechazado=!pedido&&lista.find(s=>s.estado==='rechazado');
   const set=(k,v)=>{setForm({...form,[k]:v});setErr('');};
   async function enviar(){
@@ -239,9 +247,11 @@ export function SponsorGrupo({grupo,showT}){
       h('button',{className:'bol',style:{fontSize:11,padding:'4px 10px'},onClick:()=>quitar(actual,`¿Sacar a "${actual.nombre}" del grupo?`)},'Sacar sponsor')),
     pedido&&h('div',{style:{fontSize:13,margin:'6px 0'}},'⏳ Pedido enviado: ',h('b',null,pedido.nombre),'. Lo está revisando Señal de Gol. ',
       h('button',{className:'bol',style:{fontSize:11,padding:'3px 8px'},onClick:()=>quitar(pedido,'¿Cancelar el pedido?')},'Cancelar')),
+    sinPagar&&h('div',{style:{fontSize:13,margin:'6px 0'}},'✅ ',h('b',null,sinPagar.nombre),' está aprobado. Se va a ver cuando se acredite el pago: te escribimos para coordinarlo.'),
     rechazado&&!actual&&h('div',{style:{fontSize:12,color:'var(--dg)',margin:'6px 0'}},`❌ "${rechazado.nombre}" no se aprobó.${rechazado.respuesta?' '+rechazado.respuesta:''}`),
-    !actual&&!pedido&&!form&&h('div',null,
-      h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:8}},'¿Un comercio o una marca banca el prode de tu grupo (por ejemplo, pone el asado)? Pedí que aparezca como sponsor del grupo. Lo revisamos antes de mostrarlo: nada de apuestas, alcohol ni política.'),
+    !actual&&!pedido&&!sinPagar&&!form&&h('div',null,
+      h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:8}},'¿Un comercio o una marca banca el prode de tu grupo (por ejemplo, pone el asado)? Pedí que aparezca como sponsor del grupo. Lo revisamos antes de mostrarlo: nada de apuestas, alcohol ni política. ',
+        h('b',null,pro?'Incluido en tu plan Pro.':precio?`Cuesta ${pesos(precio)} por temporada (hasta el 31/12); si lo aprobamos, te escribimos para el pago.`:'')),
       h('button',{className:'bvip',onClick:()=>{setForm({nombre:'',link:'',logo:'',desde:'',hasta:'',nota:''});setErr('');}},'➕ Pedir sponsor')),
     form&&h('div',null,
       err&&h('div',{className:'mdl-err'},err),

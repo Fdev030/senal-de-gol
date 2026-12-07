@@ -133,6 +133,14 @@ Cuando haya mucho tráfico. Pocos avisos (uno en la tabla, ninguno al pronostica
    de radio local, y cobrar parecido o algo menos. Es el gasto que ya conoce.
 3. **Revisar el precio cada 3 meses** con los números del panel: si se duplicó la gente que entra, se puede subir.
 
+## Precio del sponsor de grupo (investigado 2026-12-07)
+**$15.000 por temporada de lista, $12.000 de lanzamiento** (20%, como el Pro y el premium); gratis en los grupos Pro.
+Se cambia en 💳 Pagos. Referencias: promocionar en Instagram cuesta como mínimo unos $1.500 por día (~$45.000 por mes) y
+las agencias recomiendan $8.000–10.000 por día; el CPM ronda $2.000–8.000. Un grupo de 20–30 personas que entra todas
+las semanas da unas 2.000–4.000 vistas en la temporada: a ese CPM serían $4.000–30.000. $12.000 queda en el medio,
+por debajo de un mes del mínimo de Instagram y de cualquier plan Pro (que lo incluye), y es una cifra que un comercio
+de barrio paga sin pensarlo. Al principio sigue valiendo el canje (el comercio pone el premio del grupo).
+
 ## Pendiente de Franco
 - Precios del grupo Pro y del premium (más adelante).
 - Monotributo: hablar con un contador antes del primer cobro (preguntas en la fase 0 de abajo).

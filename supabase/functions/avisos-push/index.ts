@@ -271,7 +271,7 @@ async function solicitud(db: SupabaseClient, grupoId: string, usuarioId: string)
 }
 
 async function pedidoSponsor(db: SupabaseClient, sponsorId: string, respuesta: boolean): Promise<Envio> {
-  const { data: s } = await db.from("sponsors").select("nombre,grupo_id,estado,pedido_por,respuesta").eq("id", sponsorId).maybeSingle();
+  const { data: s } = await db.from("sponsors").select("nombre,grupo_id,estado,activo,pedido_por,respuesta").eq("id", sponsorId).maybeSingle();
   if (!s?.grupo_id) return { enviados: 0, intentos: 0, errores: ["sponsor no encontrado"] };
   const { data: g } = await db.from("grupos").select("nombre").eq("id", s.grupo_id).maybeSingle();
   const grupo = g?.nombre || "un grupo";
@@ -283,7 +283,7 @@ async function pedidoSponsor(db: SupabaseClient, sponsorId: string, respuesta: b
   }
   if (!s.pedido_por || s.estado === "pedido") return { enviados: 0, intentos: 0, errores: [] };
   const a: Aviso = s.estado === "aprobado"
-    ? { titulo: "🤝 Sponsor aprobado", cuerpo: `"${s.nombre}" ya aparece en ${grupo}.`, tag: `sponsor-${s.grupo_id}` }
+    ? { titulo: "🤝 Sponsor aprobado", cuerpo: s.activo ? `"${s.nombre}" ya aparece en ${grupo}.` : `"${s.nombre}" se aprobó para ${grupo}. Se va a ver cuando se acredite el pago: te escribimos.`, tag: `sponsor-${s.grupo_id}` }
     : { titulo: "🤝 Sponsor no aprobado", cuerpo: `"${s.nombre}" no se aprobó para ${grupo}.${s.respuesta ? " " + s.respuesta : ""}`.slice(0, 220), tag: `sponsor-${s.grupo_id}` };
   return mandar(db, new Map([[s.pedido_por, a]]));
 }

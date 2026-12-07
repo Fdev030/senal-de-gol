@@ -4,6 +4,14 @@
 
 ## Historial
 
+### 2026-12-07 — Precio del sponsor de grupo
+- **Responsable:** Claude Code
+- **Hecho:** $12.000 por temporada (lanzamiento; lista $15.000), gratis en grupos Pro: `ajustes_cobro.precio_sponsor_grupo`
+  (sql/45), campo en 💳 Pagos, precio en el pedido del admin y en `empresas.html`; aprobado sin pago, el admin ve
+  "aprobado, falta el pago" y el aviso lo dice. Investigación en `docs/plan-ingresos.md`.
+- **Verificado:** sql/45 corrido otra vez en pruebas (sin perder datos); en Firefox, Miembros muestra el aprobado sin
+  pagar. El pedido de "Parrilla Don José" quedó otra vez pendiente.
+
 ### 2026-12-07 — Aviso de pedidos para entrar y sponsor de grupo (D-039)
 - **Responsable:** Claude Code
 - **Hecho:** `sql/45-avisos-solicitudes-sponsor-grupo.sql`, función `avisos-push` (tipos solicitud, pedido_sponsor y

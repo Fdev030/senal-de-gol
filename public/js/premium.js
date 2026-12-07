@@ -195,11 +195,11 @@ export function PagosVip({showT}){
           h('td',null,{aprobado:'✅ Aprobado',pendiente:'⏳ Pendiente',rechazado:'❌ Rechazado',devuelto:'↩ Devuelto'}[p.estado]))))))));
 }
 function Precios({aj,guardar}){
-  const [f,setF]=useState({precio_premium:aj.precio_premium,precio_pro_chico:aj.precio_pro_chico,precio_pro_mediano:aj.precio_pro_mediano,tope_grupos_gratis:aj.tope_grupos_gratis});
+  const [f,setF]=useState({precio_premium:aj.precio_premium,precio_pro_chico:aj.precio_pro_chico,precio_pro_mediano:aj.precio_pro_mediano,tope_grupos_gratis:aj.tope_grupos_gratis,...(aj.precio_sponsor_grupo!=null?{precio_sponsor_grupo:aj.precio_sponsor_grupo}:{})});
   const campo=(k,l)=>h('div',{style:{flex:'1 1 140px'}},h('label',{className:'mlbl'},l),h('input',{className:'mi',type:'number',min:1,value:f[k],onChange:e=>setF(x=>({...x,[k]:e.target.value}))}));
   return h('div',null,
-    h('div',{style:{display:'flex',gap:8,flexWrap:'wrap'}},campo('precio_premium','Premium ($)'),campo('precio_pro_chico','Pro Chico ($)'),campo('precio_pro_mediano','Pro Mediano ($)'),campo('tope_grupos_gratis','Tope de grupos gratis')),
-    h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:8}},'Si cambiás los precios del Pro, cambialos también en empresas.html.'),
+    h('div',{style:{display:'flex',gap:8,flexWrap:'wrap'}},campo('precio_premium','Premium ($)'),campo('precio_pro_chico','Pro Chico ($)'),campo('precio_pro_mediano','Pro Mediano ($)'),campo('tope_grupos_gratis','Tope de grupos gratis'),f.precio_sponsor_grupo!=null&&campo('precio_sponsor_grupo','Sponsor de grupo ($)')),
+    h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:8}},'Si cambiás los precios del Pro o del sponsor de grupo, cambialos también en empresas.html. El sponsor de grupo se cobra a mano (lo activás en 🤝 Sponsors cuando paga).'),
     h('button',{className:'bvip',onClick:()=>{const n=Object.fromEntries(Object.entries(f).map(([k,v])=>[k,Math.round(Number(v))]));if(Object.values(n).some(v=>!(v>0))){return;}guardar(n,'✓ Precios guardados');}},'💾 Guardar precios'));
 }
 

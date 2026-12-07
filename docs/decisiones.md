@@ -444,5 +444,7 @@
   cancelar o sacarlo). Al VIP le llega un aviso y lo aprueba en 🤝 Sponsors (sube el logo a Cloudinary) o lo rechaza
   con un motivo; al admin le llega la respuesta. Aprobado, se muestra solo en ese grupo (Estadísticas y tabla pública,
   que lo recibe de su función) antes que cualquier otro, también en los grupos Pro. Sin sesión no se ven los datos del
-  pedido (permisos por columna). Precio: no hay; lo arregla el VIP con el admin si corresponde.
+  pedido (permisos por columna). Precio: $12.000 por temporada (`ajustes_cobro.precio_sponsor_grupo`, lanzamiento;
+  lista $15.000), gratis en los grupos Pro. Por ahora se cobra a mano: el VIP lo aprueba sin "Activo" y lo activa
+  cuando se acredita el pago (el admin ve "aprobado, falta el pago").
 
