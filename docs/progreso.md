@@ -4,6 +4,27 @@
 
 ## Historial
 
+### 2026-12-07 — Escudos de Europa y Mundial de Clubes
+- **Responsable:** Claude Code (escudos y función); Franco (Cloudinary, función en pruebas, prueba en localhost)
+- **Hecho:** `TEAM_ASSETS` suma Mundial de Clubes, Champions, Premier, La Liga, Serie A, Bundesliga y Ligue 1, con
+  el nombre de Franco y los de football-data.org (344 nombres). `partidos-api` cambia "Liverpool" de football-data por
+  "Liverpool FC": "Liverpool" a secas es el de Uruguay. Función publicada en pruebas y producción (Franco).
+- **Verificación:** precalentado 338 escudos, 0 errores. En localhost aparecen todos; Liverpool FC y el de Uruguay
+  salen con su escudo.
+- **Subido:** un push junto con la imagen del fixture, APP_VERSION 2026120701.
+
+### 2026-12-07 — Imagen del fixture para el VIP
+- **Responsable:** Claude Code; Franco (plantilla de Canva y letras)
+- **Hecho:** `js/fixture-imagen.js` y botón "🖼️ Imagen del fixture" en Partidos de esta Fecha. Dibuja en el navegador la
+  imagen que Franco hacía en Canva: plantilla (`img/plantilla-fixture.jpg`) de fondo, recuadro con torneo, ronda, día
+  y hora (hora de Argentina) y equipos con escudos; Bebas Neue, Anton (link) y Roboto Condensed (frase). Hasta 8
+  partidos por imagen (15 → 8 + 7). Colores del recuadro e ícono según el torneo; los torneos sin color propio usan el
+  verde de Señal de Gol. Torneo, ronda y nombres se pueden corregir (los nombres quedan guardados en el navegador).
+  Descargar o compartir (WhatsApp desde el celular).
+- **Verificación:** Firefox sin ventana con datos inventados: Clausura con 8 y con 15 partidos (dos imágenes) y Premier
+  con 7. Falta la prueba de Franco en localhost con partidos reales.
+- **Pendiente:** hecho: plantilla de Canva (PNG 768×1376, guardada como JPEG de calidad 92).
+
 ### 2026-12-06 — En producción: Cafecito y Sponsors
 - **Responsable:** Claude Code (copia, SQL con psql y push); Franco (prueba del panel como VIP en localhost)
 - **Hecho:** copia `2026-12-06_2322`; `sql/42` en producción; un push con APP_VERSION 2026120603.

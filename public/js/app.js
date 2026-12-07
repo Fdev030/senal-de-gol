@@ -7,6 +7,7 @@ import {apiFetch} from './api.js';
 import {EnVivo} from './envivo.js';
 import {Numeros,registrarVisita} from './numeros.js';
 import {SponsorBanda,SponsorsPanel} from './sponsors.js';
+import {FixtureImagen} from './fixture-imagen.js';
 
 
 // ══════════════════════════════════════════════════════
@@ -24,6 +25,7 @@ export function App(){
   const [curF,setCurF]=useState(1);
   const [fechaObj,setFechaObj]=useState(null);
   const [partidos,setPartidos]=useState([]);
+  const [showFix,setShowFix]=useState(false); // imagen del fixture (VIP)
   const [myPreds,setMyPreds]=useState({});
   const [allPreds,setAllPreds]=useState([]);
   const [allUsers,setAllUsers]=useState([]); // jugadores de la comparación (no todos los usuarios)
@@ -1604,7 +1606,8 @@ export function App(){
                 h('button',{className:'bedl',onClick:()=>{setEditP({id:p.id,local:p.equipo_local,visitante:p.equipo_visitante,horario:dtLocal(p.horario)});setPmErr('');setShowPM(true);}},'✏'),
                 h('button',{className:'bdel',onClick:()=>deletePartido(p.id)},'✕')
               )),
-            h('button',{className:'bvip',style:{marginTop:10},onClick:()=>{setEditP({local:'',visitante:'',horario:''});setPmErr('');setShowPM(true);}},'+ Agregar Manualmente')
+            h('button',{className:'bvip',style:{marginTop:10},onClick:()=>{setEditP({local:'',visitante:'',horario:''});setPmErr('');setShowPM(true);}},'+ Agregar Manualmente'),
+            partidos.length>0&&h('button',{className:'bvip',style:{marginTop:10,marginLeft:8},onClick:()=>setShowFix(true)},'🖼️ Imagen del fixture')
           ),
           curT&&h('div',{className:'vsec'},
             h('h4',null,'⚽ Resultados Reales'),
@@ -1671,6 +1674,7 @@ export function App(){
 
     // ════ MODALES ════
 
+    showFix&&curT&&h(FixtureImagen,{torneo:curT,numero:curF,partidos,onClose:()=>setShowFix(false)}),
     showDl&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setShowDl(false);}},
       h('div',{className:'mdl vip-mdl'},h('h3',{style:{color:'var(--vip)'}},`⏰ Cierre — ${curT?.label_fecha||'F'} ${curF}`),h('label',{className:'mlbl'},'Fecha y hora del primer partido'),h('input',{type:'datetime-local',className:'mi',value:dlVal,onChange:e=>setDlVal(e.target.value)}),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>setShowDl(false)},'Cancelar'),h('button',{className:'btn-v',onClick:saveDeadline},'Guardar')))
     ),

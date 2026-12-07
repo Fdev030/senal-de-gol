@@ -42,6 +42,15 @@ async function pedir(url: string, headers: Record<string, string>): Promise<Resp
   }
 }
 
+// Nombres de football-data.org que chocan con otro equipo de TEAM_ASSETS (public/js/equipos.js): se cambian al
+// guardar para que salga el escudo correcto. "Liverpool" a secas es el de Uruguay (Libertadores, por API-Football).
+const RENOMBRAR_FD: Record<string, string> = { "Liverpool": "Liverpool FC" };
+// deno-lint-ignore no-explicit-any
+const nombreFd = (t: any) => {
+  const n = t?.shortName || t?.name || "A definir";
+  return RENOMBRAR_FD[n] || n;
+};
+
 // football-data.org. ronda: número de fecha ("5") o etapa de copa ("LAST_16", "QUARTER_FINALS", ...).
 async function footballData(key: string, comp: string, season: number, ronda: string): Promise<Resultado> {
   const q = new URLSearchParams({ season: String(season) });
@@ -55,8 +64,8 @@ async function footballData(key: string, comp: string, season: number, ronda: st
   const partidos = (data?.matches || []).map((m: any, i: number): Partido => {
     const terminado = m.status === "FINISHED";
     return {
-      equipo_local: m.homeTeam?.shortName || m.homeTeam?.name || "A definir",
-      equipo_visitante: m.awayTeam?.shortName || m.awayTeam?.name || "A definir",
+      equipo_local: nombreFd(m.homeTeam),
+      equipo_visitante: nombreFd(m.awayTeam),
       posicion: i,
       api_fixture_id: m.id,
       goles_local: terminado ? m.score?.fullTime?.home ?? null : null,

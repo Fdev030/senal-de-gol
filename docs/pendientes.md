@@ -29,8 +29,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Menciones en el chat:** autocompletar `@usuario` al escribir, resaltar la mención y avisar al mencionado.
       Probado el 2026-11-30 (D-019). Antispam del chat probado (D-020, `sql/31-antispam-chat.sql`).
 - [x] **Panel "estado de la fecha":** quién pronosticó y quién no, por fecha y por grupo, con botón de recordatorio.
-      Probado en la base de pruebas el 2026-11-30 (D-018, `sql/29-estado-fecha.sql`); solo lo ve el VIP. Falta
-      producción (SQL 29 y función) y probar el recordatorio en el celular.
+      Probado en la base de pruebas el 2026-11-30 (D-018, `sql/29-estado-fecha.sql`); solo lo ve el VIP. En
+      producción (SQL 29 y función). Falta probar el recordatorio en el celular.
 - [x] **Página pública del grupo:** tabla de posiciones de solo lectura con un link difícil de adivinar. La activa
       el admin del grupo (apagada por defecto) y muestra apodos, no nombres reales.
       Probada el 2026-11-30 (D-021, `sql/32-tabla-publica.sql`, función `tabla-publica`).
@@ -59,6 +59,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] Reglamento cargado en la página (Franco, 2026-11-30).
       Que el papá de Franco confirme las reglas que se escribieron sin estar definidas: vale el tiempo reglamentario
       (sin alargue ni penales) y "ante cualquier duda decide el Admin VIP".
+
+- [ ] **Actualizar el reglamento** con todo lo nuevo (pedido de Franco el 2026-12-07): hacerlo después del próximo push.
 
 ### 2b. Avisos (D-034)
 - [x] **Importantes que no se apagan, cartel y campanita:** en producción desde el 2026-12-06 (también borrar avisos).
