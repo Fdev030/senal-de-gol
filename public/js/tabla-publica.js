@@ -34,7 +34,7 @@ export function TablaPublica({token}){
     h('div',{className:'stitle'},'TABLA DE POSICIONES'),
     datos.torneos.length>1&&h('select',{className:'mse',style:{maxWidth:320,marginBottom:12},value:actual.clave,onChange:e=>setTorneo(e.target.value)},
       datos.torneos.map(t=>h('option',{key:t.clave||'todos',value:t.clave},t.nombre))),
-    !pro&&h(SponsorBanda,{lugar:'publica',torneoClave:actual.clave||null}),
+    datos.sponsor?h(SponsorBanda,{lugar:'publica',fijo:datos.sponsor}):!pro&&h(SponsorBanda,{lugar:'publica',torneoClave:actual.clave||null}),
     actual.tabla.length===0?h('div',{className:'empty'},h('p',null,'Todavía no hay resultados.'))
     :h('div',{className:'stbl'},h('table',null,
       h('thead',null,h('tr',null,h('th',null,'Puesto'),h('th',null,'Jugador'),h('th',{className:'c'},'Pts'),h('th',{className:'c'},'Aciertos'),h('th',{className:'c'},'Exactos'))),

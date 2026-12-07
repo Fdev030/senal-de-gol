@@ -79,9 +79,15 @@ async function armar(db: SupabaseClient, token: string) {
   const pro = g?.plan === "pro" && (!g.pro_hasta || g.pro_hasta >= hoy);
   const elegidos: string[] | null = pro && g?.torneos?.length ? g.torneos : null;
   const marca = pro ? { logo: g?.logo_url || null, color: g?.color || null } : null;
+  // Sponsor propio del grupo (D-039, sql/45): aprobado por el VIP, activo y vigente. Va antes que cualquier otro.
+  const { data: sps } = await db.from("sponsors").select("id,nombre,logo_url,link,desde,hasta")
+    .eq("grupo_id", grupoId).eq("estado", "aprobado").eq("activo", true);
+  const sponsor = ((sps || []) as { id: string; nombre: string; logo_url: string | null; link: string | null; desde: string | null; hasta: string | null }[])
+    .filter((x) => (!x.desde || x.desde <= hoy) && (!x.hasta || x.hasta >= hoy))
+    .map(({ id, nombre, logo_url, link }) => ({ id, nombre, logo_url, link }))[0] || null;
   const { data: m } = await db.from("grupo_miembros").select("usuario_id").eq("grupo_id", grupoId);
   const ids = [...new Set([...(m || []).map((r: { usuario_id: string }) => r.usuario_id), g?.creador_id].filter(Boolean))] as string[];
-  if (!ids.length) return { grupo: g?.nombre || "Grupo", pro: marca, torneos: [] };
+  if (!ids.length) return { grupo: g?.nombre || "Grupo", pro: marca, sponsor, torneos: [] };
 
   const { data: gente } = await db.from("usuarios").select("id,nombre").in("id", ids);
   const apodo = new Map<string, string>((gente || []).map((u: { id: string; nombre: string }) => [u.id, u.nombre]));
@@ -125,6 +131,7 @@ async function armar(db: SupabaseClient, token: string) {
   return {
     grupo: g?.nombre || "Grupo",
     pro: marca,
+    sponsor,
     torneos: [{ clave: "", nombre: "Todos los torneos", icono: "🏆", tabla: ordenar(tablas[""]) }, ...lista],
   };
 }

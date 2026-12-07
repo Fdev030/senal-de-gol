@@ -21,5 +21,5 @@ export function TorneoIcon({icono,size=16}){
   if(icono&&icono.startsWith('http')&&!err){
     return h('img',{src:icono,style:{width:size,height:size,objectFit:'contain',verticalAlign:'middle',flexShrink:0},onError:()=>setErr(true),loading:'lazy'});
   }
-  return h('span',null,icono||'⚽');
+  return h('span',null,icono&&!icono.startsWith('http')?icono:'⚽'); // si el link de la imagen falla, la pelota (no el link)
 }

@@ -6,7 +6,7 @@ import {ShieldImg,TorneoIcon} from './componentes.js';
 import {apiFetch} from './api.js';
 import {EnVivo} from './envivo.js';
 import {Numeros,registrarVisita} from './numeros.js';
-import {SponsorBanda,SponsorsPanel} from './sponsors.js';
+import {SponsorBanda,SponsorsPanel,SponsorGrupo} from './sponsors.js';
 import {FixtureImagen} from './fixture-imagen.js';
 import {esPro,COLUMNAS_PRO,LogoGrupo,MarcaGrupo,ConfigPro,PlanVip,exportarPlanilla,textoResumen} from './grupos-pro.js';
 import {esPremium,cargarAjustes,esperarPago,Insignia,aplicarTema,PremiumPage,PagosVip,ComprarPro,mensajeTope} from './premium.js';
@@ -322,7 +322,11 @@ export function App(){
     if(!user)return;
     const {data}=await db.from('grupo_miembros').select('grupo_id,is_admin,grupos(id,nombre,descripcion,creador_id,'+COLUMNAS_PRO+')').eq('usuario_id',user.id);
     const codigos=await codigosDeGrupos();
-    setMisGrupos((data||[]).map(m=>({...m.grupos,codigo:codigos[m.grupos?.id]||'',isAdmin:m.is_admin||m.grupos?.creador_id===user.id})));
+    const lista=(data||[]).map(m=>({...m.grupos,codigo:codigos[m.grupos?.id]||'',isAdmin:m.is_admin||m.grupos?.creador_id===user.id}));
+    // Pedidos para entrar a los grupos que administra (D-039): se ven en la tarjeta del grupo.
+    const admin=lista.filter(g=>g.isAdmin&&g.aprobar_entradas).map(g=>g.id);
+    if(admin.length){const {data:sol}=await db.from('grupo_solicitudes').select('grupo_id').in('grupo_id',admin);(sol||[]).forEach(x=>{const g=lista.find(y=>y.id===x.grupo_id);if(g)g.pedidos=(g.pedidos||0)+1;});}
+    setMisGrupos(lista);
   }
   // Códigos de los grupos que administra el usuario (todos, si es el VIP), por id de grupo.
   async function codigosDeGrupos(){const {data}=await db.rpc('codigos_grupos');const m={};(data||[]).forEach(c=>{m[c.id]=c.codigo;});return m;}
@@ -1340,7 +1344,7 @@ export function App(){
             h('div',{className:'premios-aviso'},'Lo acordó el grupo. Señal de Gol no cobra ni maneja dinero.')),
           h('div',{className:'divider'}),
           // Grupo Pro: sin sponsors de terceros (D-037).
-          !proActivo&&h(SponsorBanda,{lugar:'tabla',torneoClave:statsT,fecha:statsF}),
+          h(SponsorBanda,{key:'sp-'+(activeGrupo||''),lugar:'tabla',torneoClave:statsT,fecha:statsF,grupoId:activeGrupo||null,soloGrupo:proActivo}),
           proActivo&&grupoActivo.isAdmin&&statsData.length>0&&h('div',{className:'ab',style:{marginBottom:12}},
             h('button',{className:'bol',style:{fontSize:12},onClick:()=>exportarPlanilla(grupoActivo,tituloStats,statsData)},'⬇ Planilla (Excel)'),
             h('button',{className:'bol',style:{fontSize:12},onClick:copiarResumen},'📋 Copiar resumen')),
@@ -1497,7 +1501,7 @@ export function App(){
               misGrupos.map(g=>h('div',{key:g.id,className:'mg-card'},
                 h('div',{className:'mg-icon',style:esPro(g)&&g.color?{background:g.color+'22'}:null},h(LogoGrupo,{grupo:g,size:26})),
                 h('div',{style:{flex:1,minWidth:0}},
-                  h('div',{className:'mg-name'},g.nombre,esPro(g)&&h('span',{className:'pro-bdg',style:{marginLeft:6}},'⭐ PRO')),
+                  h('div',{className:'mg-name'},g.nombre,esPro(g)&&h('span',{className:'pro-bdg',style:{marginLeft:6}},'⭐ PRO'),g.pedidos>0&&h('span',{className:'pro-bdg',title:'Pedidos para entrar: aceptalos en Miembros',style:{marginLeft:6,background:'#c0392b',color:'#fff'}},`🙋 ${g.pedidos}`)),
                   h('div',{className:'mg-role'},g.isAdmin?'👑 Creador / Admin':'Miembro'),
                   g.isAdmin&&h('div',{className:'mg-code'},'🔑 Código: ',h('b',null,g.codigo))
                 ),
@@ -1843,6 +1847,7 @@ export function App(){
           ),
           h('button',{className:'bvip',style:{marginTop:8},onClick:resetRandomsGrupo},'🎲 Renovar Randoms')
         ),
+        currentGrupo.isAdmin&&h(SponsorGrupo,{key:'sg-'+currentGrupo.id,grupo:currentGrupo,showT}),
         currentGrupo.isAdmin&&h(ComprarPro,{grupo:currentGrupo,miembros:grupoMiembros.length,ajustes,showT}),
         (currentGrupo.isAdmin||isVip)&&h(ConfigPro,{key:currentGrupo.id,grupo:currentGrupo,torneos,showT,onGuardado:async()=>{await loadMisGrupos();await loadGrupoMembers(currentGrupo.id);}}),
         h('div',{className:'mda',style:{marginTop:10}},

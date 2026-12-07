@@ -4,6 +4,19 @@
 
 ## Historial
 
+### 2026-12-07 — Aviso de pedidos para entrar y sponsor de grupo (D-039)
+- **Responsable:** Claude Code
+- **Hecho:** `sql/45-avisos-solicitudes-sponsor-grupo.sql`, función `avisos-push` (tipos solicitud, pedido_sponsor y
+  sponsor_respuesta), función `tabla-publica` (devuelve el sponsor del grupo), `sponsors.js` (pedidos en el panel del
+  VIP y `SponsorGrupo` en Miembros), "🙋 N" en la tarjeta del grupo. Arreglo: si el ícono de un torneo no carga, se ve
+  ⚽ y no el link.
+- **Verificado en la base de pruebas:** el admin pide y su pedido nuevo reemplaza al pendiente; link sin https no pasa;
+  un no admin no puede pedir, ni ver el pedido, ni aprobarlo; aprobado lo ven todos y sin sesión solo las columnas
+  públicas; quitar anda; los triggers mandan las llamadas a avisos-push (3 en cola). En Firefox: "🙋 1" en la tarjeta,
+  pedido enviado desde Miembros, y el sponsor aprobado en Estadísticas del grupo Pro. Quedan en pruebas el pedido de
+  "Parrilla Don José" y el de FrancoPrueba para entrar, para probar aprobar y aceptar.
+- **No probado:** que el aviso llegue al celular (falta publicar `avisos-push` nueva) y el panel 🤝 Sponsors en pantalla.
+
 ### 2026-12-07 — Términos y reglamento con el premium; precio investigado
 - **Responsable:** Claude Code; Franco corrió `sql/44` en producción.
 - **Hecho:** `terminos.html` sección 7 (premium y grupos Pro: precio, pago único, duración, tope de 3 grupos,

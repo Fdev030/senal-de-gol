@@ -87,6 +87,7 @@ En iPhone, primero tenés que instalar la app (**📲 Instalar app**) y activar 
 ## 9. Sponsors y cafecito
 
 - Algunas pantallas pueden mostrar un **sponsor**, siempre marcado como "Sponsor". Nunca aparece mientras pronosticás, y nunca hay sponsors de apuestas.
+- Si un comercio o una marca banca el prode de tu grupo (por ejemplo, pone el asado), el **admin del grupo** puede pedirlo como **sponsor del grupo** desde **Grupos → Miembros**. Lo revisa el Admin VIP y, si se aprueba, se ve solo en ese grupo.
 - Si te gusta Señal de Gol, podés bancarla con un **☕ cafecito** desde el menú. Es voluntario: no da puntos ni ninguna ventaja en el prode.
 
 ## 10. ⭐ Premium

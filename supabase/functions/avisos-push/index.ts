@@ -1,6 +1,8 @@
 // Avisos push de Señal de Gol.
 // La llaman:
 //   * la base (pg_net), con el header x-avisos-secret:  {tipo:"revisar"} (cron cada 10 min) y {tipo:"chat", comentario_id}
+//     y, por triggers de sql/45 (D-039): {tipo:"solicitud", grupo_id, usuario_id} (a los admins del grupo),
+//     {tipo:"pedido_sponsor", sponsor_id} (al VIP) y {tipo:"sponsor_respuesta", sponsor_id} (al admin que lo pidió)
 //   * la página del VIP, con su sesión:                   {tipo:"manual", titulo, cuerpo}
 //   * la página del VIP o del admin de un grupo:          {tipo:"recordatorio", fecha_id, grupo_id|null}
 // Importantes (cierre, fecha nueva, manual, recordatorio): llegan siempre y quedan en la campanita (tabla avisos).
@@ -242,6 +244,50 @@ async function chat(db: SupabaseClient, comentarioId: string): Promise<Envio> {
 
 // Recordatorio manual (panel "estado de la fecha"): solo a quienes les faltan pronósticos de esa fecha, en la tabla
 // general (lo manda el VIP) o en un grupo (lo manda su admin o el VIP). No se le manda a quien lo pide.
+// Pedidos (D-039). Avisos importantes, solo al celular (la campanita es de todo el grupo y estos son para uno o dos).
+const ESPERA_SOLICITUD = HORA; // si alguien cancela y vuelve a pedir, el admin recibe como mucho un aviso por hora
+
+async function adminsDeGrupo(db: SupabaseClient, grupoId: string): Promise<{ nombre: string; ids: string[] }> {
+  const { data: g } = await db.from("grupos").select("nombre,creador_id").eq("id", grupoId).maybeSingle();
+  const { data: m } = await db.from("grupo_miembros").select("usuario_id").eq("grupo_id", grupoId).eq("is_admin", true);
+  const ids = new Set((m || []).map((r: { usuario_id: string }) => r.usuario_id));
+  if (g?.creador_id) ids.add(g.creador_id);
+  return { nombre: g?.nombre || "tu grupo", ids: [...ids] };
+}
+
+async function solicitud(db: SupabaseClient, grupoId: string, usuarioId: string): Promise<Envio> {
+  const clave = `solicitud:${grupoId}:${usuarioId}`;
+  const { data: previo } = await db.from("avisos_enviados").select("creado_en").eq("clave", clave).maybeSingle();
+  if (previo && Date.now() - Date.parse(previo.creado_en) < ESPERA_SOLICITUD) return { enviados: 0, intentos: 0, errores: [] };
+  await db.from("avisos_enviados").upsert({ clave, creado_en: new Date().toISOString() });
+  const { nombre, ids } = await adminsDeGrupo(db, grupoId);
+  const { data: u } = await db.from("usuarios").select("nombre").eq("id", usuarioId).maybeSingle();
+  const a: Aviso = {
+    titulo: `🙋 Pedido para entrar a ${nombre}`,
+    cuerpo: `${u?.nombre || "Alguien"} quiere sumarse. Aceptalo o rechazalo en Grupos → Miembros.`,
+    tag: `solicitud-${grupoId}`,
+  };
+  return mandar(db, new Map(ids.filter((id) => id !== usuarioId).map((id) => [id, a])));
+}
+
+async function pedidoSponsor(db: SupabaseClient, sponsorId: string, respuesta: boolean): Promise<Envio> {
+  const { data: s } = await db.from("sponsors").select("nombre,grupo_id,estado,pedido_por,respuesta").eq("id", sponsorId).maybeSingle();
+  if (!s?.grupo_id) return { enviados: 0, intentos: 0, errores: ["sponsor no encontrado"] };
+  const { data: g } = await db.from("grupos").select("nombre").eq("id", s.grupo_id).maybeSingle();
+  const grupo = g?.nombre || "un grupo";
+  if (!respuesta) {
+    if (s.estado !== "pedido") return { enviados: 0, intentos: 0, errores: [] };
+    const { data: vips } = await db.from("usuarios").select("id").eq("es_admin", true);
+    const a: Aviso = { titulo: "🤝 Pedido de sponsor", cuerpo: `${grupo} pide a "${s.nombre}" como sponsor. Revisalo en 🤝 Sponsors.`, tag: "pedido-sponsor" };
+    return mandar(db, new Map((vips || []).map((v: { id: string }) => [v.id, a])));
+  }
+  if (!s.pedido_por || s.estado === "pedido") return { enviados: 0, intentos: 0, errores: [] };
+  const a: Aviso = s.estado === "aprobado"
+    ? { titulo: "🤝 Sponsor aprobado", cuerpo: `"${s.nombre}" ya aparece en ${grupo}.`, tag: `sponsor-${s.grupo_id}` }
+    : { titulo: "🤝 Sponsor no aprobado", cuerpo: `"${s.nombre}" no se aprobó para ${grupo}.${s.respuesta ? " " + s.respuesta : ""}`.slice(0, 220), tag: `sponsor-${s.grupo_id}` };
+  return mandar(db, new Map([[s.pedido_por, a]]));
+}
+
 async function recordatorio(db: SupabaseClient, quien: string, esVip: boolean, fechaId: string, grupoId: string | null) {
   if (grupoId) {
     const { data: g } = await db.from("grupos").select("nombre,creador_id").eq("id", grupoId).single();
@@ -301,7 +347,7 @@ Deno.serve(async (request: Request) => {
   webpush.setVapidDetails("https://senaldegol.netlify.app", pub, priv);
   const db = createClient(url, serviceKey, { auth: { persistSession: false } });
 
-  let body: { tipo?: unknown; comentario_id?: unknown; titulo?: unknown; cuerpo?: unknown; fecha_id?: unknown; grupo_id?: unknown };
+  let body: { tipo?: unknown; comentario_id?: unknown; usuario_id?: unknown; sponsor_id?: unknown; titulo?: unknown; cuerpo?: unknown; fecha_id?: unknown; grupo_id?: unknown };
   try { body = await request.json(); } catch { return err("Pedido inválido"); }
 
   // Desde la base (cron o trigger del chat).
@@ -310,6 +356,11 @@ Deno.serve(async (request: Request) => {
     if (!iguales(header, secreto)) return err("No autorizado", 401);
     if (body.tipo === "revisar") return json(await revisar(db));
     if (body.tipo === "chat" && typeof body.comentario_id === "string") return json(await chat(db, body.comentario_id));
+    const uuid = (x: unknown): x is string => typeof x === "string" && /^[0-9a-f-]{36}$/.test(x);
+    if (body.tipo === "solicitud" && uuid(body.grupo_id) && uuid(body.usuario_id)) return json(await solicitud(db, body.grupo_id, body.usuario_id));
+    if ((body.tipo === "pedido_sponsor" || body.tipo === "sponsor_respuesta") && uuid(body.sponsor_id)) {
+      return json(await pedidoSponsor(db, body.sponsor_id, body.tipo === "sponsor_respuesta"));
+    }
     return err("Tipo inválido");
   }
 

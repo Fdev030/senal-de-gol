@@ -431,3 +431,18 @@
   Miembros, panel 💳 Pagos del VIP); `credenciales.js` separado de `config.js` para que `empresas.html` muestre el pago
   online solo con los cobros prendidos. Precio inicial del premium: $4.990 (se cambia en el panel).
 - **Pasos para prenderlo:** `docs/cobros-mercado-pago.md`.
+
+### D-039 — Aviso de pedidos para entrar y sponsor propio de un grupo
+- **Fecha:** 2026-12-07
+- **Estado:** Aceptada (probada en la base de pruebas; falta producción)
+- **Contexto:** lo que quedó para después en D-036 (sponsor de grupo pedido por su admin, con aprobación del VIP) y en
+  D-037 (avisar al admin cuando alguien pide entrar).
+- **Decisión:** `sql/45`: trigger en `grupo_solicitudes` → `avisos-push` `{tipo:"solicitud"}` → aviso al celular de los
+  admins del grupo (como mucho uno por hora por persona y grupo); la tarjeta del grupo muestra "🙋 N". Sponsor de grupo:
+  `sponsors` suma `alcance='grupo'`, `grupo_id`, `estado` (pedido/aprobado/rechazado) y los datos del pedido. El admin
+  lo pide en Miembros (`pedir_sponsor_grupo`, uno pendiente por grupo, hasta 5 por día; `quitar_sponsor_grupo` para
+  cancelar o sacarlo). Al VIP le llega un aviso y lo aprueba en 🤝 Sponsors (sube el logo a Cloudinary) o lo rechaza
+  con un motivo; al admin le llega la respuesta. Aprobado, se muestra solo en ese grupo (Estadísticas y tabla pública,
+  que lo recibe de su función) antes que cualquier otro, también en los grupos Pro. Sin sesión no se ven los datos del
+  pedido (permisos por columna). Precio: no hay; lo arregla el VIP con el admin si corresponde.
+

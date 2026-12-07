@@ -74,11 +74,11 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       (o pasar a Cloudflare Pages, **junto con el dominio**). Hechos el 2026-12-06 (D-033): pausar consultas con la app
       oculta y no bajar todos los usuarios.
 - [x] **Fase 1 — Cafecito:** en producción desde el 2026-12-06 (D-035, https://cafecito.app/senaldegol).
-- [ ] **Fase 2 — Sponsors:** en producción desde el 2026-12-06 (D-036). Después: sponsor de grupo pedido por su admin. Venta desde febrero (Franco).
+- [ ] **Fase 2 — Sponsors:** en producción desde el 2026-12-06 (D-036). Sponsor de grupo pedido por su admin: hecho el 2026-12-07 (D-039; falta producción). Venta desde febrero (Franco).
 - [ ] **Fase 3 — Grupos Pro para empresas, clubes y escuelas:** hecha y probada en pruebas el 2026-12-07 (D-037). Falta:
       SQL, función y página en producción el 2026-12-07, precios en `empresas.html`. Falta: venta desde marzo–abril (Franco).
-- [ ] **Fase 4 — Premium de jugadores con Mercado Pago:** programada y apagada (2026-12-07, D-038). Falta (Franco):
-      `sql/44` en producción, credenciales de prueba y probar un pago (`docs/cobros-mercado-pago.md`, paso 1); con el
+- [ ] **Fase 4 — Premium de jugadores con Mercado Pago:** programada y apagada (2026-12-07, D-038). `sql/44` en producción (Franco, 2026-12-07). Falta (Franco):
+      credenciales de prueba y probar un pago (`docs/cobros-mercado-pago.md`, paso 1); con el
       monotributo, credenciales reales y prender los cobros (paso 2). Al prender, poner el premium en $3.990 de lanzamiento
       (lista $4.990; ver `docs/plan-ingresos.md`) y pegar el reglamento nuevo (`docs/reglamento.md`: grupos Pro, tope
       y sección 10). Términos con premium y botón de arrepentimiento: hecho el 2026-12-07; confirmar con el contador que
