@@ -4,6 +4,20 @@
 
 ## Historial
 
+### 2026-12-07 — Cobros con Mercado Pago listos y apagados (fase 4, D-038)
+- **Responsable:** Claude Code
+- **Hecho:** `sql/44-pagos-premium.sql`, funciones `pagos` y `mp-aviso`, `public/js/premium.js`,
+  `public/js/credenciales.js`, pago online en `empresas.html` y `docs/cobros-mercado-pago.md`. APP_VERSION 2026120703.
+- **Verificado en la base de pruebas:** con cobros apagados nadie tiene tope y no aparece nada nuevo; prendidos, el
+  4.º grupo da TOPE_GRUPOS (también al crear), el premium entra igual, crear el primer grupo propio anda, y el Pro
+  Chico corta en su tope. `aplicar_pago`: aprobado da premium o Pro hasta el 31/12/2027 (estamos en diciembre), un
+  aviso repetido no cambia nada, un segundo pago suma un año, rechazado no da nada, devuelto lo saca; un jugador no
+  puede llamarla, ni cambiar el interruptor ni su `premium_hasta`, ni ver pagos ajenos. Firma de `mp-aviso` probada
+  con una hecha en node (válida sí; otra clave, otro pago o sin firma, no). Capturas en Firefox: pantalla Premium sin y
+  con premium, tema azul aplicado, ⭐ en Estadísticas, compra del Pro en Miembros; `empresas.html` muestra el pago
+  online solo prendido. La base de pruebas quedó con los cobros apagados.
+- **No probado:** el pago real contra Mercado Pago (faltan credenciales de prueba) y el panel 💳 Pagos en pantalla.
+
 ### 2026-12-07 — En producción: grupos Pro, precios y cafecito
 - **Responsable:** Claude Code (precios investigados, empresas.html y push); Franco (`sql/43` y función `tabla-publica`
   en producción, prueba en localhost)

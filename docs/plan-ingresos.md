@@ -95,6 +95,8 @@ bien, y el producto casi está: grupos, tabla pública, premios y chat.
   Contacto: WhatsApp de Franco y senaldegol@gmail.com.
 
 ## Fase 4 — Premium para jugadores
+> **Estado (2026-12-07):** programada y apagada (D-038). Para prenderla: `docs/cobros-mercado-pago.md`.
+
 **Qué es:** suscripción por temporada para quien quiera más. Va al final porque necesita cobro automático y mucha gente.
 
 - **Qué tiene (sin ventaja en los puntos):** sin publicidad (cuando exista), estadísticas avanzadas (efectividad por

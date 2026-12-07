@@ -9,6 +9,7 @@ import {Numeros,registrarVisita} from './numeros.js';
 import {SponsorBanda,SponsorsPanel} from './sponsors.js';
 import {FixtureImagen} from './fixture-imagen.js';
 import {esPro,COLUMNAS_PRO,LogoGrupo,MarcaGrupo,ConfigPro,PlanVip,exportarPlanilla,textoResumen} from './grupos-pro.js';
+import {esPremium,cargarAjustes,esperarPago,Insignia,aplicarTema,PremiumPage,PagosVip,ComprarPro,mensajeTope} from './premium.js';
 
 
 // ══════════════════════════════════════════════════════
@@ -68,6 +69,8 @@ export function App(){
   const [perfEstado,setPerfEstado]=useState('');
   const [perfilVer,setPerfilVer]=useState(null); // id del jugador cuya tarjeta está abierta
   const [perfilData,setPerfilData]=useState(null);
+  const [ajustes,setAjustes]=useState({cobros_activos:false});
+  const [premiumIds,setPremiumIds]=useState(()=>new Set());
   const [premiosForm,setPremiosForm]=useState(null); // premios del grupo abierto en la ventana de miembros
   const [premiosGrupo,setPremiosGrupo]=useState(null); // premios del grupo activo (para Estadísticas)
 
@@ -213,6 +216,29 @@ export function App(){
   },[user,misGrupos]);
   useEffect(()=>{if(curT)loadFP();},[curT,curF]);
   useEffect(()=>{if(user&&partidos.length)loadMyPreds();},[user,partidos]);
+  // Premium y cobros (D-038). Si la base todavía no tiene sql/44, todo queda apagado sin romper nada.
+  async function cargarPremium(){
+    if(!user?.id)return;
+    const aj=await cargarAjustes(true);setAjustes(aj);
+    const hoyAr=new Date().toLocaleDateString('en-CA',{timeZone:'America/Argentina/Buenos_Aires'});
+    const [yo,todos]=await Promise.all([
+      db.from('usuarios').select('premium_hasta').eq('id',user.id).maybeSingle(),
+      db.from('usuarios').select('id').gte('premium_hasta',hoyAr),
+    ]);
+    const ph=yo.error?null:yo.data?.premium_hasta||null;
+    setUser(u=>u&&u.premium_hasta!==ph?{...u,premium_hasta:ph}:u);
+    aplicarTema({premium_hasta:ph});
+    setPremiumIds(new Set((todos.data||[]).map(x=>x.id)));
+  }
+  useEffect(()=>{if(user?.id)cargarPremium();},[user?.id]);
+  useEffect(()=>{
+    if(!user?.id)return;
+    const q=new URLSearchParams(location.search);const ref=q.get('ref'),est=q.get('pago');
+    if(!est)return;
+    history.replaceState(null,'',location.pathname);
+    if(est==='error'){showT('❌ El pago no se completó','error');return;}
+    if(ref&&/^[0-9a-f-]{36}$/.test(ref))esperarPago(ref,showT,async()=>{await cargarPremium();await loadMisGrupos();});
+  },[user?.id]);
   useEffect(()=>{if(page==='stats')loadStats();},[page,statsT,statsF,curT,activeGrupo]);
   useEffect(()=>{if(showChamp&&isVip)loadAllUsers();},[showChamp]);
   useEffect(()=>{if(page!=='stats'||!activeGrupo){setPremiosGrupo(null);return;}db.from('grupo_premios').select('activo,premios,nota').eq('grupo_id',activeGrupo).maybeSingle().then(({data})=>setPremiosGrupo(data||null));},[page,activeGrupo]);
@@ -687,7 +713,7 @@ export function App(){
     if(!grupoForm.codigo.trim()||grupoForm.codigo.trim().length<4){setGrupoErr('El código debe tener al menos 4 caracteres.');return;}
     const code=grupoForm.codigo.trim().toUpperCase();
     const {data:g,error}=await db.from('grupos').insert({nombre:grupoForm.nombre.trim(),descripcion:grupoForm.descripcion.trim(),codigo:code,creador_id:user.id}).select('id,nombre').single();
-    if(error){setGrupoErr('Error: '+error.message);return;}
+    if(error){setGrupoErr(mensajeTope(error.message)||'Error: '+error.message);return;}
     await db.from('grupo_miembros').insert({grupo_id:g.id,usuario_id:user.id,is_admin:true});
     setShowGrupoM(false);setGrupoErr('');await loadMisGrupos();
     showT('✓ Grupo "'+g.nombre+'" creado — Código: '+code,'success');
@@ -700,7 +726,7 @@ export function App(){
     if(!nombre){setGrupoErr('Ingresá el nombre del grupo.');return;}
     if(!code){setGrupoErr('Ingresá el código.');return;}
     const {data:r,error}=await db.rpc('unirse_grupo',{p_nombre:nombre,p_codigo:code,p_grupo:grupoId||null});
-    if(error){setGrupoErr('Error: '+error.message);return;}
+    if(error){setGrupoErr(mensajeTope(error.message)||'Error: '+error.message);return;}
     if(r?.error==='no_encontrado'){setGrupoErr('No se encontró ningún grupo con ese nombre y código. Verificá ambos datos.');return;}
     if(r?.error==='ya_miembro'){setGrupoErr('Ya sos miembro de ese grupo.');return;}
     // Mismo nombre + mismo código en más de un grupo: mostrar el creador de cada uno para elegir el correcto
@@ -1107,8 +1133,9 @@ export function App(){
     {id:'campeones',ic:'🏆',lb:'Campeones'},
     {id:'reglamento',ic:'📋',lb:'Reglamento'},
     {id:'chat',ic:'💬',lb:'Chat'},
+    ...((ajustes.cobros_activos||esPremium(user))&&!isVip?[{id:'premium',ic:'⭐',lb:'Premium'}]:[]),
   ];
-  const mobileItems=[...sbItems,...(isVip?[{id:'vip',ic:'⚙️',lb:'Admin',vip:true},{id:'admin_users',ic:'👤',lb:'Usuarios',vip:true},{id:'numeros',ic:'📊',lb:'Números',vip:true},{id:'sponsors',ic:'🤝',lb:'Sponsors',vip:true}]:[]),'sep',...torneos.map(t=>({id:'t:'+t.id,ic:t.icono,lb:t.nombre,torneo:t}))];
+  const mobileItems=[...sbItems,...(isVip?[{id:'vip',ic:'⚙️',lb:'Admin',vip:true},{id:'admin_users',ic:'👤',lb:'Usuarios',vip:true},{id:'numeros',ic:'📊',lb:'Números',vip:true},{id:'sponsors',ic:'🤝',lb:'Sponsors',vip:true},{id:'pagos',ic:'💳',lb:'Pagos',vip:true}]:[]),'sep',...torneos.map(t=>({id:'t:'+t.id,ic:t.icono,lb:t.nombre,torneo:t}))];
 
   // Control de zoom para tablas (para que cada usuario pueda agrandar/achicar, útil para sacar capturas)
   // Panel "estado de la fecha" (solo el VIP): quién tiene todos los pronósticos, quién algunos y quién ninguno.
@@ -1241,7 +1268,7 @@ export function App(){
         h('div',{className:'sblbl'},'Navegación'),
         sbItems.map(it=>h('div',{key:it.id,className:`sbit${page===it.id?' on':''}`,onClick:()=>setPage(it.id)},h('span',{className:'sbic'},it.ic),it.lb,it.id==='chat'&&Object.values(unreadCounts).reduce((a,b)=>a+b,0)>0&&h('span',{className:'chat-badge'},Object.values(unreadCounts).reduce((a,b)=>a+b,0)))),
         CAFECITO_URL&&h('a',{className:'sbit cafe-sb',href:CAFECITO_URL,target:'_blank',rel:'noopener'},h('span',{className:'sbic'},'☕'),'Invitame un cafecito'),
-        isVip&&h('div',null,h('hr',{className:'sbdiv'}),h('div',{className:'sblbl vip-l'},'👑 Admin'),h('div',{className:`sbit von${page==='vip'?' on':''}`,onClick:()=>setPage('vip')},h('span',{className:'sbic'},'⚙️'),'Panel Admin'),h('div',{className:`sbit von${page==='admin_users'?' on':''}`,onClick:()=>setPage('admin_users')},h('span',{className:'sbic'},'👤'),'Ver Usuarios'),h('div',{className:`sbit von${page==='admin_grupos'?' on':''}`,onClick:()=>setPage('admin_grupos')},h('span',{className:'sbic'},'👥'),'Ver Grupos'),h('div',{className:`sbit von${page==='numeros'?' on':''}`,onClick:()=>setPage('numeros')},h('span',{className:'sbic'},'📊'),'Números'),h('div',{className:`sbit von${page==='sponsors'?' on':''}`,onClick:()=>setPage('sponsors')},h('span',{className:'sbic'},'🤝'),'Sponsors')),
+        isVip&&h('div',null,h('hr',{className:'sbdiv'}),h('div',{className:'sblbl vip-l'},'👑 Admin'),h('div',{className:`sbit von${page==='vip'?' on':''}`,onClick:()=>setPage('vip')},h('span',{className:'sbic'},'⚙️'),'Panel Admin'),h('div',{className:`sbit von${page==='admin_users'?' on':''}`,onClick:()=>setPage('admin_users')},h('span',{className:'sbic'},'👤'),'Ver Usuarios'),h('div',{className:`sbit von${page==='admin_grupos'?' on':''}`,onClick:()=>setPage('admin_grupos')},h('span',{className:'sbic'},'👥'),'Ver Grupos'),h('div',{className:`sbit von${page==='numeros'?' on':''}`,onClick:()=>setPage('numeros')},h('span',{className:'sbic'},'📊'),'Números'),h('div',{className:`sbit von${page==='sponsors'?' on':''}`,onClick:()=>setPage('sponsors')},h('span',{className:'sbic'},'🤝'),'Sponsors'),h('div',{className:`sbit von${page==='pagos'?' on':''}`,onClick:()=>setPage('pagos')},h('span',{className:'sbic'},'💳'),'Pagos')),
         h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Torneos'),
         (isVip?torneos:torneos.filter(t=>t.visible!==false)).map(t=>h('div',{key:t.id,className:`sbit${curT?.id===t.id&&['prode','compare','vip'].includes(page)?' on':''}`,onClick:()=>{setCurT(t);setCurF(1);setPage(isVip?'vip':'prode');}},h('span',{className:'sbic'},h(TorneoIcon,{icono:t.icono,size:15})),h('span',{style:{fontSize:10,lineHeight:1.2}},t.nombre))),
         h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Mi Cuenta'),
@@ -1331,7 +1358,7 @@ export function App(){
                 const esVos=u.nombre===(activeGrupo?(user.nombre_real||user.nombre):displayName(user));
                 return h('tr',{key:u.nombre,className:i%2===1?'stbl-alt':''},
                   h('td',null,h('span',{style:{fontWeight:800,color:'var(--tx2)',whiteSpace:'nowrap'}},ordinalPuesto(rank))),
-                  h('td',null,h('div',{style:{display:'flex',alignItems:'center',gap:8}},h(Avatar,{nombre:u.nombre,nreal:u.nombre,equipo:u.equipo,size:26}),h('span',{className:'link-jugador',onClick:()=>abrirPerfil(u.id),style:{fontWeight:esVos?800:700,fontSize:13,color:esVos?'var(--ac)':'var(--tx)'}},u.nombre,esVos&&h('span',{style:{fontSize:10,color:'var(--ac)',marginLeft:6}},'(vos)')))),
+                  h('td',null,h('div',{style:{display:'flex',alignItems:'center',gap:8}},h(Avatar,{nombre:u.nombre,nreal:u.nombre,equipo:u.equipo,size:26}),h('span',{className:'link-jugador',onClick:()=>abrirPerfil(u.id),style:{fontWeight:esVos?800:700,fontSize:13,color:esVos?'var(--ac)':'var(--tx)'}},u.nombre,premiumIds.has(u.id)&&h(Insignia,{u:{premium_hasta:'9999-12-31'}}),esVos&&h('span',{style:{fontSize:10,color:'var(--ac)',marginLeft:6}},'(vos)')))),
                   h('td',{className:'c'},h('span',{className:'pts-n'},u.pts)),
                   h('td',null,h('div',{className:'pct-row'},h('div',{className:'pct-bar'},h('div',{className:'pct-fill',style:{width:pctP+'%',background:'var(--lo)'}})),h('span',{className:'pct-txt'},`${u.aP}/${u.total} (${pctP}%)`))),
                   h('td',null,h('div',{className:'pct-row'},h('div',{className:'pct-bar'},h('div',{className:'pct-fill',style:{width:pctG+'%',background:'var(--ac)'}})),h('span',{className:'pct-txt'},`${u.aG}/${u.total} (${pctG}%)`)))
@@ -1516,7 +1543,7 @@ export function App(){
                     !msg.usuario_id?'👑':(uName[0]?.toUpperCase()||'?')
                   ),
                   h('div',{className:'chat-bub'},
-                    h('div',{className:`chat-un${msg.usuario_id?' link-jugador':''}`,style:{color:!msg.usuario_id?'var(--vip)':''},onClick:()=>msg.usuario_id&&abrirPerfil(msg.usuario_id)},uName),
+                    h('div',{className:`chat-un${msg.usuario_id?' link-jugador':''}`,style:{color:!msg.usuario_id?'var(--vip)':''},onClick:()=>msg.usuario_id&&abrirPerfil(msg.usuario_id)},uName,premiumIds.has(msg.usuario_id)&&h(Insignia,{u:{premium_hasta:'9999-12-31'}})),
                     quoted&&h('div',{className:'chat-quote'},h('div',{className:'chat-quote-name'},quotedName),h('div',{className:'chat-quote-txt'},quoted.texto)),
                     !quoted&&msg.reply_to&&h('div',{className:'chat-quote'},h('div',{className:'chat-quote-txt',style:{fontStyle:'italic'}},'Mensaje original no disponible')),
                     h('div',{className:'chat-txt'},textoConMenciones(msg.texto)),
@@ -1672,6 +1699,8 @@ export function App(){
         // ══ ADMIN: VER GRUPOS ══
         page==='numeros'&&isVip&&h(Numeros,null),
         page==='sponsors'&&isVip&&h(SponsorsPanel,{torneos,showT}),
+        page==='pagos'&&isVip&&h('div',{className:'pg'},h('div',{className:'stitle'},'PAGOS'),h('div',{className:'ssub'},'Cobros con Mercado Pago: interruptor, precios y pagos'),h(PagosVip,{showT})),
+        page==='premium'&&h('div',{className:'pg'},h('div',{className:'stitle'},'PREMIUM'),h('div',{className:'ssub'},'Más para los que viven el prode'),h(PremiumPage,{user,torneos,ajustes,showT,cargarUsuarios})),
         page==='admin_grupos'&&isVip&&h('div',{className:'pg'},
           h('div',{className:'stitle',style:{color:'#d9aefb'}},'👥 GRUPOS'),
           h('div',{className:'ssub'},'Todos los grupos creados en la página'),
@@ -1813,6 +1842,7 @@ export function App(){
           ),
           h('button',{className:'bvip',style:{marginTop:8},onClick:resetRandomsGrupo},'🎲 Renovar Randoms')
         ),
+        currentGrupo.isAdmin&&h(ComprarPro,{grupo:currentGrupo,miembros:grupoMiembros.length,ajustes,showT}),
         (currentGrupo.isAdmin||isVip)&&h(ConfigPro,{key:currentGrupo.id,grupo:currentGrupo,torneos,showT,onGuardado:async()=>{await loadMisGrupos();await loadGrupoMembers(currentGrupo.id);}}),
         h('div',{className:'mda',style:{marginTop:10}},
           h('button',{className:'btn-c',onClick:()=>setShowGrupoMembers(false)},'Cerrar')
@@ -1866,7 +1896,7 @@ export function App(){
             h('div',{className:'jug-cab'},
               h(Avatar,{nombre:u.nombre,nreal:u.nombre_real,equipo:u.equipo_favorito,size:58}),
               h('div',{style:{minWidth:0}},
-                h('div',{className:'jug-nombre'},u.nombre,u.id===user.id&&h('span',{className:'jug-vos'},' (vos)')),
+                h('div',{className:'jug-nombre'},u.nombre,premiumIds.has(u.id)&&h(Insignia,{u:{premium_hasta:'9999-12-31'},size:16}),u.id===user.id&&h('span',{className:'jug-vos'},' (vos)')),
                 (comunes.length>0||u.id===user.id)&&u.nombre_real&&h('div',{className:'jug-real'},u.nombre_real),
                 equipo&&h('div',{className:'jug-equipo'},h(ShieldImg,{nombre:equipo.n,size:16}),' ',equipo.lbl||teamLabel(equipo.n)))),
             u.estado&&h('div',{className:'jug-estado'},'💬 ',u.estado,isVip&&u.id!==user.id&&h('button',{className:'chat-reply-btn',style:{marginLeft:6},title:'Borrar estado',onClick:()=>borrarEstadoJugador(u.id)},'🗑')),

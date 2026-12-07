@@ -73,6 +73,8 @@
         <div class="emp-plan-antes">desde $300.000</div><div class="emp-plan-p">desde $240.000 <small>por temporada</small></div></div>
     </div>
     <p><small>Precios finales en pesos argentinos. Pago único por temporada.</small></p>
+    <p id="pago-online" hidden>💳 <b>¿Ya creaste el grupo?</b> Los planes Chico y Mediano se pagan online con Mercado Pago:
+      en Señal de Gol entrá a <b>Grupos → Miembros</b> y tocá <b>Pasar el grupo a Pro</b>. Se activa apenas se aprueba el pago.</p>
 
     <h2>Importante</h2>
     <ul>
@@ -91,5 +93,11 @@
     <p style="margin-top:20px"><a href="/" class="btn-g" style="text-decoration:none;display:inline-block">← Volver a Señal de Gol</a></p>
   </div>
 </div>
+<script type="module">
+  // Pago online: se muestra solo con los cobros prendidos (D-038).
+  import {SUPA_URL,SUPA_KEY} from '/js/credenciales.js';
+  fetch(SUPA_URL+'/rest/v1/ajustes_cobro?select=cobros_activos,precio_pro_chico,precio_pro_mediano',{headers:{apikey:SUPA_KEY}})
+    .then(r=>r.ok?r.json():[]).then(([a])=>{if(a?.cobros_activos)document.getElementById('pago-online').hidden=false;}).catch(()=>{});
+</script>
 </body>
 </html>

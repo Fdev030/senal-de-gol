@@ -30,6 +30,8 @@ public/js/numeros.js    panel 📊 Números del VIP y registrarVisita (D-032, sq
 public/js/sponsors.js   banda del sponsor (fecha cerrada, Estadísticas, tabla pública) y panel 🤝 Sponsors del VIP (D-036, sql/42)
 public/js/fixture-imagen.js imagen del fixture de la fecha para el VIP (plantilla en public/img/)
 public/js/grupos-pro.js grupos Pro: marca, panel del admin, plan del VIP y exportar (D-037, sql/43)
+public/js/premium.js    premium, estadísticas avanzadas, temas, compra del Pro y panel de pagos (D-038, sql/44)
+public/js/credenciales.js URL y clave pública de Supabase (sin dependencias; la usan config.js y empresas.html)
 public/js/app.js        componente App (casi toda la lógica y las pantallas)
 public/js/actualizacion.js aviso/recarga cuando cambia APP_VERSION
 public/js/main.js       arranque; registra el service worker y guarda el aviso de instalación
@@ -40,7 +42,7 @@ public/sw.js            service worker: siempre red primero; copia guardada solo
 public/iconos/          íconos de la app (hechos con el logo circular de Señal de Gol)
 public/_headers     Netlify: sin caché
 netlify.toml        Netlify publica solo public/
-supabase/functions/ Edge Functions (aviso-chat, avisos-push, cuentas, partidos-api, tabla-publica)
+supabase/functions/ Edge Functions (aviso-chat, avisos-push, cuentas, mp-aviso, pagos, partidos-api, tabla-publica)
 sql/         scripts que se ejecutan a mano en Supabase → SQL Editor (00-esquema.sql = estructura completa)
 scripts/     herramientas (sembrar-pruebas.mjs; copia-seguridad.sh, ver docs/copias-de-seguridad.md)
 docs/        memoria del proyecto

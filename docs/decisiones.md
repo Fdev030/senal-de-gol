@@ -414,3 +414,20 @@
   explica el servicio con contacto por mail; el precio, por consulta.
 - **Quedan para después:** aviso al admin cuando alguien pide entrar (hoy lo ve en Miembros) y cobro automático.
 
+### D-038 — Cobros con Mercado Pago: premium de jugadores y grupos Pro pagos online
+- **Fecha:** 2026-12-07
+- **Estado:** Aceptada (programada y probada en la base de pruebas; **apagada** hasta el monotributo)
+- **Contexto:** fase 4 del plan de ingresos (D-031). Franco quiso dejar todo listo para el día que tenga monotributo y
+  credenciales de Mercado Pago. Eligió pago único por temporada; premium con estadísticas avanzadas, insignia, temas de
+  colores y más grupos (los gratis pasan a tener tope); y el mismo sistema para cobrar los grupos Pro.
+- **Decisión:** `sql/44-pagos-premium.sql`: `ajustes_cobro` (una fila: interruptor `cobros_activos`, precios y tope de
+  grupos; la lee cualquiera y la cambia el VIP), `usuarios.premium_hasta`, `grupos.pro_tope`, tabla `pagos` (solo
+  lectura: cada uno los suyos, el VIP todos) y `aplicar_pago()` (solo service role; idempotente; aprobado → hasta el
+  31/12, o un año más si ya estaba cubierto; devuelto → vuelve al último pago aprobado). Triggers: tope de 3 grupos sin
+  premium (solo con cobros prendidos; no saca a nadie) y tope de miembros del Pro comprado. Funciones `pagos` (crea la
+  preferencia de Checkout Pro con el precio de la base) y `mp-aviso` (webhook sin JWT: verifica la firma si hay
+  `MP_WEBHOOK_SECRET` y siempre consulta el pago a la API antes de aplicarlo). Página: `public/js/premium.js` (pantalla
+  ⭐ Premium, estadísticas avanzadas con comparación, temas, insignia en Estadísticas/chat/tarjeta, compra del Pro en
+  Miembros, panel 💳 Pagos del VIP); `credenciales.js` separado de `config.js` para que `empresas.html` muestre el pago
+  online solo con los cobros prendidos. Precio inicial del premium: $4.990 (se cambia en el panel).
+- **Pasos para prenderlo:** `docs/cobros-mercado-pago.md`.

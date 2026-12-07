@@ -77,7 +77,11 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [ ] **Fase 2 — Sponsors:** en producción desde el 2026-12-06 (D-036). Después: sponsor de grupo pedido por su admin. Venta desde febrero (Franco).
 - [ ] **Fase 3 — Grupos Pro para empresas, clubes y escuelas:** hecha y probada en pruebas el 2026-12-07 (D-037). Falta:
       SQL, función y página en producción el 2026-12-07, precios en `empresas.html`. Falta: venta desde marzo–abril (Franco).
-- [ ] **Fase 4 — Premium de jugadores con Mercado Pago:** cuando la gente vuelva todas las semanas.
+- [ ] **Fase 4 — Premium de jugadores con Mercado Pago:** programada y apagada (2026-12-07, D-038). Falta (Franco):
+      `sql/44` en producción, credenciales de prueba y probar un pago (`docs/cobros-mercado-pago.md`, paso 1); con el
+      monotributo, credenciales reales y prender los cobros (paso 2). Decidir el precio del premium (hoy $4.990). Antes de prender:
+      sumar a `terminos.html` y al reglamento el premium, el tope de 3 grupos y cómo son las devoluciones.
+      Antes: cuando la gente vuelva todas las semanas.
       Antes, Franco quiere saber si necesita monotributo y si puede cobrar con su cuenta personal de Mercado Pago.
 - [ ] Fase 5 — Publicidad común: en espera hasta que haya mucho tráfico.
 
