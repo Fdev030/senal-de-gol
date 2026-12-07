@@ -3,6 +3,8 @@
 //   * la base (pg_net), con el header x-avisos-secret:  {tipo:"revisar"} (cron cada 10 min) y {tipo:"chat", comentario_id}
 //   * la página del VIP, con su sesión:                   {tipo:"manual", titulo, cuerpo}
 //   * la página del VIP o del admin de un grupo:          {tipo:"recordatorio", fecha_id, grupo_id|null}
+// Importantes (cierre, fecha nueva, manual, recordatorio): llegan siempre y quedan en la campanita (tabla avisos).
+// Opcionales (chat y menciones): cada usuario los apaga en avisos_preferencias (D-034).
 // Secretos: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, AVISOS_SECRET (+ SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY del sistema).
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -80,6 +82,20 @@ async function suscriptos(db: SupabaseClient): Promise<string[]> {
   return [...new Set(filas.map((r) => r.usuario_id))];
 }
 
+// Guarda un aviso importante en la campanita de la app (lo ven también quienes no dieron permiso para avisos).
+const DIAS_CAMPANITA = 30;
+async function campanita(db: SupabaseClient, tipo: string, titulo: string, cuerpo: string, grupoId: string | null = null) {
+  const { error } = await db.from("avisos").insert({ tipo, titulo, cuerpo, grupo_id: grupoId });
+  if (error) console.error("campanita", error.message);
+}
+
+// Quiénes apagaron un aviso opcional ("chat" o "menciones"). Sin fila = prendido.
+async function apagados(db: SupabaseClient, campo: "chat" | "menciones", usuarios: string[]): Promise<Set<string>> {
+  if (!usuarios.length) return new Set();
+  const { data } = await db.from("avisos_preferencias").select("usuario_id").eq(campo, false).in("usuario_id", usuarios);
+  return new Set((data || []).map((r: { usuario_id: string }) => r.usuario_id));
+}
+
 // Marca el aviso como mandado. Devuelve false si ya estaba (otra ejecución lo tomó).
 async function marcar(db: SupabaseClient, clave: string) {
   const { error } = await db.from("avisos_enviados").insert({ clave });
@@ -97,8 +113,9 @@ const nombreFecha = (f: Fecha) => `${f.torneos?.nombre} · ${f.torneos?.label_fe
 
 async function revisar(db: SupabaseClient) {
   const usuarios = await suscriptos(db);
-  if (!usuarios.length) return { cierre: 0, nueva: 0, detalle: "nadie tiene los avisos activados" };
   const ahora = Date.now();
+  // La campanita guarda 30 días.
+  await db.from("avisos").delete().lt("creado_en", new Date(ahora - DIAS_CAMPANITA * 24 * HORA).toISOString());
   const { data } = await db.from("fechas")
     .select("id,numero,deadline,torneos(nombre,label_fecha,visible),partidos(id,created_at,horario)")
     .or(`deadline.is.null,deadline.gt.${new Date(ahora).toISOString()}`);
@@ -114,6 +131,7 @@ async function revisar(db: SupabaseClient) {
   }
   const avisosCierre = new Map<string, Aviso>();
   if (cierran.length) {
+    await campanita(db, "cierre", "⏰ Cierra en menos de 1 hora", `Revisá que tengas todo cargado: ${cierran.map(nombreFecha).join(", ")}`);
     const partidoIds = cierran.flatMap((f) => f.partidos.map((p) => p.id));
     const preds = await todas<{ usuario_id: string; partido_id: string }>((a, b) =>
       db.from("pronosticos").select("usuario_id,partido_id").in("partido_id", partidoIds).order("id").range(a, b));
@@ -143,6 +161,7 @@ async function revisar(db: SupabaseClient) {
   const avisosNueva = new Map<string, Aviso>();
   if (nuevas.length) {
     const a = { titulo: "⚽ Ya podés pronosticar", cuerpo: nuevas.map(nombreFecha).join(", "), tag: "nueva" };
+    await campanita(db, "nueva", a.titulo, a.cuerpo);
     for (const u of usuarios) avisosNueva.set(u, a);
   }
 
@@ -195,13 +214,16 @@ async function chat(db: SupabaseClient, comentarioId: string): Promise<Envio> {
   const claveChat = `chat:${c.grupo_id || "general"}`;
   const { data: previo } = await db.from("avisos_enviados").select("creado_en").eq("clave", claveChat).maybeSingle();
   const comun = !previo || Date.now() - Date.parse(previo.creado_en) >= ESPERA_CHAT;
-  const porUsuario = new Map<string, Aviso>(comun ? destino.map((u) => [u, a]) : []);
+  // Los avisos del chat son opcionales: no les llegan a quienes los apagaron.
+  const sinChat = await apagados(db, "chat", destino);
+  const porUsuario = new Map<string, Aviso>(comun ? destino.filter((u) => !sinChat.has(u)).map((u) => [u, a]) : []);
   if (comun && destino.length) await db.from("avisos_enviados").upsert({ clave: claveChat, creado_en: new Date().toISOString() });
 
   // Menciones (@nombre, el nombre puede tener espacios): el mencionado recibe un aviso propio, que no se reemplaza
   // con los demás mensajes del chat.
   if (texto.includes("@") && destino.length) {
-    const { data: gente } = await db.from("usuarios").select("id,nombre").in("id", destino);
+    const sinMenciones = await apagados(db, "menciones", destino);
+    const { data: gente } = await db.from("usuarios").select("id,nombre").in("id", destino.filter((u) => !sinMenciones.has(u)));
     const escapar = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     let menciones = 0;
     for (const u of (gente || []) as { id: string; nombre: string }[]) {
@@ -260,11 +282,9 @@ async function recordatorio(db: SupabaseClient, quien: string, esVip: boolean, f
   const faltan = destino.filter((u) => (cuenta.get(u) || 0) < ids.length);
 
   await db.from("avisos_enviados").upsert({ clave, creado_en: new Date().toISOString() });
-  const a: Aviso = {
-    titulo,
-    cuerpo: `Te faltan pronósticos: ${fecha.torneos?.nombre} · ${fecha.torneos?.label_fecha || "Fecha"} ${fecha.numero}`,
-    tag: `recordatorio-${fechaId}`,
-  };
+  const nombre = `${fecha.torneos?.nombre} · ${fecha.torneos?.label_fecha || "Fecha"} ${fecha.numero}`;
+  const a: Aviso = { titulo, cuerpo: `Te faltan pronósticos: ${nombre}`, tag: `recordatorio-${fechaId}` };
+  await campanita(db, "recordatorio", titulo, `Revisá que tengas todo cargado: ${nombre}`, grupoId);
   return json({ ...(await mandar(db, new Map(faltan.map((u) => [u, a])))), faltan: faltan.length });
 }
 
@@ -310,5 +330,6 @@ Deno.serve(async (request: Request) => {
   if (!cuerpo) return err("Escribí el mensaje");
   const usuarios = await suscriptos(db);
   const a: Aviso = { titulo: titulo || "📣 Señal de Gol", cuerpo, tag: `manual-${Date.now()}` };
+  await campanita(db, "manual", a.titulo, cuerpo);
   return json(await mandar(db, new Map(usuarios.map((u) => [u, a]))));
 });

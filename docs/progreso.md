@@ -4,6 +4,22 @@
 
 ## Historial
 
+### 2026-12-06 — Avisos importantes, cartel para activarlos y campanita (D-034, sin subir)
+- **Responsable:** Claude Code
+- **Hecho:** `sql/41` (tablas `avisos` y `avisos_preferencias`); función `avisos-push`: los importantes (cierre, fecha
+  nueva, aviso del VIP, recordatorio) se guardan en la campanita y el chat y las menciones respetan las preferencias.
+  Página: cartel arriba mientras el celular no tenga avisos, campanita con número de no leídos, "🔔 Avisos" en el menú
+  con los opcionales (se quitó "Desactivar avisos"). Privacidad: menciona las preferencias.
+- **Verificación:** `sql/41` corrido en pruebas; RLS probada con psql dentro de una transacción deshecha (un miembro ve
+  el aviso de su grupo, alguien de afuera no; nadie lee preferencias ajenas; escribir en `avisos` da "permission
+  denied"). Función: `tsc --strict` sin errores. Firefox sin ventana con Prueba1 en localhost: sin permiso aparece el
+  cartel y "Activar avisos"; la campanita muestra 2 avisos de prueba (uno del grupo) y el número se borra al abrirla;
+  con una suscripción simulada desaparece el cartel, el menú dice "🔔 Avisos" y apagar el chat guarda `chat=false`.
+  Capturas en compu y celular. Datos de prueba borrados. Firefox sin ventana no puede suscribirse de verdad (AbortError
+  del servicio de Mozilla), así que el aviso real al celular falta probarlo.
+- **Pendiente:** Franco: función `avisos-push` nueva en pruebas y prueba en el celular (aviso manual → campanita;
+  apagar chat → no llega). Después, en producción: `sql/39`, `sql/40`, `sql/41`, la función y un solo push.
+
 ### 2026-12-06 — Menos consumo de los planes gratis: consultas en pausa y usuarios a pedido (D-033, sin subir)
 - **Responsable:** Claude Code
 - **Hecho:** las consultas de cada 30 s (chat) y 60 s (mis pronósticos y randoms) no corren con la app oculta y se

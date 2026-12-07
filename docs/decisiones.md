@@ -357,3 +357,19 @@
   Los usuarios se piden por id cuando se muestran. Sin grupo, la Comparativa muestra a los que tienen pronósticos en la
   fecha (antes, a todos los usuarios, aunque no jugaran ese torneo; coincide con D-030). Quedan para después: el mail y
   WhatsApp por mensaje del chat (Franco y su papá) y los pedidos a Netlify (con el dominio).
+
+### D-034 — Avisos importantes que no se apagan, cartel para activarlos y campanita
+- **Fecha:** 2026-12-06
+- **Estado:** Aceptada (probada en localhost con la base de pruebas; falta la función en pruebas y subir)
+- **Contexto:** Franco: hay avisos que tienen que llegar aunque la persona no haya tocado el botón. El botón era un solo
+  interruptor que apagaba todo (también el cierre de fecha). El celular solo deja mandar avisos si la persona da permiso:
+  eso no se puede saltear. Además, para sacar el mail y el WhatsApp del chat (D-033), los avisos tienen que llegar bien.
+- **Decisión:** importantes (cierre de fecha, fecha nueva, aviso del VIP, recordatorio) y opcionales (chat y
+  menciones). Desde la app solo se apagan los opcionales ("🔔 Avisos" en el menú, `avisos_preferencias`); para no recibir
+  nada, se saca el permiso en el celular. Se quitó "Desactivar avisos": con permiso dado, la suscripción se repara sola
+  siempre. Cartel fijo arriba mientras el celular no tenga avisos (pedir permiso, cómo desbloquearlo o, en iPhone,
+  instalar la app). Campanita en el encabezado con los importantes de los últimos 30 días (tabla `avisos`, una fila por
+  aviso y no por usuario; "visto" en el celular), para que los vea quien no dio permiso.
+- **Consecuencias:** la campanita se consulta al entrar y al volver a la app (como mucho cada 10 minutos). El aviso de
+  cierre en la campanita es general ("revisá que tengas todo cargado"); al celular sigue llegando solo a quien le faltan
+  pronósticos.

@@ -555,3 +555,19 @@ img,video{max-width:100%;}
 .nm-lb{font-size:10px;color:var(--tx3);text-align:center;margin-top:3px;white-space:nowrap;overflow:hidden;}
 .nm-ley{display:flex;align-items:center;gap:6px;font-size:11px;color:#bcdcb0;margin:6px 0 10px;}
 .nm-cu{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:6px;}
+
+/* Avisos (D-034): cartel para activarlos, campanita y preferencias */
+.cartel-avisos{background:#fff7e0;border-bottom:1px solid #f0d58a;color:#5a4300;padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;font-weight:600;line-height:1.4;flex-wrap:wrap;text-align:center;}
+.cartel-avisos-btn{background:var(--ac);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;white-space:nowrap;}
+.campana{position:relative;background:var(--sf2);border:1px solid var(--bd);border-radius:20px;width:34px;height:30px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+.campana:hover{border-color:var(--ac);}
+.campana-n{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;background:var(--dg);color:#fff;border-radius:999px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1;}
+.avisos-lista{display:flex;flex-direction:column;gap:6px;}
+.avisos-fila{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:9px 12px;font-size:13px;font-weight:600;color:var(--tx2);}
+.avisos-fijo{color:var(--ac);font-weight:800;}
+.avisos-sw{width:18px;height:18px;accent-color:var(--ac);cursor:pointer;flex-shrink:0;}
+.campana-item{background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:9px 12px;}
+.campana-tit{font-size:13px;font-weight:700;color:var(--tx);}
+.campana-txt{font-size:13px;color:var(--tx2);line-height:1.45;margin-top:2px;}
+.campana-fecha{font-size:11px;color:var(--tx3);margin-top:4px;}
+@media(max-width:680px){.cartel-avisos{padding:7px 12px;font-size:12px;}}

@@ -877,6 +877,12 @@ export function App(){
   // Avisos push. En iPhone solo existen con la app instalada (iOS 16.4+). Cada celular es una fila en push_suscripciones.
   const pushPosible='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
   const [avisosOn,setAvisosOn]=useState(false);
+  // avisosListo: ya se revisó si este celular tiene los avisos (para no mostrar el cartel de golpe al entrar).
+  const [avisosListo,setAvisosListo]=useState(false);
+  const permisoAvisos=pushPosible?Notification.permission:'no';
+  // Avisos opcionales (D-034): chat y menciones. Los importantes no se apagan desde la app.
+  const [showAvisos,setShowAvisos]=useState(false);
+  const [prefAvisos,setPrefAvisos]=useState({chat:true,menciones:true});
   const [avisoTit,setAvisoTit]=useState('');const [avisoTxt,setAvisoTxt]=useState('');
   async function suscripcionActual(){if(!pushPosible)return null;const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription();}
   // Registra (o vuelve a registrar) este celular para los avisos de esta cuenta. Devuelve true si quedó guardado.
@@ -891,14 +897,12 @@ export function App(){
     if(error)throw error;
     return true;
   }
-  // Al entrar: si ya dio permiso y no los apagó a propósito, los avisos se reparan solos (el servicio de avisos a
-  // veces vence la suscripción, o el celular se usó con otra cuenta). "sdg_avisos_off" = los desactivó él.
-  useEffect(()=>{if(!user||!pushPosible)return;(async()=>{
-    let apagados=false;try{apagados=localStorage.getItem('sdg_avisos_off')==='1';}catch(e){}
-    if(Notification.permission==='granted'&&!apagados){setAvisosOn(await registrarSuscripcion());return;}
-    const sub=await suscripcionActual();if(!sub){setAvisosOn(false);return;}
-    const {data}=await db.from('push_suscripciones').select('id').eq('endpoint',sub.endpoint).maybeSingle();setAvisosOn(!!data);
-  })().catch(e=>{console.error('push',e);setAvisosOn(false);});},[user]);
+  // Al entrar: si ya dio permiso, los avisos se reparan solos (el servicio de avisos a veces vence la suscripción, o el
+  // celular se usó con otra cuenta). Desde D-034 no se apagan desde la app: para no recibir nada se saca el permiso.
+  useEffect(()=>{if(!user)return;if(!pushPosible){setAvisosListo(true);return;}(async()=>{
+    try{localStorage.removeItem('sdg_avisos_off');}catch(e){}
+    setAvisosOn(Notification.permission==='granted'&&await registrarSuscripcion());
+  })().catch(e=>{console.error('push',e);setAvisosOn(false);}).finally(()=>setAvisosListo(true));},[user]);
   async function activarAvisos(){
     if(!pushPosible){window.alert(esIOS?'En iPhone los avisos funcionan solo con la app instalada. Instalala desde "📲 Instalar app" y activalos desde ahí.':'Este navegador no permite avisos.');return;}
     if(await Notification.requestPermission()!=='granted'){showT('⚠ No diste permiso para los avisos. Podés darlo desde los ajustes del navegador.','warning');return;}
@@ -908,10 +912,43 @@ export function App(){
       setAvisosOn(true);showT('🔔 Avisos activados','success');
     }catch(e){showT('❌ No se pudieron activar los avisos','error');console.error('push',e);}
   }
-  async function desactivarAvisos(){
-    try{const sub=await suscripcionActual();if(sub){await db.from('push_suscripciones').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();}}catch(e){console.error('push',e);}
-    try{localStorage.setItem('sdg_avisos_off','1');}catch(e){}
-    setAvisosOn(false);showT('🔕 Avisos desactivados','success');
+  async function abrirAvisos(){
+    setShowAvisos(true);
+    const {data,error}=await db.from('avisos_preferencias').select('chat,menciones').eq('usuario_id',user.id).maybeSingle();
+    if(error){console.error('avisos_preferencias',error.message);return;}
+    setPrefAvisos(data||{chat:true,menciones:true});
+  }
+  async function cambiarPrefAviso(campo,valor){
+    const antes=prefAvisos,nuevo={...prefAvisos,[campo]:valor};setPrefAvisos(nuevo);
+    const {error}=await db.from('avisos_preferencias').upsert({usuario_id:user.id,...nuevo,actualizado_en:new Date().toISOString()},{onConflict:'usuario_id'});
+    if(error){setPrefAvisos(antes);showT('❌ No se pudo guardar','error');console.error('avisos_preferencias',error.message);}
+  }
+  // Campanita (D-034): los avisos importantes de los últimos 30 días, también para quien no dio permiso.
+  // "Visto" se guarda en el celular. Se consulta al entrar y al volver a la app (como mucho cada 10 minutos).
+  const [campana,setCampana]=useState([]);const [showCampana,setShowCampana]=useState(false);
+  const [campanaVisto,setCampanaVisto]=useState(()=>{try{return localStorage.getItem('sdg_campana_visto')||'';}catch(e){return '';}});
+  const campanaUlt=useRef(0);
+  async function cargarCampana(){
+    campanaUlt.current=Date.now();
+    const {data,error}=await db.from('avisos').select('id,tipo,titulo,cuerpo,creado_en').gte('creado_en',new Date(Date.now()-30*864e5).toISOString()).order('creado_en',{ascending:false}).limit(30);
+    if(error){console.error('avisos',error.message);return;}
+    setCampana(data||[]);
+  }
+  useEffect(()=>{if(!user?.id)return;cargarCampana();const alVolver=()=>{if(!document.hidden&&Date.now()-campanaUlt.current>600000)cargarCampana();};document.addEventListener('visibilitychange',alVolver);return()=>document.removeEventListener('visibilitychange',alVolver);},[user?.id]);
+  const campanaSinLeer=campana.filter(a=>a.creado_en>campanaVisto).length;
+  function abrirCampana(){
+    setShowCampana(true);
+    if(campana[0]){const v=campana[0].creado_en;setCampanaVisto(v);try{localStorage.setItem('sdg_campana_visto',v);}catch(e){}}
+  }
+  // Cartel fijo arriba mientras este celular no tenga los avisos (D-034).
+  function CartelAvisos(){
+    if(!avisosListo||avisosOn)return null;
+    let texto,boton=null;
+    if(pushPosible&&permisoAvisos==='denied')texto='Bloqueaste los avisos. Para no perderte ningún cierre, permitilos en los ajustes del navegador o del celular (Notificaciones → Señal de Gol).';
+    else if(pushPosible){texto='Activá los avisos para que no se te pase ningún cierre de fecha.';boton=h('button',{className:'cartel-avisos-btn',onClick:activarAvisos},'🔔 Activar');}
+    else if(esIOS&&!yaInstalada){texto='En iPhone los avisos llegan solo con la app instalada.';boton=h('button',{className:'cartel-avisos-btn',onClick:instalarApp},'📲 Instalar');}
+    else return null;
+    return h('div',{className:'cartel-avisos'},h('span',null,texto),boton);
   }
   async function enviarAvisoVip(){
     if(!avisoTxt.trim()){showT('⚠ Escribí el mensaje','warning');return;}
@@ -1137,6 +1174,7 @@ export function App(){
       h('div',{className:'logo-hdr',onClick:()=>setScreen('landing')},'⚽ Señal de Gol'),
       h('div',{className:'hdr-r'},
         isVip&&h('span',{className:'vip-bdg'},'👑 ADMIN'),
+        h('button',{className:'campana',title:'Avisos',onClick:abrirCampana},'🔔',campanaSinLeer>0&&h('span',{className:'campana-n'},campanaSinLeer>9?'9+':campanaSinLeer)),
         h('div',{className:'u-pill',onClick:()=>!isVip&&setShowPerf(true)},
           h(Avatar,{nombre:user.nombre,nreal:user.nombre_real,equipo:user.equipo_favorito,size:22}),
           h('span',null,user.nombre)
@@ -1155,6 +1193,7 @@ export function App(){
       )
     ),
 
+    h(CartelAvisos,null),
     h(ActiveGrupoBar,null),
 
     h('div',{className:'app-body'},
@@ -1168,7 +1207,7 @@ export function App(){
         !isVip&&h('div',{className:'sbit',onClick:()=>setShowPerf(true)},h('span',{className:'sbic'},'👤'),'Mi Perfil'),
         !isVip&&h('div',{className:'sbit',onClick:()=>setShowPass(true)},h('span',{className:'sbic'},'🔑'),'Contraseña'),
         !yaInstalada&&(instalable||esIOS)&&h('div',{className:'sbit',onClick:instalarApp},h('span',{className:'sbic'},'📲'),'Instalar app'),
-        h('div',{className:'sbit',onClick:avisosOn?desactivarAvisos:activarAvisos},h('span',{className:'sbic'},avisosOn?'🔕':'🔔'),avisosOn?'Desactivar avisos':'Activar avisos')
+        h('div',{className:'sbit',onClick:avisosOn?abrirAvisos:activarAvisos},h('span',{className:'sbic'},'🔔'),avisosOn?'Avisos':'Activar avisos')
       ),
 
       h('main',{className:'main-content'},
@@ -1835,6 +1874,32 @@ export function App(){
         h('label',{className:'mlbl'},'Nueva contraseña'),h('input',{type:'password',className:'mi',value:newP,placeholder:'Mínimo 6 caracteres',onChange:e=>{setNewP(e.target.value);setPassErr('');}}),
         h('label',{className:'mlbl'},'Repetir nueva contraseña'),h('input',{type:'password',className:'mi',value:newP2,placeholder:'Repetí la nueva',onChange:e=>{setNewP2(e.target.value);setPassErr('');},onKeyDown:e=>e.key==='Enter'&&changePassword()}),
         h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setShowPass(false);setOldP('');setNewP('');setNewP2('');setPassErr('');}},'Cancelar'),h('button',{className:'btn-g',onClick:changePassword},'Cambiar'))
+      )
+    ),
+
+    // Avisos: importantes (siempre) y opcionales (D-034)
+    showAvisos&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setShowAvisos(false);}},
+      h('div',{className:'mdl'},
+        h('h3',null,'🔔 Avisos'),
+        h('label',{className:'mlbl'},'Importantes (llegan siempre)'),
+        h('div',{className:'avisos-lista'},['⏰ Cierre de fecha (si te faltan pronósticos)','⚽ Fecha nueva para pronosticar','📣 Avisos del Admin VIP','⏰ Recordatorios de tu grupo'].map(t=>h('div',{key:t,className:'avisos-fila'},h('span',null,t),h('span',{className:'avisos-fijo'},'✓')))),
+        h('label',{className:'mlbl',style:{marginTop:12}},'Opcionales'),
+        h('div',{className:'avisos-lista'},[['chat','💬 Mensajes del chat'],['menciones','📣 Cuando te mencionan en el chat']].map(([k,t])=>h('label',{key:k,className:'avisos-fila',style:{cursor:'pointer'}},h('span',null,t),h('input',{type:'checkbox',className:'avisos-sw',checked:!!prefAvisos[k],onChange:e=>cambiarPrefAviso(k,e.target.checked)})))),
+        h('div',{style:{fontSize:12,color:'var(--tx3)',margin:'12px 0 4px',lineHeight:1.5}},'Los importantes también quedan en la campanita de arriba. Si no querés recibir ningún aviso, sacale el permiso a Señal de Gol en los ajustes del celular.'),
+        h('div',{className:'mda'},h('button',{className:'btn-g',onClick:()=>setShowAvisos(false)},'Listo'))
+      )
+    ),
+
+    // Campanita (D-034)
+    showCampana&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setShowCampana(false);}},
+      h('div',{className:'mdl'},
+        h('h3',null,'🔔 Avisos'),
+        campana.length===0?h('div',{className:'empty',style:{padding:'18px 0'}},'No hay avisos en los últimos 30 días.')
+        :h('div',{className:'avisos-lista'},campana.map(a=>h('div',{key:a.id,className:'campana-item'},
+          h('div',{className:'campana-tit'},a.titulo),
+          h('div',{className:'campana-txt'},a.cuerpo),
+          h('div',{className:'campana-fecha'},new Date(a.creado_en).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))))),
+        h('div',{className:'mda',style:{marginTop:12}},h('button',{className:'btn-g',onClick:()=>setShowCampana(false)},'Cerrar'))
       )
     ),
 

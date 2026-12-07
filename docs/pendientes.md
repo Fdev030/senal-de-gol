@@ -60,6 +60,11 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       Que el papá de Franco confirme las reglas que se escribieron sin estar definidas: vale el tiempo reglamentario
       (sin alargue ni penales) y "ante cualquier duda decide el Admin VIP".
 
+### 2b. Avisos (D-034)
+- [ ] **Importantes que no se apagan, cartel y campanita:** hechos y probados en localhost el 2026-12-06. Falta: función
+      `avisos-push` en pruebas y prueba en el celular (Franco); en producción `sql/41` y la función, junto con el push.
+      Cuando ande, decidir con el papá de Franco si se saca el mail y el WhatsApp del chat (`aviso-chat`).
+
 ### 3b. Ingresos (D-031, plan completo en `docs/plan-ingresos.md`)
 - [ ] **Fase 0 — Base:** números de uso en el panel del VIP y términos y condiciones hechos el 2026-12-06 (D-032; falta
       `sql/39` y `sql/40` en producción y el push). Límites gratis medidos (`docs/limites-gratis.md`). Falta: consulta de monotributo (Franco).

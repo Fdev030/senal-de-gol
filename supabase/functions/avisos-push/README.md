@@ -14,6 +14,11 @@ Manda los avisos al celular (Web Push):
 Solo reciben quienes tocaron "🔔 Activar avisos" en el menú (tabla `push_suscripciones`; en iPhone, con la app
 instalada). Los avisos de cierre y de fecha nueva se anotan en `avisos_enviados` para no repetirse.
 
+**Importantes y opcionales (D-034, `sql/41-avisos-importantes.sql`):** cierre, fecha nueva, recordatorio y aviso manual
+son importantes: llegan siempre a quien dio permiso y además se guardan en la tabla `avisos` (la campanita de la app,
+30 días; los recordatorios de un grupo solo los ven sus miembros). Chat y menciones son opcionales: no les llegan a
+quienes los apagaron en `avisos_preferencias`.
+
 ## Despliegue (primero en pruebas, después en producción)
 
 Las claves están en `~/Proyectos/senal-de-gol-claves-avisos.txt` (fuera del repositorio; no subirlas a git).
