@@ -4,7 +4,13 @@
 
 ## Historial
 
-### 2026-12-07 — Grupos Pro (D-037), sin subir
+### 2026-12-07 — En producción: grupos Pro, precios y cafecito
+- **Responsable:** Claude Code (precios investigados, empresas.html y push); Franco (`sql/43` y función `tabla-publica`
+  en producción, prueba en localhost)
+- **Hecho:** empresas.html con precios por temporada y 20% de lanzamiento (ver `docs/plan-ingresos.md`) y botón de
+  WhatsApp. Un push con grupos Pro y cafecito a la vista, APP_VERSION 2026120702.
+
+### 2026-12-07 — Grupos Pro (D-037)
 - **Responsable:** Claude Code (SQL en pruebas, página y función); Franco (pruebas en localhost, SQL y función en producción)
 - **Hecho:** `sql/43-grupos-pro.sql` (corrido en pruebas con psql), `js/grupos-pro.js`, `empresas.html`, cambios en
   `js/app.js`, `js/tabla-publica.js`, la función `tabla-publica` y `css/estilos.css`. El "Grupo de prueba" quedó Pro hasta

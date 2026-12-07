@@ -6,6 +6,7 @@
 <title>Prode para empresas, clubes y escuelas · Señal de Gol</title>
 <meta name="description" content="Armá el prode de tu empresa, club o escuela en Señal de Gol: con tu logo y tus colores, los torneos que elijas y la tabla para compartir.">
 <link rel="icon" type="image/png" sizes="32x32" href="/iconos/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/estilos.css">
 <style>
   .priv{max-width:720px;margin:0 auto;padding:20px 14px 40px;position:relative;z-index:1;}
@@ -23,6 +24,17 @@
   .emp-item span{font-size:13px;color:var(--tx2);}
   .emp-cta{background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:16px;margin-top:20px;text-align:center;}
   .emp-cta p{margin-bottom:10px;}
+  .emp-cta .btn-g{margin:4px;}
+  .emp-precios{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0 6px;}
+  .emp-plan{border:2px solid var(--bd);border-radius:12px;padding:14px;text-align:center;}
+  .emp-plan.dest{border-color:var(--ac);box-shadow:0 2px 12px rgba(26,122,60,.18);}
+  .emp-plan-n{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1.5px;color:var(--ac);}
+  .emp-plan-j{font-size:13px;color:var(--tx2);font-weight:600;}
+  .emp-plan-antes{font-size:13px;color:var(--tx3);text-decoration:line-through;margin-top:8px;}
+  .emp-plan-p{font-size:26px;font-weight:800;color:var(--tx);line-height:1.1;}
+  .emp-plan-p small{display:block;font-size:12px;font-weight:600;color:var(--tx3);}
+  .emp-promo{display:inline-block;background:#fef3c7;border:1px solid #f6c445;color:#7a5200;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;}
+  .btn-wa{background:#25d366 !important;border-color:#25d366 !important;color:#fff !important;}
 </style>
 </head>
 <body>
@@ -49,6 +61,19 @@
       <li>Cuando termina, el grupo sigue andando como uno gratis, con toda su historia.</li>
     </ul>
 
+    <h2>Precios por temporada</h2>
+    <p>La temporada es todo el año: Apertura, Clausura y las copas que elijas.</p>
+    <p><span class="emp-promo">🎉 Lanzamiento: 20% de descuento para los primeros grupos</span></p>
+    <div class="emp-precios">
+      <div class="emp-plan"><div class="emp-plan-n">Chico</div><div class="emp-plan-j">hasta 30 jugadores</div>
+        <div class="emp-plan-antes">$60.000</div><div class="emp-plan-p">$48.000 <small>por temporada</small></div></div>
+      <div class="emp-plan dest"><div class="emp-plan-n">Mediano</div><div class="emp-plan-j">hasta 100 jugadores</div>
+        <div class="emp-plan-antes">$150.000</div><div class="emp-plan-p">$120.000 <small>por temporada</small></div></div>
+      <div class="emp-plan"><div class="emp-plan-n">Grande</div><div class="emp-plan-j">más de 100 jugadores</div>
+        <div class="emp-plan-antes">desde $300.000</div><div class="emp-plan-p">desde $240.000 <small>por temporada</small></div></div>
+    </div>
+    <p><small>Precios finales en pesos argentinos. Pago único por temporada.</small></p>
+
     <h2>Importante</h2>
     <ul>
       <li>Es un prode: <b>no es un juego de apuestas</b>. Nadie paga por jugar y Señal de Gol no maneja dinero de los
@@ -58,7 +83,8 @@
     </ul>
 
     <div class="emp-cta">
-      <p><b>¿Querés el prode para tu gente?</b><br>Escribinos y te contamos el precio por temporada.</p>
+      <p><b>¿Querés el prode para tu gente?</b><br>Escribinos y lo dejamos andando.</p>
+      <a href="https://wa.me/5491134755420?text=Hola%2C%20quiero%20un%20grupo%20Pro%20en%20Se%C3%B1al%20de%20Gol" target="_blank" rel="noopener" class="btn-g btn-wa" style="text-decoration:none;display:inline-block">💬 WhatsApp</a>
       <a href="mailto:senaldegol@gmail.com?subject=Grupo%20Pro%20en%20Se%C3%B1al%20de%20Gol" class="btn-g" style="text-decoration:none;display:inline-block">✉ senaldegol@gmail.com</a>
     </div>
 

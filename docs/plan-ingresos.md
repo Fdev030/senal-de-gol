@@ -88,6 +88,11 @@ bien, y el producto casi está: grupos, tabla pública, premios y chat.
   Página `public/empresas.html` explicando el servicio, con botón de contacto (mail o WhatsApp).
 - **Venta:** a mano al principio, por contacto directo (conocidos, clubes de barrio, empresas de la zona).
 - **Esfuerzo:** mediano–grande.
+- **Precios (2026-12-07, en `empresas.html`):** por temporada (todo el año), finales en pesos: Chico hasta 30 jugadores
+  $60.000, Mediano hasta 100 $150.000, Grande más de 100 desde $300.000; 20% de descuento de lanzamiento ($48.000,
+  $120.000, desde $240.000). Referencias del mercado: gratis con logo (ProdeLibre, 365Scores), elprode.ar $28.000–40.000,
+  Puntero hasta $300.000 por torneo para 100, Prodear $380.000 por 50. Revisar cada 6 meses por la inflación.
+  Contacto: WhatsApp de Franco y senaldegol@gmail.com.
 
 ## Fase 4 — Premium para jugadores
 **Qué es:** suscripción por temporada para quien quiera más. Va al final porque necesita cobro automático y mucha gente.
