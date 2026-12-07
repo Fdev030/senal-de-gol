@@ -128,3 +128,10 @@ Cuando haya mucho tráfico. Pocos avisos (uno en la tabla, ninguno al pronostica
 ## Pendiente de Franco
 - Precios del grupo Pro y del premium (más adelante).
 - Monotributo: hablar con un contador antes del primer cobro (preguntas en la fase 0 de abajo).
+- Investigado el 2026-12-07 (a confirmar con el contador): cobrar de forma habitual (sponsors, grupos Pro, premium y,
+  según el Consejo Profesional de Ciencias Económicas, también los aportes periódicos de Cafecito) obliga a inscribirse en ARCA; el monotributo es la
+  opción simple. Categoría A en diciembre de 2026: ~$49.500 por mes, facturación de hasta ~$12 millones por año, sin
+  contar Ingresos Brutos. Las empresas van a pedir factura. Mercado Pago: una persona física con CUIT activo puede
+  cobrar (Checkout Pro pide habilitar la cuenta de vendedor), pero ARCA cruza los cobros de las billeteras con lo
+  facturado (sistema MOREO, recategoriza o excluye de oficio): no mezclar lo personal con lo de Señal de Gol.
+  Inscribirse antes de la primera venta Pro o de sponsor; el premium (fase 4) lo necesita sí o sí.
