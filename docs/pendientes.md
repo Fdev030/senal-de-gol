@@ -61,13 +61,12 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       (sin alargue ni penales) y "ante cualquier duda decide el Admin VIP".
 
 ### 2b. Avisos (D-034)
-- [ ] **Importantes que no se apagan, cartel y campanita:** hechos y probados por Franco en pruebas el 2026-12-06
-      (también borrar avisos). Falta: `sql/41` en producción junto con el push (la función ya está en producción).
+- [x] **Importantes que no se apagan, cartel y campanita:** en producción desde el 2026-12-06 (también borrar avisos).
       Cuando ande, decidir con el papá de Franco si se saca el mail y el WhatsApp del chat (`aviso-chat`).
 
 ### 3b. Ingresos (D-031, plan completo en `docs/plan-ingresos.md`)
-- [ ] **Fase 0 — Base:** números de uso en el panel del VIP y términos y condiciones hechos el 2026-12-06 (D-032; falta
-      `sql/39` y `sql/40` en producción y el push). Límites gratis medidos (`docs/limites-gratis.md`). Falta: consulta de monotributo (Franco).
+- [ ] **Fase 0 — Base:** números de uso en el panel del VIP y términos y condiciones hechos el 2026-12-06 (D-032; en
+      producción desde el mismo día). Límites gratis medidos (`docs/limites-gratis.md`). Falta: consulta de monotributo (Franco).
 - [ ] **Antes del lanzamiento, por los límites gratis** (`docs/limites-gratis.md`): chat sin mail ni WhatsApp por mensaje
       (EmailJS se agota y nadie podría recuperar la clave; **lo decide Franco con su papá**) y menos pedidos a Netlify
       (o pasar a Cloudflare Pages, **junto con el dominio**). Hechos el 2026-12-06 (D-033): pausar consultas con la app

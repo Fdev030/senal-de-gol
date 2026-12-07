@@ -4,6 +4,15 @@
 
 ## Historial
 
+### 2026-12-06 — En producción: Fase 0 de ingresos, menos consumo y avisos importantes con campanita
+- **Responsable:** Claude Code (copia, SQL con psql y push); Franco (función `avisos-push` en producción)
+- **Hecho:** copia de producción `2026-12-06_2153`; `sql/39`, `sql/40` y `sql/41` corridos en producción; un solo push
+  de 7 commits (D-032, D-033, D-034) con APP_VERSION 2026120602.
+- **Verificación:** SQL 39: función guardada (el `ROLLBACK` del final es la verificación del archivo). SQL 40:
+  `visitas_dia` con RLS y las dos funciones creadas. SQL 41: las dos tablas con RLS y sus 4 políticas. Netlify publicó
+  2026120602; `app.js` (con el cartel y la campanita), `numeros.js`, `terminos.html` y `estilos.css` responden 200.
+- **Falta:** avisarles a los usuarios del cambio de avisos y que el papá de Franco tenga los avisos en su celular.
+
 ### 2026-12-06 — Avisos importantes, cartel para activarlos y campanita (D-034, sin subir)
 - **Responsable:** Claude Code
 - **Hecho:** `sql/41` (tablas `avisos` y `avisos_preferencias`); función `avisos-push`: los importantes (cierre, fecha
