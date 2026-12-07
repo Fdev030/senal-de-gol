@@ -26,14 +26,17 @@ Vale el resultado al final del **tiempo reglamentario** (90 minutos más el adic
 - Si cuando cierra la fecha te falta cargar algún partido, la página te pone **resultados al azar** (de 0 a 4 goles por equipo) en los que te faltan. Eso es un **random** 🎲.
 - Tenés **3 randoms por torneo en cada temporada**. Se gasta uno por fecha, aunque te falte un solo partido.
 - Cuando se te terminan los 3, los partidos que no cargues quedan **sin puntos** (✗ sin pts) hasta la temporada siguiente.
+- Los randoms solo se usan en los **torneos que jugás**: si en un torneo nunca cargaste un pronóstico, ahí no se te completa nada al azar.
 - Los randoms disponibles aparecen arriba de los partidos (🎲 autos disponibles).
 - La cuenta es independiente en cada tabla: el **Admin VIP** renueva los randoms de la tabla general, y el **admin de cada grupo** los de su grupo. Por eso una fecha al azar puede sumar en la tabla de un grupo y no en la general.
 
-## 4. Tablas y estadísticas
+## 4. Tablas, estadísticas y En vivo
 
 - **Estadísticas:** la tabla de posiciones, con puntos, aciertos de partido y resultados exactos. Se puede ver por torneo, por fecha, de todos o de un grupo. A igualdad de puntos, se comparte el puesto.
 - **Comparativa:** los pronósticos de todos en una fecha, partido por partido (después del cierre).
 - **Campeones:** el podio de cada temporada, que registra el Admin VIP, y el **🏛️ Salón de la fama**, con los títulos y podios de cada jugador.
+- **🔴 En vivo:** los partidos cargados de ayer, hoy y mañana, con el resultado y el minuto mientras se juegan, y cómo va quedando la tabla del día (📈 Así va el día). Es solo para seguirlos: los puntos se calculan con el resultado oficial que carga el Admin VIP, al final del tiempo reglamentario.
+- **Tarjeta de jugador:** tocando el nombre de alguien (en Estadísticas, Comparativa, el chat o el Salón de la fama) ves su apodo, su equipo, su estado, su puesto, su efectividad y sus títulos. Su nombre real solo aparece si están en un mismo grupo.
 
 ## 5. Grupos
 
@@ -44,6 +47,7 @@ Vale el resultado al final del **tiempo reglamentario** (90 minutos más el adic
 - renovar los randoms del grupo;
 - activar una **🌐 tabla pública**: un link para compartir la tabla del grupo con quien quiera, sin que tenga que entrar a la página (muestra los apodos, no los nombres reales);
 - cargar los **🏆 premios** del grupo (por ejemplo "1° se lleva el asado"), que los miembros ven en Estadísticas.
+- Los premios **no pueden ser dinero**: la página no acepta montos, símbolos de moneda ni palabras como "pesos" o "plata" (sí "medalla de plata").
 - **Señal de Gol no cobra, no maneja dinero ni entrega premios.** Lo que acuerde cada grupo es entre sus miembros.
 
 ## 6. Chat
@@ -56,23 +60,34 @@ Vale el resultado al final del **tiempo reglamentario** (90 minutos más el adic
 
 ## 7. Avisos al celular
 
-Tocá **🔔 Activar avisos** en el menú para recibir:
+Tocá **🔔 Activar avisos** en el menú (o en el cartel de arriba) y dale permiso a la página. Hay dos tipos:
 
-- ⏰ un aviso **una hora antes del cierre** de cada fecha, si te falta cargar algo;
-- ⚽ un aviso cuando hay una **fecha nueva** para pronosticar;
-- 💬 avisos del **chat** y cuando te **mencionan**;
-- 📣 los avisos del Admin VIP.
+- **Importantes**, que llegan siempre:
+- ⏰ el **cierre de cada fecha**, una hora antes, si te falta cargar algo;
+- ⚽ cuando hay una **fecha nueva** para pronosticar;
+- 📣 los avisos del Admin VIP;
+- ⏰ los recordatorios para que cargues tus pronósticos.
+- **Opcionales**, que podés apagar en **🔔 Avisos**: 💬 los mensajes del chat y 📣 cuando te mencionan.
+
+Si no querés recibir ningún aviso, sacale el permiso a la página en la configuración del celular.
+
+Los importantes también quedan en la **campanita** de arriba durante 30 días, así no te perdés nada aunque no tengas los avisos activados.
 
 En iPhone, primero tenés que instalar la app (**📲 Instalar app**) y activar los avisos desde ahí.
 
 ## 8. Tu cuenta
 
-- En **👤 Mi Perfil** podés cambiar tu usuario, tu nombre y tu equipo favorito, y en **🔑 Contraseña**, tu contraseña.
+- En **👤 Mi Perfil** podés cambiar tu usuario, tu nombre, tu equipo favorito y tu **estado** (una frase corta que ven los demás en tu tarjeta), y en **🔑 Contraseña**, tu contraseña. El Admin VIP puede borrar un estado que no respete las reglas.
 - Si olvidaste la contraseña, tocá **¿Olvidaste tu contraseña?** al entrar y te llega un mail para elegir una nueva.
 - Podés **borrar tu cuenta** desde Mi Perfil. Tus pronósticos quedan, pero anónimos, para no cambiar las tablas de los demás.
-- Más información en la **Política de privacidad** (link en Mi Perfil y en la portada). Consultas: senaldegol@gmail.com
+- Más información en la **Política de privacidad** y en los **Términos y condiciones** (links en Mi Perfil y en la portada). Consultas: senaldegol@gmail.com
 
-## 9. El Admin VIP
+## 9. Sponsors y cafecito
+
+- Algunas pantallas pueden mostrar un **sponsor**, siempre marcado como "Sponsor". Nunca aparece mientras pronosticás, y nunca hay sponsors de apuestas.
+- Si te gusta Señal de Gol, podés bancarla con un **☕ cafecito** desde el menú. Es voluntario: no da puntos ni ninguna ventaja en el prode.
+
+## 10. El Admin VIP
 
 El Admin VIP carga los torneos, las fechas, los partidos, los horarios de cierre y los resultados. Si hay un error en un resultado o un partido suspendido, lo corrige él y las tablas se actualizan solas.
 

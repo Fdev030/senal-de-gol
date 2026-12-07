@@ -60,7 +60,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       Que el papá de Franco confirme las reglas que se escribieron sin estar definidas: vale el tiempo reglamentario
       (sin alargue ni penales) y "ante cualquier duda decide el Admin VIP".
 
-- [ ] **Actualizar el reglamento** con todo lo nuevo (pedido de Franco el 2026-12-07): hacerlo después del próximo push.
+- [ ] **Actualizar el reglamento** con todo lo nuevo: texto listo en `docs/reglamento.md` (2026-12-07); falta que Franco lo pegue en la página (📋 Reglamento → Editar).
 
 ### 2b. Avisos (D-034)
 - [x] **Importantes que no se apagan, cartel y campanita:** en producción desde el 2026-12-06 (también borrar avisos).
