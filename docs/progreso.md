@@ -4,6 +4,14 @@
 
 ## Historial
 
+### 2026-12-07 — Cafecito más a la vista, sin subir
+- **Responsable:** Claude Code; Franco (pedido: "quedó medio oculto")
+- **Hecho:** botón naranja "☕ Cafecito" en el encabezado, al lado de la campanita (en el celular, solo la taza); en el
+  menú lateral sube debajo de las secciones, destacado; en la barra de arriba del celular, después de las secciones.
+  Se mantienen el link del perfil y el mensaje en la fecha cerrada. En pantallas de hasta 420 px el encabezado se
+  achica y, hasta 380 px, el usuario muestra solo su escudo, para que entre todo.
+- **Verificación:** captura de Firefox sin ventana del encabezado a 320, 360, 400 y 1000 px; Franco lo vio en localhost y anda.
+
 ### 2026-12-07 — Escudos de Europa y Mundial de Clubes
 - **Responsable:** Claude Code (escudos y función); Franco (Cloudinary, función en pruebas, prueba en localhost)
 - **Hecho:** `TEAM_ASSETS` suma Mundial de Clubes, Champions, Premier, La Liga, Serie A, Bundesliga y Ligue 1, con

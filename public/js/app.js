@@ -1199,6 +1199,7 @@ export function App(){
       h('div',{className:'logo-hdr',onClick:()=>setScreen('landing')},'⚽ Señal de Gol'),
       h('div',{className:'hdr-r'},
         isVip&&h('span',{className:'vip-bdg'},'👑 ADMIN'),
+        CAFECITO_URL&&h('a',{className:'cafe-hdr',href:CAFECITO_URL,target:'_blank',rel:'noopener',title:'Invitame un cafecito'},'☕',h('span',{className:'cafe-hdr-t'},'Cafecito')),
         h('button',{className:'campana',title:'Avisos',onClick:abrirCampana},'🔔',campanaSinLeer>0&&h('span',{className:'campana-n'},campanaSinLeer>9?'9+':campanaSinLeer)),
         h('div',{className:'u-pill',onClick:()=>!isVip&&setShowPerf(true)},
           h(Avatar,{nombre:user.nombre,nreal:user.nombre_real,equipo:user.equipo_favorito,size:22}),
@@ -1211,7 +1212,7 @@ export function App(){
     h('div',{className:'mobile-nav'},
       h('div',{className:'mn-inner'},
         mobileItems.map((it,i)=>{
-          if(it==='sep')return h('div',{key:'s'+i,className:'mn-sep'});
+          if(it==='sep')return h(React.Fragment,{key:'s'+i},CAFECITO_URL&&h('a',{className:'mn-btn cafe-mn',href:CAFECITO_URL,target:'_blank',rel:'noopener'},'☕ Cafecito'),h('div',{className:'mn-sep'}));
           if(it.torneo)return h('button',{key:it.id,className:`mn-btn${curT?.id===it.torneo.id&&['prode','compare','vip'].includes(page)?' on':''}`,onClick:()=>{setCurT(it.torneo);setCurF(1);setPage(isVip?'vip':'prode');}},`${it.ic} ${it.lb}`);
           return h('button',{key:it.id,className:`mn-btn${it.vip?' von':''} ${page===it.id?' on':''}`,onClick:()=>setPage(it.id)},`${it.ic} ${it.lb}`);
         })
@@ -1225,6 +1226,7 @@ export function App(){
       h('nav',{className:'sidebar'},
         h('div',{className:'sblbl'},'Navegación'),
         sbItems.map(it=>h('div',{key:it.id,className:`sbit${page===it.id?' on':''}`,onClick:()=>setPage(it.id)},h('span',{className:'sbic'},it.ic),it.lb,it.id==='chat'&&Object.values(unreadCounts).reduce((a,b)=>a+b,0)>0&&h('span',{className:'chat-badge'},Object.values(unreadCounts).reduce((a,b)=>a+b,0)))),
+        CAFECITO_URL&&h('a',{className:'sbit cafe-sb',href:CAFECITO_URL,target:'_blank',rel:'noopener'},h('span',{className:'sbic'},'☕'),'Invitame un cafecito'),
         isVip&&h('div',null,h('hr',{className:'sbdiv'}),h('div',{className:'sblbl vip-l'},'👑 Admin'),h('div',{className:`sbit von${page==='vip'?' on':''}`,onClick:()=>setPage('vip')},h('span',{className:'sbic'},'⚙️'),'Panel Admin'),h('div',{className:`sbit von${page==='admin_users'?' on':''}`,onClick:()=>setPage('admin_users')},h('span',{className:'sbic'},'👤'),'Ver Usuarios'),h('div',{className:`sbit von${page==='admin_grupos'?' on':''}`,onClick:()=>setPage('admin_grupos')},h('span',{className:'sbic'},'👥'),'Ver Grupos'),h('div',{className:`sbit von${page==='numeros'?' on':''}`,onClick:()=>setPage('numeros')},h('span',{className:'sbic'},'📊'),'Números'),h('div',{className:`sbit von${page==='sponsors'?' on':''}`,onClick:()=>setPage('sponsors')},h('span',{className:'sbic'},'🤝'),'Sponsors')),
         h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Torneos'),
         (isVip?torneos:torneos.filter(t=>t.visible!==false)).map(t=>h('div',{key:t.id,className:`sbit${curT?.id===t.id&&['prode','compare','vip'].includes(page)?' on':''}`,onClick:()=>{setCurT(t);setCurF(1);setPage(isVip?'vip':'prode');}},h('span',{className:'sbic'},h(TorneoIcon,{icono:t.icono,size:15})),h('span',{style:{fontSize:10,lineHeight:1.2}},t.nombre))),
@@ -1232,7 +1234,6 @@ export function App(){
         !isVip&&h('div',{className:'sbit',onClick:()=>setShowPerf(true)},h('span',{className:'sbic'},'👤'),'Mi Perfil'),
         !isVip&&h('div',{className:'sbit',onClick:()=>setShowPass(true)},h('span',{className:'sbic'},'🔑'),'Contraseña'),
         !yaInstalada&&(instalable||esIOS)&&h('div',{className:'sbit',onClick:instalarApp},h('span',{className:'sbic'},'📲'),'Instalar app'),
-        CAFECITO_URL&&h('a',{className:'sbit',href:CAFECITO_URL,target:'_blank',rel:'noopener',style:{textDecoration:'none'}},h('span',{className:'sbic'},'☕'),'Invitame un cafecito'),
         h('div',{className:'sbit',onClick:avisosOn?abrirAvisos:activarAvisos},h('span',{className:'sbic'},'🔔'),avisosOn?'Avisos':'Activar avisos')
       ),
 
