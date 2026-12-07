@@ -23,7 +23,11 @@
   públicas; quitar anda; los triggers mandan las llamadas a avisos-push (3 en cola). En Firefox: "🙋 1" en la tarjeta,
   pedido enviado desde Miembros, y el sponsor aprobado en Estadísticas del grupo Pro. Quedan en pruebas el pedido de
   "Parrilla Don José" y el de FrancoPrueba para entrar, para probar aprobar y aceptar.
-- **No probado:** que el aviso llegue al celular (falta publicar `avisos-push` nueva) y el panel 🤝 Sponsors en pantalla.
+- **Producción (Franco, 2026-12-07):** `sql/45` y las funciones `avisos-push` y `tabla-publica` en las dos bases.
+  Verificado: en producción existen las columnas nuevas y `precio_sponsor_grupo` = 12000, y `pedir_sponsor_grupo`
+  rechaza a quien no tiene sesión; en pruebas, un pedido para entrar disparó `avisos-push` → 2 avisos enviados a
+  Prueba1 (sin errores), y `tabla-publica` devuelve el sponsor aprobado del grupo.
+- **No probado:** el panel 🤝 Sponsors en pantalla (lo prueba Franco como VIP).
 
 ### 2026-12-07 — Términos y reglamento con el premium; precio investigado
 - **Responsable:** Claude Code; Franco corrió `sql/44` en producción.
