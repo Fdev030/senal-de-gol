@@ -17,8 +17,13 @@
   con una suscripción simulada desaparece el cartel, el menú dice "🔔 Avisos" y apagar el chat guarda `chat=false`.
   Capturas en compu y celular. Datos de prueba borrados. Firefox sin ventana no puede suscribirse de verdad (AbortError
   del servicio de Mozilla), así que el aviso real al celular falta probarlo.
-- **Pendiente:** Franco: función `avisos-push` nueva en pruebas y prueba en el celular (aviso manual → campanita;
-  apagar chat → no llega). Después, en producción: `sql/39`, `sql/40`, `sql/41`, la función y un solo push.
+- **Prueba de Franco (mismo día, Firefox de la notebook contra pruebas):** con el chat apagado, un mensaje del Grupo de
+  prueba no se mandó (`intentos: 0`), la mención `@Prueba1` sí llegó y el aviso manual llegó y quedó en la campanita.
+  La función nueva quedó también en producción por error; no afecta nada hasta correr `sql/41` (sin las tablas, el
+  filtro no filtra y la campanita no guarda). Los usuarios ya no tienen TRUNCATE ni otros permisos sobre `avisos`.
+- **Después:** borrar avisos de la campanita (✕ por aviso y "Borrar todos"; se esconden en ese celular). Probado en
+  Firefox sin ventana: borrar uno, sigue borrado al recargar, el número no los cuenta, "Borrar todos" deja la lista vacía.
+- **Pendiente:** en producción `sql/39`, `sql/40` y `sql/41` y un solo push (la función ya está).
 
 ### 2026-12-06 — Menos consumo de los planes gratis: consultas en pausa y usuarios a pedido (D-033, sin subir)
 - **Responsable:** Claude Code

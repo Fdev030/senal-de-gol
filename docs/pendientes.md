@@ -61,8 +61,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       (sin alargue ni penales) y "ante cualquier duda decide el Admin VIP".
 
 ### 2b. Avisos (D-034)
-- [ ] **Importantes que no se apagan, cartel y campanita:** hechos y probados en localhost el 2026-12-06. Falta: función
-      `avisos-push` en pruebas y prueba en el celular (Franco); en producción `sql/41` y la función, junto con el push.
+- [ ] **Importantes que no se apagan, cartel y campanita:** hechos y probados por Franco en pruebas el 2026-12-06
+      (también borrar avisos). Falta: `sql/41` en producción junto con el push (la función ya está en producción).
       Cuando ande, decidir con el papá de Franco si se saca el mail y el WhatsApp del chat (`aviso-chat`).
 
 ### 3b. Ingresos (D-031, plan completo en `docs/plan-ingresos.md`)

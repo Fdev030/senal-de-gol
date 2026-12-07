@@ -372,4 +372,5 @@
   aviso y no por usuario; "visto" en el celular), para que los vea quien no dio permiso.
 - **Consecuencias:** la campanita se consulta al entrar y al volver a la app (como mucho cada 10 minutos). El aviso de
   cierre en la campanita es general ("revisá que tengas todo cargado"); al celular sigue llegando solo a quien le faltan
-  pronósticos.
+  pronósticos. Cada aviso se puede borrar (✕ o "Borrar todos", pedido de Franco): se esconde solo en ese celular
+  (`sdg_campana_borrados` en el navegador), porque la fila es compartida; igual se borran solos a los 30 días.

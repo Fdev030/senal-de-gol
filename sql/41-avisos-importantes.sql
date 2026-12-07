@@ -42,7 +42,7 @@ drop policy if exists avisos_ver on public.avisos;
 create policy avisos_ver on public.avisos for select to authenticated
   using (grupo_id is null or es_miembro(grupo_id) or es_admin());
 revoke all on public.avisos from anon;
-revoke insert, update, delete on public.avisos from authenticated;
+revoke all on public.avisos from authenticated;
 grant select on public.avisos to authenticated;
 
 commit;

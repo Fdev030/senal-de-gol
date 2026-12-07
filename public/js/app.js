@@ -928,14 +928,21 @@ export function App(){
   const [campana,setCampana]=useState([]);const [showCampana,setShowCampana]=useState(false);
   const [campanaVisto,setCampanaVisto]=useState(()=>{try{return localStorage.getItem('sdg_campana_visto')||'';}catch(e){return '';}});
   const campanaUlt=useRef(0);
+  // Borrar un aviso lo esconde solo en este celular (la fila es compartida). Se guardan los ids escondidos.
+  const [campanaBorrados,setCampanaBorrados]=useState(()=>{try{return JSON.parse(localStorage.getItem('sdg_campana_borrados')||'[]');}catch(e){return [];}});
+  function guardarBorrados(ids){setCampanaBorrados(ids);try{localStorage.setItem('sdg_campana_borrados',JSON.stringify(ids));}catch(e){}}
+  const campanaVisible=campana.filter(a=>!campanaBorrados.includes(a.id));
   async function cargarCampana(){
     campanaUlt.current=Date.now();
     const {data,error}=await db.from('avisos').select('id,tipo,titulo,cuerpo,creado_en').gte('creado_en',new Date(Date.now()-30*864e5).toISOString()).order('creado_en',{ascending:false}).limit(30);
     if(error){console.error('avisos',error.message);return;}
     setCampana(data||[]);
+    // Los avisos de más de 30 días ya no vienen: se olvidan sus ids para que la lista no crezca.
+    const ids=new Set((data||[]).map(a=>a.id));
+    setCampanaBorrados(prev=>{const quedan=prev.filter(id=>ids.has(id));if(quedan.length!==prev.length)try{localStorage.setItem('sdg_campana_borrados',JSON.stringify(quedan));}catch(e){}return quedan;});
   }
   useEffect(()=>{if(!user?.id)return;cargarCampana();const alVolver=()=>{if(!document.hidden&&Date.now()-campanaUlt.current>600000)cargarCampana();};document.addEventListener('visibilitychange',alVolver);return()=>document.removeEventListener('visibilitychange',alVolver);},[user?.id]);
-  const campanaSinLeer=campana.filter(a=>a.creado_en>campanaVisto).length;
+  const campanaSinLeer=campanaVisible.filter(a=>a.creado_en>campanaVisto).length;
   function abrirCampana(){
     setShowCampana(true);
     if(campana[0]){const v=campana[0].creado_en;setCampanaVisto(v);try{localStorage.setItem('sdg_campana_visto',v);}catch(e){}}
@@ -1894,12 +1901,16 @@ export function App(){
     showCampana&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setShowCampana(false);}},
       h('div',{className:'mdl'},
         h('h3',null,'🔔 Avisos'),
-        campana.length===0?h('div',{className:'empty',style:{padding:'18px 0'}},'No hay avisos en los últimos 30 días.')
-        :h('div',{className:'avisos-lista'},campana.map(a=>h('div',{key:a.id,className:'campana-item'},
+        campanaVisible.length===0?h('div',{className:'empty',style:{padding:'18px 0'}},'No tenés avisos.')
+        :h('div',{className:'avisos-lista'},campanaVisible.map(a=>h('div',{key:a.id,className:'campana-item'},
+          h('button',{className:'campana-x',title:'Borrar',onClick:()=>guardarBorrados([...campanaBorrados,a.id])},'✕'),
           h('div',{className:'campana-tit'},a.titulo),
           h('div',{className:'campana-txt'},a.cuerpo),
           h('div',{className:'campana-fecha'},new Date(a.creado_en).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))))),
-        h('div',{className:'mda',style:{marginTop:12}},h('button',{className:'btn-g',onClick:()=>setShowCampana(false)},'Cerrar'))
+        h('div',{style:{fontSize:11,color:'var(--tx3)',marginTop:10}},'Los avisos se borran solos a los 30 días.'),
+        h('div',{className:'mda',style:{marginTop:8}},
+          campanaVisible.length>0&&h('button',{className:'btn-c',onClick:()=>guardarBorrados([...campanaBorrados,...campanaVisible.map(a=>a.id)])},'Borrar todos'),
+          h('button',{className:'btn-g',onClick:()=>setShowCampana(false)},'Cerrar'))
       )
     ),
 
