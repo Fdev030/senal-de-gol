@@ -10,7 +10,10 @@
   avisos), informe del sponsor con "llegó en N avisos" y texto del panel; reglamento (sección 9).
 - **Verificado:** sql/46 en pruebas; `sponsor_sumar_avisos` suma (3 + 2 = 5) y un jugador no puede llamarla; la
   elección probada en node con los casos fecha, torneo, general y sin sponsor; sintaxis de la función.
-- **No probado:** un aviso de cierre real con sponsor (hace falta la función publicada y una fecha que cierre).
+- **Producción (Franco, 2026-12-07):** `sql/46` y `avisos-push` publicada. Verificado: `sponsor_sumar_avisos` existe en
+  producción y no la puede llamar nadie sin service role; en pruebas, la revisión cada 10 minutos sigue respondiendo
+  bien con la función nueva (sin errores).
+- **No probado:** un aviso de cierre real con sponsor (hace falta una fecha que cierre dentro de la hora).
 
 ### 2026-12-07 — Precio del sponsor de grupo
 - **Responsable:** Claude Code
