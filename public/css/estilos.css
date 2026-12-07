@@ -601,3 +601,14 @@ a.sp:hover{border-color:var(--ac);}
 .sp-estado.on{background:#dcfce7;color:var(--ac);}
 .sp-btn{background:var(--sf2);border:1px solid var(--bd);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;color:var(--tx2);cursor:pointer;}
 .sp-btn-x{color:var(--dg);}
+
+/* ── Grupos Pro (D-037) ── */
+.pro-bdg{display:inline-block;background:linear-gradient(135deg,#f6c445,#e0a21e);color:#3b2a05;border-radius:5px;padding:1px 6px;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;vertical-align:middle;white-space:nowrap;}
+.pro-marca{border:2px solid;border-radius:12px;padding:10px 12px;margin-bottom:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);}
+.pro-marca-cab{display:flex;align-items:center;gap:10px;}
+.pro-marca-nom{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1.5px;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pro-marca-sub{font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:1px;text-transform:uppercase;}
+.pro-fijado{margin-top:8px;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600;color:var(--tx);line-height:1.4;white-space:pre-wrap;word-break:break-word;}
+.pro-torneos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 10px;max-height:180px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;padding:8px;}
+.pro-torneo{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--tx2);cursor:pointer;}
+.pub-pro{border-bottom:3px solid;padding-bottom:12px;}

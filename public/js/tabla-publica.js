@@ -15,9 +15,14 @@ export function TablaPublica({token}){
     setDatos(data);document.title=`${data.grupo} · Señal de Gol`;
   })();},[token]);
 
-  const cab=h('div',{className:'pub-cab'},
-    h('img',{src:'/iconos/icono-192.png',alt:'',className:'pub-logo'}),
-    h('div',null,h('div',{className:'pub-marca'},'SEÑAL DE GOL'),datos&&h('div',{className:'pub-grupo'},`👥 ${datos.grupo}`)));
+  // Grupo Pro (D-037): su logo y su color; Señal de Gol queda chico al lado.
+  const pro=datos?.pro;
+  const cab=pro?h('div',{className:'pub-cab pub-pro',style:pro.color?{borderColor:pro.color}:null},
+      pro.logo&&h('img',{src:pro.logo,alt:'',className:'pub-logo',style:{objectFit:'contain',background:'#fff',borderRadius:10,padding:4}}),
+      h('div',null,h('div',{className:'pub-marca'},datos.grupo),h('div',{className:'pub-grupo',style:{fontSize:12,opacity:.85}},'⚽ en Señal de Gol')))
+    :h('div',{className:'pub-cab'},
+      h('img',{src:'/iconos/icono-192.png',alt:'',className:'pub-logo'}),
+      h('div',null,h('div',{className:'pub-marca'},'SEÑAL DE GOL'),datos&&h('div',{className:'pub-grupo'},`👥 ${datos.grupo}`)));
   const pie=h('div',{className:'pub-pie'},h('a',{href:'/',className:'btn-g',style:{textDecoration:'none',display:'inline-block'}},'⚽ Jugá vos también en Señal de Gol'));
 
   if(error)return h('div',{className:'pub'},cab,h('div',{className:'vsec',style:{textAlign:'center'}},h('p',{style:{fontWeight:700}},'😕 '+error)),pie);
@@ -29,7 +34,7 @@ export function TablaPublica({token}){
     h('div',{className:'stitle'},'TABLA DE POSICIONES'),
     datos.torneos.length>1&&h('select',{className:'mse',style:{maxWidth:320,marginBottom:12},value:actual.clave,onChange:e=>setTorneo(e.target.value)},
       datos.torneos.map(t=>h('option',{key:t.clave||'todos',value:t.clave},t.nombre))),
-    h(SponsorBanda,{lugar:'publica',torneoClave:actual.clave||null}),
+    !pro&&h(SponsorBanda,{lugar:'publica',torneoClave:actual.clave||null}),
     actual.tabla.length===0?h('div',{className:'empty'},h('p',null,'Todavía no hay resultados.'))
     :h('div',{className:'stbl'},h('table',null,
       h('thead',null,h('tr',null,h('th',null,'Puesto'),h('th',null,'Jugador'),h('th',{className:'c'},'Pts'),h('th',{className:'c'},'Aciertos'),h('th',{className:'c'},'Exactos'))),

@@ -8,6 +8,7 @@ import {EnVivo} from './envivo.js';
 import {Numeros,registrarVisita} from './numeros.js';
 import {SponsorBanda,SponsorsPanel} from './sponsors.js';
 import {FixtureImagen} from './fixture-imagen.js';
+import {esPro,COLUMNAS_PRO,LogoGrupo,MarcaGrupo,ConfigPro,PlanVip,exportarPlanilla,textoResumen} from './grupos-pro.js';
 
 
 // ══════════════════════════════════════════════════════
@@ -258,7 +259,7 @@ export function App(){
   async function loadAllUsers(){const {data}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito').order('nombre');setChampUsers(data||[]);}
   async function loadAdminUsers(){const {data}=await db.rpc('usuarios_admin');setAdminUsers(data||[]);} // el email solo lo ve el VIP
   async function loadAdminGrupos(){
-    const {data}=await db.from('grupos').select('id,nombre,descripcion,creador_id,created_at').order('nombre');
+    const {data}=await db.from('grupos').select('id,nombre,descripcion,creador_id,created_at,'+COLUMNAS_PRO).order('nombre');
     const codigos=await codigosDeGrupos();
     const withInfo=await Promise.all((data||[]).map(async g=>{
       let creatorName='(desconocido)';
@@ -292,7 +293,7 @@ export function App(){
 
   async function loadMisGrupos(){
     if(!user)return;
-    const {data}=await db.from('grupo_miembros').select('grupo_id,is_admin,grupos(id,nombre,descripcion,creador_id)').eq('usuario_id',user.id);
+    const {data}=await db.from('grupo_miembros').select('grupo_id,is_admin,grupos(id,nombre,descripcion,creador_id,'+COLUMNAS_PRO+')').eq('usuario_id',user.id);
     const codigos=await codigosDeGrupos();
     setMisGrupos((data||[]).map(m=>({...m.grupos,codigo:codigos[m.grupos?.id]||'',isAdmin:m.is_admin||m.grupos?.creador_id===user.id})));
   }
@@ -704,7 +705,9 @@ export function App(){
     if(r?.error==='ya_miembro'){setGrupoErr('Ya sos miembro de ese grupo.');return;}
     // Mismo nombre + mismo código en más de un grupo: mostrar el creador de cada uno para elegir el correcto
     if(r?.candidatos){setJoinCandidatos(r.candidatos.map(g=>({...g,creatorName:g.creador})));setGrupoErr('');return;}
-    setShowGrupoM(false);setGrupoErr('');setJoinCandidatos([]);await loadMisGrupos();
+    setShowGrupoM(false);setGrupoErr('');setJoinCandidatos([]);
+    if(r?.pendiente){showT('📨 Pedido enviado a "'+r.nombre+'": el admin del grupo tiene que aceptarte','success');return;}
+    await loadMisGrupos();
     showT('✓ Te uniste a "'+r.nombre+'"','success');
   }
 
@@ -1189,9 +1192,20 @@ export function App(){
       h('span',{className:'gab-lbl'},'📍 Viendo:'),
       h('div',{className:'gab-tabs'},
         h('button',{className:`gab-tab${!activeGrupo?' on':''}`,onClick:()=>chooseGrupo(null)},'🌍 Competición General'),
-        misGrupos.map(g=>h('button',{key:g.id,className:`gab-tab${activeGrupo===g.id?' on':''}`,onClick:()=>chooseGrupo(g.id)},`👥 ${g.nombre}`))
+        misGrupos.map(g=>h('button',{key:g.id,className:`gab-tab${activeGrupo===g.id?' on':''}`,style:esPro(g)&&activeGrupo===g.id&&g.color?{background:g.color,borderColor:g.color,color:'#fff'}:null,onClick:()=>chooseGrupo(g.id)},esPro(g)?h('span',{style:{display:'inline-flex',alignItems:'center',gap:5}},h(LogoGrupo,{grupo:g,size:15}),g.nombre):`👥 ${g.nombre}`))
       )
     );
+  }
+
+  // Grupo activo Pro (D-037): marca, torneos elegidos, sin sponsors y exportar.
+  const grupoActivo=activeGrupo?misGrupos.find(g=>g.id===activeGrupo):null;
+  const proActivo=esPro(grupoActivo);
+  const torneosStats=proActivo&&grupoActivo.torneos?.length?torneos.filter(t=>grupoActivo.torneos.includes(t.clave)):torneos;
+  const torneoStats=torneos.find(t=>t.clave===statsT);
+  const tituloStats=torneoStats?`${torneoStats.nombre}${statsF!==null?` · ${torneoStats.label_fecha||'Fecha'} ${statsF}`:''}`:'Todos los torneos';
+  async function copiarResumen(){
+    const txt=textoResumen(grupoActivo,tituloStats,statsData);
+    try{await navigator.clipboard.writeText(txt);showT('📋 Resumen copiado: pegalo en el mail o el WhatsApp','success');}catch(e){window.prompt('Copiá el resumen:',txt);}
   }
 
   return h('div',null,
@@ -1286,8 +1300,9 @@ export function App(){
         // ══ ESTADÍSTICAS ══
         page==='stats'&&h('div',{className:'pg'},
           h('div',{className:'stitle'},'ESTADÍSTICAS'),h('div',{className:'ssub'},'Puntos, aciertos de partido y de goles'),
+          proActivo&&h(MarcaGrupo,{grupo:grupoActivo}),
           h('div',{className:'filter-label'},'Filtrar por torneo'),
-          h('div',{className:'filter-row'},h('button',{className:`ftab${!statsT?' on':''}`,onClick:()=>setStatsT(null)},'Todos'),torneos.map(t=>h('button',{key:t.id,className:`ftab${statsT===t.clave?' on':''}`,style:{display:'inline-flex',alignItems:'center',gap:5},onClick:()=>setStatsT(t.clave)},h(TorneoIcon,{icono:t.icono,size:14}),t.nombre))),
+          h('div',{className:'filter-row'},h('button',{className:`ftab${!statsT?' on':''}`,onClick:()=>setStatsT(null)},'Todos'),torneosStats.map(t=>h('button',{key:t.id,className:`ftab${statsT===t.clave?' on':''}`,style:{display:'inline-flex',alignItems:'center',gap:5},onClick:()=>setStatsT(t.clave)},h(TorneoIcon,{icono:t.icono,size:14}),t.nombre))),
           statsT&&h('div',null,h('div',{className:'filter-label',style:{marginTop:8}},'Filtrar por fecha'),h('div',{className:'filter-row'},h('button',{className:`ftab${statsF===null?' on':''}`,onClick:()=>setStatsF(null)},'Todas'),Array.from({length:torneos.find(t=>t.clave===statsT)?.total_fechas||14},(_,i)=>i+1).map(f=>h('button',{key:f,className:`ftab${statsF===f?' on':''}`,onClick:()=>setStatsF(f)},`${torneos.find(t=>t.clave===statsT)?.label_fecha||'F'} ${f}`)))),
           misGrupos.length>0&&h(GrupoFilterTabs,{current:activeGrupo,onChange:chooseGrupo}),
           activeGrupo&&premiosGrupo?.activo&&(premiosGrupo.premios||[]).some(Boolean)&&h('div',{className:'premios'},
@@ -1296,7 +1311,11 @@ export function App(){
             premiosGrupo.nota&&h('div',{className:'premios-nota'},premiosGrupo.nota),
             h('div',{className:'premios-aviso'},'Lo acordó el grupo. Señal de Gol no cobra ni maneja dinero.')),
           h('div',{className:'divider'}),
-          h(SponsorBanda,{lugar:'tabla',torneoClave:statsT,fecha:statsF}),
+          // Grupo Pro: sin sponsors de terceros (D-037).
+          !proActivo&&h(SponsorBanda,{lugar:'tabla',torneoClave:statsT,fecha:statsF}),
+          proActivo&&grupoActivo.isAdmin&&statsData.length>0&&h('div',{className:'ab',style:{marginBottom:12}},
+            h('button',{className:'bol',style:{fontSize:12},onClick:()=>exportarPlanilla(grupoActivo,tituloStats,statsData)},'⬇ Planilla (Excel)'),
+            h('button',{className:'bol',style:{fontSize:12},onClick:copiarResumen},'📋 Copiar resumen')),
           h('div',{className:'info-box',style:{background:'#f0fdf4',border:'1px solid #86efac',borderRadius:10,padding:'9px 14px',marginBottom:12,fontSize:11,lineHeight:1.7}},
             h('strong',{style:{color:'var(--ac)'}},'Sistema de puntos: '),
             '🟡 4 pts (exacto, 4 goles o más entre ambos)  🟢 2 pts (exacto, 3 goles o menos)  🔵 1 pt (solo ganador o empate)  🔴 0 pts'
@@ -1448,9 +1467,9 @@ export function App(){
           misGrupos.length===0?h('div',{className:'empty'},h('div',{className:'empty-ico'},'👥'),h('p',null,'Todavía no pertenecés a ningún grupo.'),h('p',null,'Creá uno nuevo o pedile el código al creador.'))
           :h('div',{className:'mis-grupos-list'},
               misGrupos.map(g=>h('div',{key:g.id,className:'mg-card'},
-                h('div',{className:'mg-icon'},'👥'),
+                h('div',{className:'mg-icon',style:esPro(g)&&g.color?{background:g.color+'22'}:null},h(LogoGrupo,{grupo:g,size:26})),
                 h('div',{style:{flex:1,minWidth:0}},
-                  h('div',{className:'mg-name'},g.nombre),
+                  h('div',{className:'mg-name'},g.nombre,esPro(g)&&h('span',{className:'pro-bdg',style:{marginLeft:6}},'⭐ PRO')),
                   h('div',{className:'mg-role'},g.isAdmin?'👑 Creador / Admin':'Miembro'),
                   g.isAdmin&&h('div',{className:'mg-code'},'🔑 Código: ',h('b',null,g.codigo))
                 ),
@@ -1478,6 +1497,7 @@ export function App(){
         page==='chat'&&h('div',{className:'pg'},
           h('div',{className:'stitle'},'CHAT'),
           h('div',{className:'ssub'},chatScope?`Chat: ${misGrupos.find(g=>g.id===chatScope)?.nombre||''}`:'🌍 Chat General (todos los usuarios)'),
+          chatScope&&h(MarcaGrupo,{grupo:misGrupos.find(g=>g.id===chatScope)}),
           h('div',{className:'filter-row',style:{marginBottom:12}},
             h('div',{className:'filter-label',style:{width:'100%',marginBottom:5}},'Elegí el chat:'),
             h('button',{className:`ftab${!chatScope?' on':''}`,onClick:()=>setChatScope(null)},'🌍 General',unreadCounts.general>0&&h('span',{className:'chat-badge'},unreadCounts.general)),
@@ -1658,13 +1678,14 @@ export function App(){
           adminGrupos.length===0?h('div',{className:'empty'},h('p',null,'Sin grupos creados todavía.'))
           :h('div',{className:'admin-tbl'},
               h('table',null,
-                h('thead',null,h('tr',null,h('th',null,'Nombre'),h('th',null,'Código'),h('th',null,'Creado por'),h('th',null,'Miembros'),h('th',null,'Descripción'),h('th',null,''))),
+                h('thead',null,h('tr',null,h('th',null,'Nombre'),h('th',null,'Código'),h('th',null,'Creado por'),h('th',null,'Miembros'),h('th',null,'Descripción'),h('th',null,'Plan'),h('th',null,''))),
                 h('tbody',null,adminGrupos.map(g=>h('tr',{key:g.id},
                   h('td',null,h('span',{style:{fontWeight:700,color:'var(--tx)'}},g.nombre)),
                   h('td',null,h('span',{style:{fontFamily:"'Bebas Neue'",fontSize:15,letterSpacing:1,color:'var(--ac)'}},g.codigo)),
                   h('td',null,h('span',{style:{color:'var(--tx2)',fontWeight:600}},g.creatorName)),
                   h('td',null,h('span',{style:{color:'var(--tx2)'}},g.memberCount)),
                   h('td',null,h('span',{style:{color:'var(--tx3)',fontSize:11}},g.descripcion||'-')),
+                  h('td',null,h(PlanVip,{key:g.id+(g.pro_hasta||'')+g.plan,grupo:g,showT,onCambio:loadAdminGrupos})),
                   h('td',null,h('button',{className:'bdel',style:{padding:'4px 10px',fontSize:11},onClick:()=>deleteGrupo(g.id,g.nombre)},'🗑 Eliminar'))
                 )))
               )
@@ -1792,6 +1813,7 @@ export function App(){
           ),
           h('button',{className:'bvip',style:{marginTop:8},onClick:resetRandomsGrupo},'🎲 Renovar Randoms')
         ),
+        (currentGrupo.isAdmin||isVip)&&h(ConfigPro,{key:currentGrupo.id,grupo:currentGrupo,torneos,showT,onGuardado:async()=>{await loadMisGrupos();await loadGrupoMembers(currentGrupo.id);}}),
         h('div',{className:'mda',style:{marginTop:10}},
           h('button',{className:'btn-c',onClick:()=>setShowGrupoMembers(false)},'Cerrar')
         )

@@ -73,10 +73,15 @@ async function armar(db: SupabaseClient, token: string) {
   const { data: pub } = await db.from("grupos_publicos").select("grupo_id").eq("token", token).maybeSingle();
   if (!pub) return null;
   const grupoId = pub.grupo_id as string;
-  const { data: g } = await db.from("grupos").select("nombre,creador_id").eq("id", grupoId).single();
+  const { data: g } = await db.from("grupos").select("nombre,creador_id,plan,pro_hasta,logo_url,color,torneos").eq("id", grupoId).single();
+  // Grupo Pro vigente (D-037, sql/43): logo y color, solo los torneos elegidos y sin sponsors de terceros.
+  const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
+  const pro = g?.plan === "pro" && (!g.pro_hasta || g.pro_hasta >= hoy);
+  const elegidos: string[] | null = pro && g?.torneos?.length ? g.torneos : null;
+  const marca = pro ? { logo: g?.logo_url || null, color: g?.color || null } : null;
   const { data: m } = await db.from("grupo_miembros").select("usuario_id").eq("grupo_id", grupoId);
   const ids = [...new Set([...(m || []).map((r: { usuario_id: string }) => r.usuario_id), g?.creador_id].filter(Boolean))] as string[];
-  if (!ids.length) return { grupo: g?.nombre || "Grupo", torneos: [] };
+  if (!ids.length) return { grupo: g?.nombre || "Grupo", pro: marca, torneos: [] };
 
   const { data: gente } = await db.from("usuarios").select("id,nombre").in("id", ids);
   const apodo = new Map<string, string>((gente || []).map((u: { id: string; nombre: string }) => [u.id, u.nombre]));
@@ -98,6 +103,7 @@ async function armar(db: SupabaseClient, token: string) {
   for (const p of preds) {
     const nombre = apodo.get(p.usuario_id);
     if (!nombre) continue;
+    if (elegidos && !elegidos.includes(p.torneo_clave)) continue;
     for (const clave of ["", p.torneo_clave]) {
       const t = (tablas[clave] = tablas[clave] || new Map());
       if (!t.has(p.usuario_id)) t.set(p.usuario_id, { nombre, pts: 0, aP: 0, aG: 0, total: 0 });
@@ -118,6 +124,7 @@ async function armar(db: SupabaseClient, token: string) {
     .map((t) => ({ clave: t.clave, nombre: t.nombre, icono: t.icono, tabla: ordenar(tablas[t.clave]) }));
   return {
     grupo: g?.nombre || "Grupo",
+    pro: marca,
     torneos: [{ clave: "", nombre: "Todos los torneos", icono: "🏆", tabla: ordenar(tablas[""]) }, ...lista],
   };
 }

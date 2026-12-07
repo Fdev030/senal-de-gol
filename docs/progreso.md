@@ -4,6 +4,18 @@
 
 ## Historial
 
+### 2026-12-07 — Grupos Pro (D-037), sin subir
+- **Responsable:** Claude Code (SQL en pruebas, página y función); Franco (pruebas en localhost, SQL y función en producción)
+- **Hecho:** `sql/43-grupos-pro.sql` (corrido en pruebas con psql), `js/grupos-pro.js`, `empresas.html`, cambios en
+  `js/app.js`, `js/tabla-publica.js`, la función `tabla-publica` y `css/estilos.css`. El "Grupo de prueba" quedó Pro hasta
+  el 30/06/2027 con logo, color violeta, Clausura y Premier, aprobación y mensaje fijado; Prueba5 tiene un pedido.
+- **Verificación:** permisos con psql en una transacción deshecha (Prueba1 no puede hacerse Pro ni cambiar columnas a
+  mano, un miembro no configura, el logo rechaza lo que no es https, el pedido queda pendiente y el admin lo acepta, la
+  tabla cuenta solo los torneos elegidos y al vencer vuelve a todos). Firefox sin ventana con Prueba1: Grupos, Miembros
+  (panel Pro y pedido), Estadísticas y chat con la marca; resumen y planilla con datos de ejemplo.
+- **Falta:** prueba de Franco; en producción, primero `sql/43` y la función `tabla-publica`, después el push (la página
+  pide las columnas nuevas: sin el SQL, los grupos no cargan).
+
 ### 2026-12-07 — Cafecito más a la vista, sin subir
 - **Responsable:** Claude Code; Franco (pedido: "quedó medio oculto")
 - **Hecho:** botón naranja "☕ Cafecito" en el encabezado, al lado de la campanita (en el celular, solo la taza); en el

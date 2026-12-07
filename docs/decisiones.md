@@ -397,3 +397,20 @@
   "Informe para el sponsor" que copia los números.
 - **Quedan para después:** sponsor de grupo pedido por su admin (con aprobación del VIP) y el sponsor en el aviso de
   cierre de fecha. Los conteos se pueden inflar llamando a la función a mano: son orientativos.
+
+### D-037 — Grupos Pro para empresas, clubes y escuelas
+- **Fecha:** 2026-12-07
+- **Estado:** Aceptada (probada en la base de pruebas; falta producción)
+- **Contexto:** fase 3 del plan de ingresos (D-031). Franco pidió hacerla ahora, antes de la venta (marzo–abril); la
+  fase 4 (premium) espera a resolver el monotributo y Mercado Pago.
+- **Decisión:** `sql/43-grupos-pro.sql`: columnas `plan`, `pro_hasta`, `logo_url`, `color`, `torneos`,
+  `aprobar_entradas` y `mensaje_fijado` en `grupos`, que solo cambian por funciones: `vip_plan_grupo` (solo el VIP, a
+  mano cuando la empresa paga) y `config_grupo_pro` (el admin del grupo, solo con el Pro vigente). Pedidos para entrar en
+  `grupo_solicitudes` (los crea `unirse_grupo` si el grupo pide aprobación; `responder_solicitud` acepta o rechaza).
+  `tabla_posiciones` y la función `tabla-publica` cuentan solo los torneos elegidos. Con el Pro vigente: logo y color en
+  la barra del grupo, Estadísticas, chat y tabla pública; mensaje fijado; sin sponsors de terceros en Estadísticas y la
+  tabla pública; el admin baja la tabla en planilla (CSV con `;` para Excel) y copia un resumen. Al vencer, nada de eso
+  se muestra (los datos quedan) y el grupo sigue como uno gratis. Los grupos gratis no cambian. `public/empresas.html`
+  explica el servicio con contacto por mail; el precio, por consulta.
+- **Quedan para después:** aviso al admin cuando alguien pide entrar (hoy lo ve en Miembros) y cobro automático.
+

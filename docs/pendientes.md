@@ -75,8 +75,10 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       oculta y no bajar todos los usuarios.
 - [x] **Fase 1 — Cafecito:** en producción desde el 2026-12-06 (D-035, https://cafecito.app/senaldegol).
 - [ ] **Fase 2 — Sponsors:** en producción desde el 2026-12-06 (D-036). Después: sponsor de grupo pedido por su admin. Venta desde febrero (Franco).
-- [ ] **Fase 3 — Grupos Pro para empresas, clubes y escuelas:** desde marzo–abril.
+- [ ] **Fase 3 — Grupos Pro para empresas, clubes y escuelas:** hecha y probada en pruebas el 2026-12-07 (D-037). Falta:
+      `sql/43` y la función `tabla-publica` en producción (antes del push), precio y venta desde marzo–abril (Franco).
 - [ ] **Fase 4 — Premium de jugadores con Mercado Pago:** cuando la gente vuelva todas las semanas.
+      Antes, Franco quiere saber si necesita monotributo y si puede cobrar con su cuenta personal de Mercado Pago.
 - [ ] Fase 5 — Publicidad común: en espera hasta que haya mucho tráfico.
 
 ### 4. Después del lanzamiento (ideas)
