@@ -4,6 +4,55 @@
 
 ## Historial
 
+### 2026-12-10 — D-041 a D-047 en producción
+- **Responsable:** Franco (sql/47, sql/48, sql/49, funciones `cuentas` y `avisos-push`, sql/51, en ese orden),
+  Claude Code (commit y push de la página, `APP_VERSION` 2026121001)
+- **Hecho:** un solo push con avisos chat por chat, nombres sin repetir, listas cortas, link de invitación, avisos con
+  varias cuentas por celular, tabla en vivo y los arreglos de hoy. El ingreso con Google viaja apagado (`GOOGLE_LOGIN`).
+
+### 2026-12-10 — D-047 probado en localhost
+- **Responsable:** Franco (prueba), Claude Code (guía)
+- **Verificado:** la 📊 Tabla en vivo aparece con partidos con resultado de ESPN y sin resultado oficial, con +N,
+  ▲/▼ y total. `APP_VERSION` 2026121001 para el push.
+
+### 2026-12-10 — D-043 probado en localhost
+- **Responsable:** Franco (prueba), Claude Code (guía)
+- **Verificado:** equipo favorito con 5 + "Ver todos"; filtros de Estadísticas, Comparativa y Campeones con "＋ N más" y
+  "Ver menos"; pestañas de fecha; selector del chat. Todo anda.
+
+### 2026-12-10 — D-044 probado en pruebas; tarjetas de grupo ordenadas
+- **Responsable:** Franco (sql/49 en pruebas y pruebas en localhost), Claude Code (arreglos)
+- **Verificado:** Prueba1 copió el link de un grupo; sin sesión el link muestra "Te invitaron a un grupo" y Prueba2 se
+  sumó al entrar. Prueba1 (admin) cambió el link.
+- **Arreglos:** "Cambiar el link" pasó de texto chico a botón 🔄. Tarjeta de grupo rearmada (estaba amontonada con
+  el botón Invitar): nombre arriba; rol, PRO y pedidos en una fila de etiquetas; código abajo; botones del mismo
+  tamaño en su propia fila. Revisado en una maqueta en Chrome y por Franco en localhost ("se ven re bien").
+
+### 2026-12-10 — D-042 probado en pruebas
+- **Responsable:** Franco (sql/48 y función `cuentas` en pruebas, pruebas en localhost), Claude Code (guía)
+- **Verificado:** paso 1 de sql/48 en producción: ningún nombre choca. En pruebas: registro con `prueba1` rechazado;
+  Prueba2 cambiando a `PRUEBA1` rechazado (no se guarda nada; el campo conserva lo escrito para corregirlo);
+  Prueba2 con espacios de más guarda `Prueba2`.
+- **Arreglo:** al abrir Mi perfil se cargan los datos guardados (antes quedaba lo escrito sin guardar, por ejemplo un
+  nombre rechazado, al cerrar y volver a abrir). `app.js`; Franco lo verificó en localhost (vuelve a aparecer `Prueba2`).
+
+### 2026-12-10 — D-041 probado en pruebas
+- **Responsable:** Franco (sql/47 en pruebas y prueba en Firefox), Claude Code (guía, diagnóstico y arreglo)
+- **Verificado:** Prueba2 con el general y un grupo apagados (`chats_apagados` guardado bien). Mensaje de Prueba1 en un
+  grupo prendido: aviso al segundo. Con el chat de señaldegol también apagado y más de 5 min desde el último aviso del
+  general, mensaje de Prueba1 en el general: no llegó ninguna notificación. Un primer intento no sirvió porque el
+  límite de 5 minutos por chat frenó el aviso (se vio en `avisos_enviados`).
+- **Arreglo:** al abrir 🔔 Avisos no se guarda nada hasta que cargan las preferencias de la cuenta (antes, al cambiar
+  de cuenta, se podían grabar las de la anterior). `app.js`; sintaxis verificada.
+
+### 2026-12-10 — D-046 probado en pruebas
+- **Responsable:** Franco (sql/51 y función `avisos-push` en pruebas, prueba en Firefox), Claude Code (guía y docs)
+- **Verificado:** en el mismo Firefox, Prueba1 y después Prueba2 activaron avisos: quedaron las dos filas en
+  `push_suscripciones` con el mismo endpoint (antes la de Prueba1 desaparecía). Aviso manual del VIP con tres cuentas
+  en ese navegador (Prueba1, Prueba2, señaldegol): llegó **una sola** notificación y quedó en la campanita de Prueba1
+  y de Prueba2.
+- **Falta:** producción (función, sql/51 y página juntas, en el próximo push).
+
 ### 2026-12-09 — Tabla en vivo (D-047)
 - **Responsable:** Claude Code
 - **Hecho:** `js/envivo.js` (tabla oficial + puntos en vivo, sube/baja) y estilos `.ev-f5`, `.ev-mov`, `.ev-suma`.

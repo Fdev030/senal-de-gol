@@ -991,6 +991,11 @@ export function App(){
     });
     return()=>{vale=false;};
   },[showPerf]);
+  // Al abrir Mi perfil se muestran los datos guardados (no lo que quedó escrito sin guardar la vez anterior).
+  useEffect(()=>{
+    if(!showPerf||!user)return;
+    setPerfTeam(user.equipo_favorito||'');setPerfNReal(user.nombre_real||'');setPerfEstado(user.estado||'');setPerfUser(user.nombre||'');setPerfErr('');
+  },[showPerf]);
   async function savePerfil(){
     setPerfErr('');
     if(!perfNReal.trim()||perfNReal.trim().split(' ').filter(Boolean).length<2){setPerfErr('Ingresá nombre Y apellido.');return;}
@@ -1064,11 +1069,14 @@ export function App(){
   }
   async function abrirAvisos(){
     setShowAvisos(true);
+    // Mientras carga no se guarda nada: si no, al cambiar de cuenta se podían grabar las preferencias de la anterior.
+    setPrefAvisos(p=>({...p,cargando:true}));
     const {data,error}=await db.from('avisos_preferencias').select('chat,menciones,chats_apagados').eq('usuario_id',user.id).maybeSingle();
     if(error){console.error('avisos_preferencias',error.message);return;}
     setPrefAvisos(data?{...data,chats_apagados:data.chats_apagados||[]}:{chat:true,menciones:true,chats_apagados:[]});
   }
   async function cambiarPrefAviso(campo,valor){
+    if(prefAvisos.cargando)return;
     const antes=prefAvisos,nuevo={...prefAvisos,[campo]:valor};setPrefAvisos(nuevo);
     const {error}=await db.from('avisos_preferencias').upsert({usuario_id:user.id,...nuevo,actualizado_en:new Date().toISOString()},{onConflict:'usuario_id'});
     if(error){setPrefAvisos(antes);showT('❌ No se pudo guardar','error');console.error('avisos_preferencias',error.message);}
@@ -1675,15 +1683,18 @@ export function App(){
           :h('div',{className:'mis-grupos-list'},
               misGrupos.map(g=>h('div',{key:g.id,className:'mg-card'},
                 h('div',{className:'mg-icon',style:esPro(g)&&g.color?{background:g.color+'22'}:null},h(LogoGrupo,{grupo:g,size:26})),
-                h('div',{style:{flex:1,minWidth:0}},
-                  h('div',{className:'mg-name'},g.nombre,esPro(g)&&h('span',{className:'pro-bdg',style:{marginLeft:6}},'⭐ PRO'),g.pedidos>0&&h('span',{className:'pro-bdg',title:'Pedidos para entrar: aceptalos en Miembros',style:{marginLeft:6,background:'#c0392b',color:'#fff'}},`🙋 ${g.pedidos}`)),
-                  h('div',{className:'mg-role'},g.isAdmin?'👑 Creador / Admin':'Miembro'),
+                h('div',{className:'mg-info'},
+                  h('div',{className:'mg-name'},g.nombre),
+                  h('div',{className:'mg-tags'},
+                    h('span',{className:'mg-role'},g.isAdmin?'👑 Creador / Admin':'Miembro'),
+                    esPro(g)&&h('span',{className:'pro-bdg'},'⭐ PRO'),
+                    g.pedidos>0&&h('span',{className:'pro-bdg mg-pedidos',title:'Pedidos para entrar: aceptalos en Miembros'},`🙋 ${g.pedidos} ${g.pedidos===1?'pedido':'pedidos'}`)),
                   g.isAdmin&&h('div',{className:'mg-code'},'🔑 Código: ',h('b',null,g.codigo))
                 ),
                 h('div',{className:'mg-actions'},
-                  h('button',{className:'bol',style:{padding:'4px 10px',fontSize:11},onClick:()=>{setChatScope(g.id);setPage('chat');}},
+                  h('button',{className:'bol',onClick:()=>{setChatScope(g.id);setPage('chat');}},
                     '💬 Chat'),
-                  h('button',{className:'bol',style:{padding:'4px 10px',fontSize:11},onClick:()=>abrirInvitar(g)},'🔗 Invitar'),
+                  h('button',{className:'bol',onClick:()=>abrirInvitar(g)},'🔗 Invitar'),
                   h('button',{className:'bedl',onClick:async()=>{await loadGrupoMembers(g.id);setCurrentGrupo(g);setResetTorneoGrupo('');if(g.isAdmin||isVip){loadLinkPublico(g.id);loadPremiosForm(g.id);}setShowGrupoMembers(true);}},
                     '👤 Miembros'),
                   g.isAdmin&&h('button',{className:'bdel',onClick:()=>deleteGrupo(g.id,g.nombre)},'🗑 Eliminar'),
@@ -1954,7 +1965,8 @@ export function App(){
           h('button',{className:'bsave',onClick:copiarInvitacion},'📋 Copiar'),
           h('button',{className:'brnd',onClick:compartirInvitacion},'📤 Compartir')),
         (linkInv.grupo.isAdmin||isVip)&&h('div',{style:{fontSize:11,color:'var(--tx3)',marginTop:10}},
-          '¿Se pasó a quien no tenía que tenerlo? ',h('span',{className:'link-jugador',onClick:cambiarInvitacion},'Cambiar el link'),' (el viejo deja de andar).'),
+          '¿Se pasó a quien no tenía que tenerlo? Cambialo y el viejo deja de andar.',
+          h('div',{style:{marginTop:6}},h('button',{className:'bol',style:{padding:'4px 10px',fontSize:11},onClick:cambiarInvitacion},'🔄 Cambiar el link'))),
         h('div',{className:'mda'},h('button',{className:'btn-g',onClick:()=>setLinkInv(null)},'Listo'))
       )
     ),
