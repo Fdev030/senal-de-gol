@@ -5,7 +5,8 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const EMAIL_DOMAIN = "cuentas.senaldegol.netlify.app";
 const SALT = "prode_salt_2025";
 const VIP_ID = "00000000-0000-0000-0000-000000000001";
-const norm = (s: string) => s.trim().charAt(0).toUpperCase() + s.trim().slice(1);
+// Primera letra en mayúscula y sin espacios de más (D-042).
+const norm = (s: string) => { const t = s.trim().replace(/\s+/g, " "); return t.charAt(0).toUpperCase() + t.slice(1); };
 const internalEmail = (id: string) => `${id}@${EMAIL_DOMAIN}`;
 async function sha256(value: string) {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -46,7 +47,10 @@ Deno.serve(async (request) => {
       if (!row && usuario.includes("@")) row = (await supabase.from("usuarios").select("id,nombre,email").eq("email", usuario.toLowerCase()).maybeSingle()).data;
       if (!row) return err("Usuario o email no encontrado.", 404);
       const existing = await authAdmin.getUserById(row.id);
-      if (existing.data?.user) return json({ email_interno: internalEmail(row.id) });
+      // El mail de acceso es el interno, salvo en cuentas creadas con Google que después se pusieron contraseña (D-045).
+      const provs = (existing.data?.user?.app_metadata?.providers as string[] | undefined) || ["email"];
+      if (existing.data?.user && !provs.includes("email")) return err("Esta cuenta entra con Google: tocá «Continuar con Google».");
+      if (existing.data?.user) return json({ email_interno: existing.data.user.email || internalEmail(row.id) });
       // Contraseña del sistema viejo: está en `claves_viejas`, que solo se lee con service role.
       const vieja = (await supabase.from("claves_viejas").select("password_hash").eq("usuario_id", row.id).maybeSingle()).data;
       if (!vieja?.password_hash) return err("Esta cuenta no tiene contraseña. Usá «¿Olvidaste tu contraseña?» o pedile ayuda al administrador.");
@@ -68,9 +72,13 @@ Deno.serve(async (request) => {
       if (!email.includes("@")) return err("Ingresá un email válido.");
       if (password.length < 6) return err("La contraseña debe tener al menos 6 caracteres.");
       const n = norm(nombre);
-      const { data: duplicateName } = await supabase.from("usuarios").select("id").eq("nombre", n).maybeSingle(); if (duplicateName) return err("Ese nombre de usuario ya existe. Elegí otro.");
+      // Repetido aunque cambien mayúsculas, tildes o espacios (D-042, sql/48).
+      const { data: libre, error: libreError } = await supabase.rpc("nombre_disponible", { p_nombre: n }); if (libreError) throw libreError;
+      if (!libre) return err("Ese nombre de usuario ya existe (o uno casi igual). Elegí otro.");
       const { data: duplicateEmail } = await supabase.from("usuarios").select("id").eq("email", email).maybeSingle(); if (duplicateEmail) return err("Ese email ya está registrado.");
-      const { data: row, error } = await supabase.from("usuarios").insert({ nombre: n, nombre_real: real, email }).select("id").single(); if (error || !row) throw error;
+      const { data: row, error } = await supabase.from("usuarios").insert({ nombre: n, nombre_real: real, email }).select("id").single();
+      if (error?.code === "23505" && /nombre/.test(error.message)) return err("Ese nombre de usuario ya existe (o uno casi igual). Elegí otro.");
+      if (error || !row) throw error;
       const created = await createAuth(row.id, password);
       if (created.error) { await supabase.from("usuarios").delete().eq("id", row.id); throw created.error; }
       return json({ id: row.id, email_interno: internalEmail(row.id) });
@@ -79,6 +87,8 @@ Deno.serve(async (request) => {
       const email = typeof b.email === "string" ? b.email.trim().toLowerCase() : "";
       const { data: row } = await supabase.from("usuarios").select("id,nombre,nombre_real,email").eq("email", email).maybeSingle();
       if (!row) return err("No hay ninguna cuenta con ese email.", 404);
+      const dueño = (await authAdmin.getUserById(row.id)).data?.user;
+      if (dueño && !((dueño.app_metadata?.providers as string[] | undefined) || ["email"]).includes("email")) return err("Esa cuenta no tiene contraseña: entra con Google («Continuar con Google»).");
       const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) => x.toString(16).padStart(2, "0")).join("");
       const { error } = await supabase.from("recuperaciones").insert({ usuario_id: row.id, token_hash: await sha256(token), expira: new Date(Date.now() + 3600000).toISOString() }); if (error) throw error;
       const serviceId = Deno.env.get("EMAILJS_SERVICE_ID"), templateId = Deno.env.get("EMAILJS_TEMPLATE_RECUPERO"), publicKey = Deno.env.get("EMAILJS_PUBLIC_KEY"), privateKey = Deno.env.get("EMAILJS_PRIVATE_KEY");
@@ -98,7 +108,8 @@ Deno.serve(async (request) => {
       const { error } = await supabase.from("usuarios").update({ debe_cambiar_clave: false }).eq("id", reset.usuario_id); if (error) throw error;
       await supabase.from("claves_viejas").delete().eq("usuario_id", reset.usuario_id);
       await supabase.from("recuperaciones").delete().eq("usuario_id", reset.usuario_id);
-      return json({ email_interno: internalEmail(reset.usuario_id) });
+      const acceso = (await authAdmin.getUserById(reset.usuario_id)).data?.user?.email || internalEmail(reset.usuario_id);
+      return json({ email_interno: acceso });
     }
     // Borrar la cuenta propia (Ley 25.326, derecho de supresión). Pide la contraseña. Los pronósticos quedan anónimos
     // para no cambiar las tablas de los demás; se borran los datos personales, los mensajes del chat y el acceso.
@@ -111,10 +122,14 @@ Deno.serve(async (request) => {
       const { data: row } = await supabase.from("usuarios").select("id,es_admin").eq("id", id).single();
       if (!row) return err("Cuenta no encontrada.", 404);
       if (row.es_admin) return err("La cuenta del Admin VIP no se puede borrar desde acá.", 403);
-      // Cliente aparte para verificar la contraseña: así el cliente de servicio no cambia de sesión.
-      const verif = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { error: claveMal } = await verif.auth.signInWithPassword({ email: internalEmail(id), password });
-      if (claveMal) return err("La contraseña no es correcta.", 403);
+      // Cuentas solo con Google (D-045): no tienen contraseña; alcanza con la sesión (y el BORRAR de la página).
+      const conClave = ((who.user.app_metadata?.providers as string[] | undefined) || ["email"]).includes("email");
+      if (conClave) {
+        // Cliente aparte para verificar la contraseña: así el cliente de servicio no cambia de sesión.
+        const verif = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+        const { error: claveMal } = await verif.auth.signInWithPassword({ email: who.user.email || internalEmail(id), password });
+        if (claveMal) return err("La contraseña no es correcta.", 403);
+      }
 
       // Grupos que creó: si quedan miembros, el más antiguo pasa a ser admin; si no queda nadie, se borra el grupo.
       const { data: suyos } = await supabase.from("grupos").select("id").eq("creador_id", id);
@@ -136,6 +151,20 @@ Deno.serve(async (request) => {
       if (anon) throw anon;
       const { error: delAuth } = await authAdmin.deleteUser(id);
       if (delAuth) throw delAuth;
+      return json({ ok: true });
+    }
+    // Entró con Google pero no terminó de crear el perfil (o su mail ya era de otra cuenta): se borra ese acceso
+    // suelto para que no quede un usuario de Auth sin fila en usuarios (D-045).
+    if (b.accion === "descartar_oauth") {
+      const jwt = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      const { data: who } = await supabase.auth.getUser(jwt);
+      const id = who?.user?.id;
+      if (!id) return err("Tenés que iniciar sesión.", 401);
+      const providers = (who.user.app_metadata?.providers as string[] | undefined) || ["email"];
+      if (providers.includes("email")) return err("Acción no válida.");
+      const { data: row } = await supabase.from("usuarios").select("id").eq("id", id).maybeSingle();
+      if (row) return err("Acción no válida.");
+      const { error } = await authAdmin.deleteUser(id); if (error) throw error;
       return json({ ok: true });
     }
     return err("Acción no válida.");

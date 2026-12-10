@@ -176,6 +176,7 @@ header{background:#fff;border-bottom:2px solid var(--bd);padding:0 16px;display:
 .ftab{background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:5px 12px;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;color:var(--tx2);cursor:pointer;transition:all .15s;}
 .ftab:hover{border-color:var(--ac);color:var(--ac);}
 .ftab.on{background:var(--ac);border-color:var(--ac);color:#fff;}
+.ftab-mas{border-style:dashed;color:var(--ac);}
 
 /* ── GRUPO ACTIVO BAR (global) ── */
 .grupo-activo-bar{background:linear-gradient(90deg,#0f2e1a,#1a7a3c);padding:10px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
@@ -537,6 +538,13 @@ img,video{max-width:100%;}
 .ev-fila b{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--ac);}
 .ev-fila.ev-yo{background:var(--sf2);border-radius:6px;}
 .ev-pos{color:var(--tx3);font-size:11px;font-weight:800;}
+.ev-f5{grid-template-columns:36px 34px 1fr auto 30px;align-items:center;}
+.ev-cab{font-size:10px;color:var(--tx3);text-transform:uppercase;border-top:none;}
+.ev-cab b{font-family:inherit;font-size:10px;color:var(--tx3);}
+.ev-mov{font-size:11px;font-weight:800;color:var(--tx3);text-align:center;}
+.ev-mov.sube{color:var(--ac);}
+.ev-mov.baja{color:var(--dg);}
+.ev-suma{font-size:12px;color:var(--gold);font-weight:800;text-align:right;}
 .ev-fuente{text-align:center;font-size:10px;color:#bcdcb0;margin-top:14px;}
 /* Panel de números del VIP (D-032) */
 .nm-datos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:10px;}
@@ -564,6 +572,7 @@ img,video{max-width:100%;}
 .campana-n{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;background:var(--dg);color:#fff;border-radius:999px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1;}
 .avisos-lista{display:flex;flex-direction:column;gap:6px;}
 .avisos-fila{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:9px 12px;font-size:13px;font-weight:600;color:var(--tx2);}
+.avisos-sub{margin-left:18px;font-weight:500;font-size:12.5px;padding:7px 12px;}
 .avisos-fijo{color:var(--ac);font-weight:800;}
 .avisos-sw{width:18px;height:18px;accent-color:var(--ac);cursor:pointer;flex-shrink:0;}
 .campana-item{position:relative;background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:9px 34px 9px 12px;}
@@ -636,3 +645,9 @@ a.sp:hover{border-color:var(--ac);}
 .prem-tema-c{width:20px;height:20px;border-radius:50%;display:inline-block;}
 .prem-opciones{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
 @media(max-width:520px){.prem-kpis{grid-template-columns:repeat(2,1fr);}}
+.inv-aviso{background:rgba(26,122,60,.1);border:1px solid var(--ac);color:var(--ac);border-radius:9px;padding:9px 12px;font-size:13px;font-weight:600;margin:10px 0;text-align:center;}
+/* Ingreso con Google (D-045) */
+.auth-o{display:flex;align-items:center;gap:10px;margin:12px 0 10px;color:var(--tx3);font-size:12px;}
+.auth-o::before,.auth-o::after{content:'';flex:1;height:1px;background:var(--bd);}
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-google:hover{background:#f7f8f8;}

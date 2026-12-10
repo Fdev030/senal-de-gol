@@ -1,8 +1,8 @@
 // Señal de Gol — La aplicación (componente App).
-import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,AUTO_LIMIT,VAPID_PUBLIC,CAFECITO_URL,db,useState,useEffect,useRef,h} from './config.js';
+import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,AUTO_LIMIT,VAPID_PUBLIC,CAFECITO_URL,GOOGLE_LOGIN,db,useState,useEffect,useRef,h} from './config.js';
 import {TEAM_ASSETS,shieldUrl,LEAGUE_MAP,ROUND_HINTS,EQUIPOS_ARG,teamNameFromKey,teamLabel} from './equipos.js';
 import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd,textoConDinero} from './utilidades.js';
-import {ShieldImg,TorneoIcon} from './componentes.js';
+import {ShieldImg,TorneoIcon,FiltroCorto} from './componentes.js';
 import {apiFetch} from './api.js';
 import {EnVivo} from './envivo.js';
 import {Numeros,registrarVisita} from './numeros.js';
@@ -141,6 +141,24 @@ export function App(){
   const [champForm,setChampForm]=useState({nombre:'',torneo_id:'',primer_id:'',segundo_id:'',tercer_id:'',primer_pts:0,segundo_pts:0,tercer_pts:0,anio:new Date().getFullYear()});
   const [champEditId,setChampEditId]=useState(null);
   const [showGrupoM,setShowGrupoM]=useState(false);
+  // Ingreso con Google (D-045): perfilNuevo = {real, email} cuando entró con Google y le falta crear el perfil.
+  const [perfilNuevo,setPerfilNuevo]=useState(null);const [pnUser,setPnUser]=useState('');const [pnReal,setPnReal]=useState(null);
+  const [pnErr,setPnErr]=useState('');const [pnLoad,setPnLoad]=useState(false);
+  // Error que devuelve Google/Supabase en la dirección al volver (ej. esa cuenta de Google ya está conectada a otro usuario).
+  const [oauthErr]=useState(()=>{
+    const q=new URLSearchParams(location.search),hs=new URLSearchParams(location.hash.replace(/^#/,''));
+    const e=q.get('error_description')||hs.get('error_description');
+    if(e){q.delete('error');q.delete('error_code');q.delete('error_description');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''));}
+    return e?e.replace(/\+/g,' '):'';
+  });
+  // Link de invitación (D-044): ?unirse=<token>. Se guarda en el celular para que sobreviva al registro o al login.
+  const [unirseToken,setUnirseToken]=useState(()=>{
+    const t=new URLSearchParams(location.search).get('unirse');
+    if(t){try{localStorage.setItem('sdg_unirse',t);}catch(e){}const q=new URLSearchParams(location.search);q.delete('unirse');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);return t;}
+    try{return localStorage.getItem('sdg_unirse')||'';}catch(e){return '';}
+  });
+  const [invitacion,setInvitacion]=useState(null); // {id, nombre, descripcion, ya_miembro} del link abierto
+  const [linkInv,setLinkInv]=useState(null); // {grupo, url} del modal "Invitar"
   const [grupoMode,setGrupoMode]=useState('create'); // create|join
   const [grupoForm,setGrupoForm]=useState({nombre:'',descripcion:'',codigo:'',joinNombre:'',joinCodigo:''});
   const [joinCandidatos,setJoinCandidatos]=useState([]);
@@ -151,6 +169,10 @@ export function App(){
   const [perfUser,setPerfUser]=useState('');
   const [perfErr,setPerfErr]=useState('');
   const [perfTeamQ,setPerfTeamQ]=useState('');
+  // Equipo favorito (D-043): a la vista los 5 más elegidos (completando con los más conocidos); el resto, desplegable.
+  const CONOCIDOS=['boca','river','racing','indep','san_lo'];
+  const [perfTop,setPerfTop]=useState(CONOCIDOS);
+  const [perfTodos,setPerfTodos]=useState(false);
   const [showPass,setShowPass]=useState(false);
   const [oldP,setOldP]=useState('');
   const [newP,setNewP]=useState('');
@@ -164,7 +186,14 @@ export function App(){
   useEffect(()=>{
     try{sessionStorage.removeItem('sdg_user');}catch(e){}
     let alive=true;
-    const hydrate=async(session)=>{if(!session?.user){if(alive){setUser(null);setScreen('landing');}return;}const {data,error}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,es_admin,debe_cambiar_clave,chat_silenciado,estado').eq('id',session.user.id).single();if(!alive)return;if(error||!data){await db.auth.signOut();setUser(null);return;}const u={...data,isVip:!!data.es_admin};setUser(u);registrarVisita(u);setScreen('auth');setPerfTeam(u.equipo_favorito||'');setPerfNReal(u.nombre_real||'');setPerfEstado(u.estado||'');setPerfUser(u.nombre||'');setForcePassword(!!data.debe_cambiar_clave);};
+    const hydrate=async(session)=>{if(!session?.user){if(alive){setUser(null);setScreen('landing');}return;}const {data,error}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,es_admin,debe_cambiar_clave,chat_silenciado,estado').eq('id',session.user.id).single();if(!alive)return;if(error||!data){
+      // Entró con Google y todavía no tiene perfil (D-045): pedirle usuario y nombre real. Si no, la sesión no sirve.
+      const prov=session.user.app_metadata?.providers||[],meta=session.user.user_metadata||{};
+      if(prov.length&&!prov.includes('email')){setUser(null);setPerfilNuevo({real:meta.full_name||meta.name||'',email:session.user.email||''});return;}
+      await db.auth.signOut();setUser(null);return;}
+    setPerfilNuevo(null);
+    const prov=session.user.app_metadata?.providers||['email'];
+    const u={...data,isVip:!!data.es_admin,conClave:prov.includes('email'),conGoogle:prov.includes('google')};setUser(u);registrarVisita(u);setScreen('auth');setPerfTeam(u.equipo_favorito||'');setPerfNReal(u.nombre_real||'');setPerfEstado(u.estado||'');setPerfUser(u.nombre||'');setForcePassword(!!data.debe_cambiar_clave);};
     db.auth.getSession().then(({data})=>hydrate(data.session));
     const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>{if(session)queueMicrotask(()=>hydrate(session));else if(alive){setUser(null);setScreen('landing');}});
     loadTorneos();return()=>{alive=false;subscription.unsubscribe();};
@@ -563,7 +592,8 @@ export function App(){
   }
 
   async function doForgotPassword(){if(!forgotEmail.trim()||!forgotEmail.includes('@')){setForgotErr('Ingresá un email válido.');return;}setForgotLoad(true);setForgotErr('');setForgotMsg('');try{await invokeCuenta({accion:'recuperar',email:forgotEmail.trim().toLowerCase(),url_base:location.origin+location.pathname});setForgotMsg('✅ Te enviamos un email. Revisá tu bandeja (y spam).');}catch(e){setForgotErr(e.message);}setForgotLoad(false);}
-  async function logout(){try{const sub=await suscripcionActual();if(sub){await db.from('push_suscripciones').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();}}catch(e){}setAvisosOn(false);await db.auth.signOut();setUser(null);setMyPreds({});setInputs({});setAErr('');setAOk('');setAPass('');setAPass2('');setANReal('');setAEmail('');setScreen('landing');}
+  // D-046: cerrar sesión no apaga los avisos de esta cuenta en este celular (solo se apagan desde los ajustes del celular).
+  async function logout(){setAvisosOn(false);await db.auth.signOut();setUser(null);setMyPreds({});setInputs({});setAErr('');setAOk('');setAPass('');setAPass2('');setANReal('');setAEmail('');setScreen('landing');}
 
   // PRONÓSTICOS
   const isClosed=fechaObj?.deadline&&new Date()>=new Date(fechaObj.deadline);
@@ -742,6 +772,68 @@ export function App(){
     showT('✓ Te uniste a "'+r.nombre+'"','success');
   }
 
+  // ── Ingreso con Google (D-045) ──
+  const volverA=()=>location.origin+'/';
+  async function entrarConGoogle(){
+    const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:volverA()}});
+    if(error)setAErr('No se pudo abrir Google: '+error.message);
+  }
+  async function conectarGoogle(){
+    const {error}=await db.auth.linkIdentity({provider:'google',options:{redirectTo:volverA()}});
+    if(error)showT('❌ No se pudo conectar Google: '+error.message,'error');
+  }
+  async function crearPerfilGoogle(){
+    const real=(pnReal??perfilNuevo.real).trim(),nombre=pnUser.trim();
+    if(nombre.length<2){setPnErr('El usuario debe tener al menos 2 caracteres.');return;}
+    if(real.split(/\s+/).filter(Boolean).length<2){setPnErr('Ingresá tu nombre Y apellido real (ej: Juan García).');return;}
+    setPnLoad(true);setPnErr('');
+    const {data:r,error}=await db.rpc('crear_mi_perfil',{p_nombre:nombre,p_nombre_real:real});
+    setPnLoad(false);
+    if(error){setPnErr('No se pudo crear la cuenta: '+error.message);return;}
+    const msj={nombre_corto:'El usuario debe tener entre 2 y 40 caracteres.',nombre_real:'Ingresá tu nombre Y apellido real (hasta 60 caracteres).',
+      nombre_ocupado:'Ese nombre de usuario ya existe (o uno casi igual). Elegí otro.',
+      email_registrado:'Ya tenés una cuenta con ese mail. Entrá con tu usuario y contraseña, y conectá Google desde 👤 Mi perfil.'}[r?.error];
+    if(r?.error&&r.error!=='ya_tiene_perfil'){setPnErr(msj||'No se pudo crear la cuenta.');return;}
+    try{await db.rpc('rellenar_randoms');}catch(e){}
+    location.reload(); // vuelve a cargar con el perfil nuevo
+  }
+  async function descartarGoogle(){
+    try{await invokeCuenta({accion:'descartar_oauth'});}catch(e){console.error('descartar_oauth',e.message);}
+    await db.auth.signOut();setPerfilNuevo(null);setPnUser('');setPnReal(null);setPnErr('');setScreen('auth');
+  }
+
+  // ── Link de invitación (D-044) ──
+  function olvidarInvitacion(){try{localStorage.removeItem('sdg_unirse');}catch(e){}setUnirseToken('');setInvitacion(null);}
+  async function aceptarInvitacion(){
+    const {data:r,error}=await db.rpc('unirse_por_link',{p_token:unirseToken});
+    if(error){showT('❌ '+(mensajeTope(error.message)||error.message),'error');return;}
+    olvidarInvitacion();
+    if(r?.error==='no_encontrado'){showT('⚠ Ese link ya no es válido: pedile uno nuevo a quien te lo mandó','warning');return;}
+    if(r?.error==='ya_miembro'){showT('Ya sos miembro de "'+r.nombre+'"','success');return;}
+    if(r?.pendiente){showT('📨 Pedido enviado a "'+r.nombre+'": el admin del grupo tiene que aceptarte','success');return;}
+    await loadMisGrupos();setPage('grupos');showT('✓ Te uniste a "'+r.nombre+'"','success');
+  }
+  const urlInvitacion=t=>location.origin+'/?unirse='+encodeURIComponent(t);
+  async function abrirInvitar(g){
+    const {data,error}=await db.rpc('link_grupo',{p_grupo:g.id});
+    if(error||!data){showT('❌ No se pudo obtener el link','error');return;}
+    setLinkInv({grupo:g,url:urlInvitacion(data)});
+  }
+  async function copiarInvitacion(){
+    try{await navigator.clipboard.writeText(linkInv.url);showT('📋 Link copiado','success');}catch(e){window.prompt('Copiá el link:',linkInv.url);}
+  }
+  async function compartirInvitacion(){
+    const texto=`Sumate a mi grupo "${linkInv.grupo.nombre}" en Señal de Gol, el prode de fútbol:`;
+    if(navigator.share){try{await navigator.share({title:'Señal de Gol',text:texto,url:linkInv.url});return;}catch(e){if(e?.name==='AbortError')return;}}
+    copiarInvitacion();
+  }
+  async function cambiarInvitacion(){
+    if(!window.confirm('¿Cambiar el link? El link viejo deja de andar: quien no se haya sumado todavía va a necesitar el nuevo.'))return;
+    const {data,error}=await db.rpc('nuevo_link_grupo',{p_grupo:linkInv.grupo.id});
+    if(error||!data){showT('❌ No se pudo cambiar el link','error');return;}
+    setLinkInv({...linkInv,url:urlInvitacion(data)});showT('🔄 Link nuevo listo','success');
+  }
+
   async function leaveGrupo(grupoId,grupoNombre){
     if(!window.confirm(`¿Abandonar el grupo "${grupoNombre}"?`))return;
     await db.from('grupo_miembros').delete().eq('grupo_id',grupoId).eq('usuario_id',user.id);
@@ -807,11 +899,11 @@ export function App(){
   // Borrar la cuenta propia: la función cuentas verifica la contraseña, deja los pronósticos anónimos y borra el resto.
   async function borrarCuenta(){
     if(borrarTxt.trim().toUpperCase()!=='BORRAR'){setBorrarErr('Escribí BORRAR para confirmar.');return;}
-    if(!borrarPass){setBorrarErr('Ingresá tu contraseña.');return;}
+    if(!borrarPass&&user.conClave!==false){setBorrarErr('Ingresá tu contraseña.');return;}
     setBorrando(true);setBorrarErr('');
     try{
       await invokeCuenta({accion:'borrar_cuenta',password:borrarPass});
-      try{const sub=await suscripcionActual();if(sub)await sub.unsubscribe();}catch(e){}
+      // D-046: no se da de baja el celular: puede tener otras cuentas (la fila de esta cuenta la borra la función).
       await db.auth.signOut();
       setShowBorrar(false);setShowPerf(false);setUser(null);setScreen('landing');
       window.alert('Tu cuenta fue borrada. ¡Gracias por haber jugado en Señal de Gol!');
@@ -882,15 +974,36 @@ export function App(){
   }
 
   // PERFIL
+  function botonEquipo(eq){
+    return h('div',{key:eq.k,className:`team-btn${(perfTeam||user.equipo_favorito)===eq.k?' sel':''}`,onClick:()=>setPerfTeam(eq.k)},
+      h(ShieldImg,{nombre:eq.n,size:28}),
+      h('span',{style:{display:'block',marginTop:3,fontSize:10}},eq.lbl||teamLabel(eq.n)));
+  }
+  useEffect(()=>{
+    if(!showPerf)return;setPerfTodos(false);setPerfTeamQ('');let vale=true;
+    db.from('usuarios').select('equipo_favorito').not('equipo_favorito','is',null).neq('equipo_favorito','').then(({data,error})=>{
+      if(error||!vale)return;
+      const n={};(data||[]).forEach(u=>{n[u.equipo_favorito]=(n[u.equipo_favorito]||0)+1;});
+      const validos=new Set(EQUIPOS_ARG.map(e=>e.k));
+      const top=Object.keys(n).filter(k=>validos.has(k)).sort((a,b)=>n[b]-n[a]).slice(0,5);
+      CONOCIDOS.forEach(k=>{if(top.length<5&&!top.includes(k))top.push(k);});
+      setPerfTop(top);
+    });
+    return()=>{vale=false;};
+  },[showPerf]);
   async function savePerfil(){
     setPerfErr('');
     if(!perfNReal.trim()||perfNReal.trim().split(' ').filter(Boolean).length<2){setPerfErr('Ingresá nombre Y apellido.');return;}
-    const normUser=perfUser.trim().charAt(0).toUpperCase()+perfUser.trim().slice(1);
+    const limpio=perfUser.trim().replace(/\s+/g,' '),normUser=limpio.charAt(0).toUpperCase()+limpio.slice(1);
+    if(normUser.length<2){setPerfErr('El usuario debe tener al menos 2 caracteres.');return;}
     if(normUser!==user.nombre){
-      const {data:ex}=await db.from('usuarios').select('id').eq('nombre',normUser).single();
-      if(ex){setPerfErr('Ese nombre de usuario ya existe.');return;}
+      // Repetido aunque cambien mayúsculas, tildes o espacios (D-042). Su propio nombre con otras mayúsculas vale.
+      const {data:libre,error:libreErr}=await db.rpc('nombre_disponible',{p_nombre:normUser,p_excluir:user.id});
+      if(libreErr){setPerfErr('No se pudo revisar el nombre. Intentá nuevamente.');return;}
+      if(!libre){setPerfErr('Ese nombre de usuario ya existe (o uno casi igual).');return;}
     }
     const {error:perfError}=await db.from('usuarios').update({equipo_favorito:perfTeam,nombre_real:perfNReal.trim(),nombre:normUser,estado:perfEstado.trim().slice(0,60)}).eq('id',user.id);
+    if(perfError?.code==='23505'){setPerfErr('Ese nombre de usuario ya existe (o uno casi igual).');return;}
     if(perfError){setPerfErr('No se pudo guardar: '+perfError.message);return;}
     setUser(prev=>({...prev,equipo_favorito:perfTeam,nombre_real:perfNReal.trim(),nombre:normUser,estado:perfEstado.trim().slice(0,60)}));
     setShowPerf(false);setPerfErr('');showT('✓ Perfil actualizado','success');
@@ -919,18 +1032,18 @@ export function App(){
   const permisoAvisos=pushPosible?Notification.permission:'no';
   // Avisos opcionales (D-034): chat y menciones. Los importantes no se apagan desde la app.
   const [showAvisos,setShowAvisos]=useState(false);
-  const [prefAvisos,setPrefAvisos]=useState({chat:true,menciones:true});
+  const [prefAvisos,setPrefAvisos]=useState({chat:true,menciones:true,chats_apagados:[]});
   const [avisoTit,setAvisoTit]=useState('');const [avisoTxt,setAvisoTxt]=useState('');
   async function suscripcionActual(){if(!pushPosible)return null;const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription();}
   // Registra (o vuelve a registrar) este celular para los avisos de esta cuenta. Devuelve true si quedó guardado.
   async function registrarSuscripcion(){
     const reg=await navigator.serviceWorker.ready;
     const clave=Uint8Array.from(atob(VAPID_PUBLIC.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-    const guardar=async sub=>{const k=sub.toJSON().keys;return db.from('push_suscripciones').upsert({endpoint:sub.endpoint,p256dh:k.p256dh,auth:k.auth},{onConflict:'endpoint'});};
-    let sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:clave});
-    let {error}=await guardar(sub);
-    // Si este celular estaba registrado con otra cuenta, se crea una suscripción nueva para esta.
-    if(error){await sub.unsubscribe();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:clave});({error}=await guardar(sub));}
+    // D-046: la suscripción del celular se comparte entre todas las cuentas que lo usan (una fila por cuenta). Nunca se
+    // le saca a otra cuenta ni se da de baja: los avisos importantes tienen que llegar siempre.
+    const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:clave});
+    const k=sub.toJSON().keys;
+    const {error}=await db.from('push_suscripciones').upsert({usuario_id:user.id,endpoint:sub.endpoint,p256dh:k.p256dh,auth:k.auth},{onConflict:'endpoint,usuario_id'});
     if(error)throw error;
     return true;
   }
@@ -951,23 +1064,34 @@ export function App(){
   }
   async function abrirAvisos(){
     setShowAvisos(true);
-    const {data,error}=await db.from('avisos_preferencias').select('chat,menciones').eq('usuario_id',user.id).maybeSingle();
+    const {data,error}=await db.from('avisos_preferencias').select('chat,menciones,chats_apagados').eq('usuario_id',user.id).maybeSingle();
     if(error){console.error('avisos_preferencias',error.message);return;}
-    setPrefAvisos(data||{chat:true,menciones:true});
+    setPrefAvisos(data?{...data,chats_apagados:data.chats_apagados||[]}:{chat:true,menciones:true,chats_apagados:[]});
   }
   async function cambiarPrefAviso(campo,valor){
     const antes=prefAvisos,nuevo={...prefAvisos,[campo]:valor};setPrefAvisos(nuevo);
     const {error}=await db.from('avisos_preferencias').upsert({usuario_id:user.id,...nuevo,actualizado_en:new Date().toISOString()},{onConflict:'usuario_id'});
     if(error){setPrefAvisos(antes);showT('❌ No se pudo guardar','error');console.error('avisos_preferencias',error.message);}
   }
+  // Chat por chat (D-041): 'general' o el id del grupo.
+  function cambiarAvisoChat(clave,prendido){
+    const resto=(prefAvisos.chats_apagados||[]).filter(x=>x!==clave);
+    cambiarPrefAviso('chats_apagados',prendido?resto:[...resto,clave]);
+  }
   // Campanita (D-034): los avisos importantes de los últimos 30 días, también para quien no dio permiso.
   // "Visto" se guarda en el celular. Se consulta al entrar y al volver a la app (como mucho cada 10 minutos).
   const [campana,setCampana]=useState([]);const [showCampana,setShowCampana]=useState(false);
-  const [campanaVisto,setCampanaVisto]=useState(()=>{try{return localStorage.getItem('sdg_campana_visto')||'';}catch(e){return '';}});
+  const [campanaVisto,setCampanaVisto]=useState('');
   const campanaUlt=useRef(0);
   // Borrar un aviso lo esconde solo en este celular (la fila es compartida). Se guardan los ids escondidos.
-  const [campanaBorrados,setCampanaBorrados]=useState(()=>{try{return JSON.parse(localStorage.getItem('sdg_campana_borrados')||'[]');}catch(e){return [];}});
-  function guardarBorrados(ids){setCampanaBorrados(ids);try{localStorage.setItem('sdg_campana_borrados',JSON.stringify(ids));}catch(e){}}
+  const [campanaBorrados,setCampanaBorrados]=useState([]);
+  // D-046: lo visto y lo borrado de la campanita es de cada cuenta (antes era del celular y se mezclaba entre cuentas).
+  const claveCampana=n=>`sdg_campana_${n}_${user?.id||''}`;
+  useEffect(()=>{
+    if(!user?.id)return;
+    try{setCampanaVisto(localStorage.getItem(claveCampana('visto'))||'');setCampanaBorrados(JSON.parse(localStorage.getItem(claveCampana('borrados'))||'[]'));}catch(e){}
+  },[user?.id]);
+  function guardarBorrados(ids){setCampanaBorrados(ids);try{localStorage.setItem(claveCampana('borrados'),JSON.stringify(ids));}catch(e){}}
   const campanaVisible=campana.filter(a=>!campanaBorrados.includes(a.id));
   async function cargarCampana(){
     campanaUlt.current=Date.now();
@@ -976,13 +1100,32 @@ export function App(){
     setCampana(data||[]);
     // Los avisos de más de 30 días ya no vienen: se olvidan sus ids para que la lista no crezca.
     const ids=new Set((data||[]).map(a=>a.id));
-    setCampanaBorrados(prev=>{const quedan=prev.filter(id=>ids.has(id));if(quedan.length!==prev.length)try{localStorage.setItem('sdg_campana_borrados',JSON.stringify(quedan));}catch(e){}return quedan;});
+    setCampanaBorrados(prev=>{const quedan=prev.filter(id=>ids.has(id));if(quedan.length!==prev.length)try{localStorage.setItem(claveCampana('borrados'),JSON.stringify(quedan));}catch(e){}return quedan;});
   }
+  // Al entrar con un link de invitación pendiente, mostrar a qué grupo es (D-044).
+  useEffect(()=>{
+    if(!user?.id||!unirseToken)return;let vale=true;
+    db.rpc('grupo_de_link',{p_token:unirseToken}).then(({data,error})=>{
+      if(!vale)return;
+      if(error){console.error('grupo_de_link',error.message);return;}
+      if(!data){olvidarInvitacion();showT('⚠ Ese link de invitación ya no es válido','warning');return;}
+      setInvitacion(data);
+    });
+    return()=>{vale=false;};
+  },[user?.id,unirseToken]);
+  // Filtro de fechas en Estadísticas (D-043): a la vista, las últimas 5 fechas cerradas del torneo elegido.
+  const [statsUlt,setStatsUlt]=useState(null);
+  useEffect(()=>{
+    setStatsUlt(null);const t=torneos.find(x=>x.clave===statsT);if(!t)return;let vale=true;
+    db.from('fechas').select('numero').eq('torneo_id',t.id).lte('deadline',new Date().toISOString()).order('numero',{ascending:false}).limit(1)
+      .then(({data})=>{if(vale)setStatsUlt(data?.[0]?.numero||null);});
+    return()=>{vale=false;};
+  },[statsT]);
   useEffect(()=>{if(!user?.id)return;cargarCampana();const alVolver=()=>{if(!document.hidden&&Date.now()-campanaUlt.current>600000)cargarCampana();};document.addEventListener('visibilitychange',alVolver);return()=>document.removeEventListener('visibilitychange',alVolver);},[user?.id]);
   const campanaSinLeer=campanaVisible.filter(a=>a.creado_en>campanaVisto).length;
   function abrirCampana(){
     setShowCampana(true);
-    if(campana[0]){const v=campana[0].creado_en;setCampanaVisto(v);try{localStorage.setItem('sdg_campana_visto',v);}catch(e){}}
+    if(campana[0]){const v=campana[0].creado_en;setCampanaVisto(v);try{localStorage.setItem(claveCampana('visto'),v);}catch(e){}}
   }
   // Cartel fijo arriba mientras este celular no tenga los avisos (D-034).
   function CartelAvisos(){
@@ -1026,7 +1169,13 @@ export function App(){
     return h('div',{style:{width:size,height:size,borderRadius:'50%',background:'var(--ac)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,color:'#fff',flexShrink:0,fontSize:Math.round(size*.4)}},init);
   }
 
-  function FechaTabs(){return h('div',{className:'fn'},Array.from({length:curT?.total_fechas||1},(_,i)=>i+1).map(f=>h('button',{key:f,className:`ft${f===curF?' on':''}`,onClick:()=>setCurF(f)},`${curT?.label_fecha||'F'} ${f}`)));}
+  // Pestañas de fecha (D-043): a la vista las 5 alrededor de la elegida; el resto con "＋ N más". Se llama como función
+  // (no con h) para que el desplegable no se cierre solo en cada render.
+  function FechaTabs(){
+    const total=curT?.total_fechas||1,desde=Math.max(1,Math.min((curF||1)-2,total-4));
+    return h(FiltroCorto,{key:'fechas-'+(curT?.id||''),fila:'fn',boton:'ft',aLaVista:it=>it.k>=desde&&it.k<desde+5,
+      items:Array.from({length:total},(_,i)=>i+1).map(f=>({k:f,on:f===curF,onClick:()=>setCurF(f),contenido:`${curT?.label_fecha||'F'} ${f}`}))});
+  }
 
   function CdBanner(){
     if(!fechaObj?.deadline)return h('div',{className:'cd none'},h('span',null,'⏰'),h('div',null,h('div',{className:'cdt'},'Sin horario — Admin VIP debe configurarlo')));
@@ -1076,10 +1225,26 @@ export function App(){
   // ════════════════════════════════
   // AUTH
   // ════════════════════════════════
+  if(!user&&perfilNuevo)return h('div',{className:'auth-screen'},
+    h('div',{className:'auth-card'},
+      h('div',{className:'auth-logo'},'⚽ Señal de Gol'),
+      h('div',{className:'auth-sub'},'Último paso para crear tu cuenta'),
+      perfilNuevo.email&&h('div',{style:{fontSize:12,color:'var(--tx3)',textAlign:'center',marginBottom:10}},'Con Google: ',h('b',null,perfilNuevo.email)),
+      pnErr&&h('div',{className:'err-box'},pnErr),
+      h('label',{className:'flbl'},'Nombre y Apellido'),
+      h('input',{className:'fi',value:pnReal??perfilNuevo.real,placeholder:'Ej: Juan García',maxLength:60,onChange:e=>{setPnReal(e.target.value);setPnErr('');}}),
+      h('label',{className:'flbl'},'Usuario'),
+      h('input',{className:'fi',value:pnUser,placeholder:'Cómo te van a ver en las tablas',maxLength:40,onChange:e=>{setPnUser(e.target.value);setPnErr('');},onKeyDown:e=>e.key==='Enter'&&crearPerfilGoogle()}),
+      h('button',{className:'bp',onClick:crearPerfilGoogle,disabled:pnLoad},pnLoad?h('span',null,h('span',{className:'spin'}),'Creando...'):'CREAR MI CUENTA'),
+      h('div',{style:{fontSize:11,color:'var(--tx3)',textAlign:'center',marginTop:8}},'Al registrarte aceptás los ',h('a',{href:'/terminos.html',target:'_blank',rel:'noopener'},'términos y condiciones'),' y la ',h('a',{href:'/privacidad.html',target:'_blank',rel:'noopener'},'política de privacidad'),'.'),
+      h('div',{className:'txt-lnk',onClick:descartarGoogle},'← Cancelar')
+    )
+  );
   if(!user)return h('div',{className:'auth-screen'},
     h('div',{className:'auth-card'},
       h('div',{className:'auth-logo'},'⚽ Señal de Gol'),
       h('div',{className:'auth-sub'},'Pasión de Multitudes'),
+      unirseToken&&h('div',{className:'inv-aviso'},'👥 Te invitaron a un grupo. Entrá o creá tu cuenta y te sumamos.'),
       h('div',{className:'auth-tabs'},
         h('button',{className:`auth-tab${authMode==='login'?' on':''}`,onClick:()=>{setAuthMode('login');setAErr('');setAOk('');}},
           'Iniciar Sesión'),
@@ -1087,6 +1252,7 @@ export function App(){
           'Registrarse')
       ),
       aErr&&h('div',{className:'err-box'},aErr),
+      !aErr&&oauthErr&&h('div',{className:'err-box'},'Google: '+oauthErr),
       aOk&&h('div',{className:'ok-box'},aOk),
       authMode==='register'&&h('div',null,
         h('label',{className:'flbl'},'Nombre y Apellido'),
@@ -1107,6 +1273,14 @@ export function App(){
       h('button',{className:'bp',onClick:authMode==='login'?doLogin:doRegister,disabled:aLoad},
         aLoad?h('span',null,h('span',{className:'spin'}),'Cargando...')
           :authMode==='login'?'INICIAR SESIÓN':'REGISTRARSE'),
+      GOOGLE_LOGIN&&h('div',{className:'auth-o'},h('span',null,'o')),
+      GOOGLE_LOGIN&&h('button',{className:'btn-google',onClick:entrarConGoogle},
+        h('svg',{width:18,height:18,viewBox:'0 0 48 48','aria-hidden':true},
+          h('path',{fill:'#FFC107',d:'M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z'}),
+          h('path',{fill:'#FF3D00',d:'M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z'}),
+          h('path',{fill:'#4CAF50',d:'M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z'}),
+          h('path',{fill:'#1976D2',d:'M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z'})),
+        'Continuar con Google'),
       authMode!=='login'&&h('div',{style:{fontSize:11,color:'var(--tx3)',textAlign:'center',marginTop:8}},'Al registrarte aceptás los ',h('a',{href:'/terminos.html',target:'_blank',rel:'noopener'},'términos y condiciones'),' y la ',h('a',{href:'/privacidad.html',target:'_blank',rel:'noopener'},'política de privacidad'),'.'),
       authMode==='login'&&h('div',{className:'txt-lnk',onClick:()=>setShowForgot(true)},'¿Olvidaste tu contraseña?'),
       h('div',{className:'vip-lnk',onClick:()=>setShowVipM(true)},'👑 Acceso Admin VIP'),
@@ -1205,14 +1379,13 @@ export function App(){
     );
   }
 
-  // Group filter tabs for stats/compare
+  // Group filter tabs for stats/compare. Se llama como función (no con h) para que no se rearme en cada render y el
+  // "＋ N más" de FiltroCorto no se cierre solo.
   function GrupoFilterTabs({current,onChange}){
     return h('div',null,
       h('div',{className:'filter-label',style:{marginTop:8}},'Filtrar por grupo'),
-      h('div',{className:'filter-row'},
-        h('button',{className:`ftab${!current?' on':''}`,onClick:()=>onChange(null)},'🌍 Tabla general (todos)'),
-        misGrupos.map(g=>h('button',{key:g.id,className:`ftab${current===g.id?' on':''}`,onClick:()=>onChange(g.id)},`👥 ${g.nombre}`))
-      )
+      h(FiltroCorto,{primero:{on:!current,onClick:()=>onChange(null),contenido:'🌍 Tabla general (todos)'},
+        items:misGrupos.map(g=>({k:g.id,on:current===g.id,onClick:()=>onChange(g.id),contenido:`👥 ${g.nombre}`}))})
     );
   }
 
@@ -1278,7 +1451,7 @@ export function App(){
         (isVip?torneos:torneos.filter(t=>t.visible!==false)).map(t=>h('div',{key:t.id,className:`sbit${curT?.id===t.id&&['prode','compare','vip'].includes(page)?' on':''}`,onClick:()=>{setCurT(t);setCurF(1);setPage(isVip?'vip':'prode');}},h('span',{className:'sbic'},h(TorneoIcon,{icono:t.icono,size:15})),h('span',{style:{fontSize:10,lineHeight:1.2}},t.nombre))),
         h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Mi Cuenta'),
         !isVip&&h('div',{className:'sbit',onClick:()=>setShowPerf(true)},h('span',{className:'sbic'},'👤'),'Mi Perfil'),
-        !isVip&&h('div',{className:'sbit',onClick:()=>setShowPass(true)},h('span',{className:'sbic'},'🔑'),'Contraseña'),
+        !isVip&&user.conClave!==false&&h('div',{className:'sbit',onClick:()=>setShowPass(true)},h('span',{className:'sbic'},'🔑'),'Contraseña'),
         !yaInstalada&&(instalable||esIOS)&&h('div',{className:'sbit',onClick:instalarApp},h('span',{className:'sbic'},'📲'),'Instalar app'),
         h('div',{className:'sbit',onClick:avisosOn?abrirAvisos:activarAvisos},h('span',{className:'sbic'},'🔔'),avisosOn?'Avisos':'Activar avisos')
       ),
@@ -1301,7 +1474,7 @@ export function App(){
             h('div',{className:'alpips'},[0,1,2].map(i=>h('div',{key:i,className:`alpip${i<autoUsed?(autoBanned?' ban':' used'):''}`}))),
             h('span',{style:{color:autoBanned?'var(--dg)':'var(--tx3)'}},autoBanned?'⛔ Límite alcanzado':`${AUTO_LIMIT-autoUsed} auto${AUTO_LIMIT-autoUsed!==1?'s':''} disponible${AUTO_LIMIT-autoUsed!==1?'s':''}`)
           ),
-          h(FechaTabs,null),h(CdBanner,null),
+          FechaTabs(),h(CdBanner,null),
           // Sponsor solo con la fecha cerrada: nunca mientras se pronostica (D-036).
           fechaObj?.deadline&&Date.parse(fechaObj.deadline)<=Date.now()&&h(SponsorBanda,{lugar:'fecha',torneoId:curT?.id,fecha:curF}),
           h(CafecitoCard,null),
@@ -1334,9 +1507,11 @@ export function App(){
           h('div',{className:'stitle'},'ESTADÍSTICAS'),h('div',{className:'ssub'},'Puntos, aciertos de partido y de goles'),
           proActivo&&h(MarcaGrupo,{grupo:grupoActivo}),
           h('div',{className:'filter-label'},'Filtrar por torneo'),
-          h('div',{className:'filter-row'},h('button',{className:`ftab${!statsT?' on':''}`,onClick:()=>setStatsT(null)},'Todos'),torneosStats.map(t=>h('button',{key:t.id,className:`ftab${statsT===t.clave?' on':''}`,style:{display:'inline-flex',alignItems:'center',gap:5},onClick:()=>setStatsT(t.clave)},h(TorneoIcon,{icono:t.icono,size:14}),t.nombre))),
-          statsT&&h('div',null,h('div',{className:'filter-label',style:{marginTop:8}},'Filtrar por fecha'),h('div',{className:'filter-row'},h('button',{className:`ftab${statsF===null?' on':''}`,onClick:()=>setStatsF(null)},'Todas'),Array.from({length:torneos.find(t=>t.clave===statsT)?.total_fechas||14},(_,i)=>i+1).map(f=>h('button',{key:f,className:`ftab${statsF===f?' on':''}`,onClick:()=>setStatsF(f)},`${torneos.find(t=>t.clave===statsT)?.label_fecha||'F'} ${f}`)))),
-          misGrupos.length>0&&h(GrupoFilterTabs,{current:activeGrupo,onChange:chooseGrupo}),
+          h(FiltroCorto,{primero:{on:!statsT,onClick:()=>setStatsT(null),contenido:'Todos'},items:torneosStats.map(t=>({k:t.id,on:statsT===t.clave,style:{display:'inline-flex',alignItems:'center',gap:5},onClick:()=>setStatsT(t.clave),contenido:[h(TorneoIcon,{key:'i',icono:t.icono,size:14}),t.nombre]}))}),
+          statsT&&h('div',null,h('div',{className:'filter-label',style:{marginTop:8}},'Filtrar por fecha'),h(FiltroCorto,{primero:{on:statsF===null,onClick:()=>setStatsF(null),contenido:'Todas'},
+            aLaVista:it=>statsUlt?it.k<=statsUlt&&it.k>statsUlt-5:it.k<=5,
+            items:Array.from({length:torneos.find(t=>t.clave===statsT)?.total_fechas||14},(_,i)=>i+1).map(f=>({k:f,on:statsF===f,onClick:()=>setStatsF(f),contenido:`${torneos.find(t=>t.clave===statsT)?.label_fecha||'F'} ${f}`}))})),
+          misGrupos.length>0&&GrupoFilterTabs({current:activeGrupo,onChange:chooseGrupo}),
           activeGrupo&&premiosGrupo?.activo&&(premiosGrupo.premios||[]).some(Boolean)&&h('div',{className:'premios'},
             h('div',{className:'premios-tit'},'🏆 Premios del grupo'),
             (premiosGrupo.premios||[]).map((p,i)=>p&&h('div',{key:i,className:'premios-fila'},h('span',{className:'premios-pos'},['🥇','🥈','🥉'][i]||`${i+1}°`),h('span',null,p))),
@@ -1376,8 +1551,8 @@ export function App(){
         page==='compare'&&h('div',{className:'pg'},
           h('div',{className:'stitle'},'COMPARATIVA'),
           h('div',{className:'ssub'},'Todos los pronósticos de cada fecha'),
-          h(FechaTabs,null),
-          misGrupos.length>0&&h(GrupoFilterTabs,{current:activeGrupo,onChange:chooseGrupo}),
+          FechaTabs(),
+          misGrupos.length>0&&GrupoFilterTabs({current:activeGrupo,onChange:chooseGrupo}),
           h('div',{className:'divider'}),
           !isClosed&&h('div',{style:{background:'#fff8e6',border:'1px solid #f5d982',borderRadius:10,padding:'10px 14px',marginBottom:12,fontSize:12,fontWeight:600,color:'#8a6d1f'}},
             '🔒 La fecha todavía no cerró — por ahora solo ves tus propios pronósticos. Los del resto de los participantes se van a poder ver una vez que cierre la fecha.'
@@ -1469,7 +1644,7 @@ export function App(){
         // ══ CAMPEONES ══
         page==='campeones'&&h('div',{className:'pg'},
           h('div',{className:'stitle'},'TABLA DE CAMPEONES'),h('div',{className:'ssub'},'Podio por temporada'),
-          h('div',{className:'filter-label'},'Filtrar por torneo'),h('div',{className:'filter-row'},h('button',{className:`ftab${!champFilterT?' on':''}`,onClick:()=>setChampFilterT(null)},'Todos'),torneos.map(t=>h('button',{key:t.id,className:`ftab${champFilterT===t.clave?' on':''}`,style:{display:'inline-flex',alignItems:'center',gap:5},onClick:()=>setChampFilterT(t.clave)},h(TorneoIcon,{icono:t.icono,size:14}),t.nombre))),
+          h('div',{className:'filter-label'},'Filtrar por torneo'),h(FiltroCorto,{primero:{on:!champFilterT,onClick:()=>setChampFilterT(null),contenido:'Todos'},items:torneos.map(t=>({k:t.id,on:champFilterT===t.clave,style:{display:'inline-flex',alignItems:'center',gap:5},onClick:()=>setChampFilterT(t.clave),contenido:[h(TorneoIcon,{key:'i',icono:t.icono,size:14}),t.nombre]}))}),
           champYears.length>0&&h('div',null,h('div',{className:'filter-label',style:{marginTop:8}},'Filtrar por año'),h('div',{className:'filter-row'},h('button',{className:`ftab${!champFilterY?' on':''}`,onClick:()=>setChampFilterY(null)},'Todos'),champYears.map(y=>h('button',{key:y,className:`ftab${champFilterY===y?' on':''}`,onClick:()=>setChampFilterY(y)},y)))),
           h('div',{className:'divider'}),
           isVip&&h('button',{className:'bvip',style:{marginBottom:14},onClick:()=>{setChampForm({nombre:'',torneo_id:'',primer_id:'',segundo_id:'',tercer_id:'',primer_pts:0,segundo_pts:0,tercer_pts:0,anio:new Date().getFullYear()});setChampEditId(null);setShowChamp(true);}},
@@ -1508,6 +1683,7 @@ export function App(){
                 h('div',{className:'mg-actions'},
                   h('button',{className:'bol',style:{padding:'4px 10px',fontSize:11},onClick:()=>{setChatScope(g.id);setPage('chat');}},
                     '💬 Chat'),
+                  h('button',{className:'bol',style:{padding:'4px 10px',fontSize:11},onClick:()=>abrirInvitar(g)},'🔗 Invitar'),
                   h('button',{className:'bedl',onClick:async()=>{await loadGrupoMembers(g.id);setCurrentGrupo(g);setResetTorneoGrupo('');if(g.isAdmin||isVip){loadLinkPublico(g.id);loadPremiosForm(g.id);}setShowGrupoMembers(true);}},
                     '👤 Miembros'),
                   g.isAdmin&&h('button',{className:'bdel',onClick:()=>deleteGrupo(g.id,g.nombre)},'🗑 Eliminar'),
@@ -1530,11 +1706,12 @@ export function App(){
           h('div',{className:'stitle'},'CHAT'),
           h('div',{className:'ssub'},chatScope?`Chat: ${misGrupos.find(g=>g.id===chatScope)?.nombre||''}`:'🌍 Chat General (todos los usuarios)'),
           chatScope&&h(MarcaGrupo,{grupo:misGrupos.find(g=>g.id===chatScope)}),
-          h('div',{className:'filter-row',style:{marginBottom:12}},
-            h('div',{className:'filter-label',style:{width:'100%',marginBottom:5}},'Elegí el chat:'),
-            h('button',{className:`ftab${!chatScope?' on':''}`,onClick:()=>setChatScope(null)},'🌍 General',unreadCounts.general>0&&h('span',{className:'chat-badge'},unreadCounts.general)),
-            misGrupos.map(g=>h('button',{key:g.id,className:`ftab${chatScope===g.id?' on':''}`,onClick:()=>setChatScope(g.id)},`👥 ${g.nombre}`,unreadCounts[g.id]>0&&h('span',{className:'chat-badge'},unreadCounts[g.id])))
-          ),
+          h('div',{className:'filter-label',style:{marginBottom:5}},'Elegí el chat:'),
+          // D-043: a la vista el general, 5 grupos, el elegido y los que tienen mensajes sin leer; el resto con "＋ N más".
+          h('div',{style:{marginBottom:12}},h(FiltroCorto,{
+            primero:{on:!chatScope,onClick:()=>setChatScope(null),contenido:['🌍 General',unreadCounts.general>0&&h('span',{key:'b',className:'chat-badge'},unreadCounts.general)]},
+            aLaVista:(it,i)=>i<5||unreadCounts[it.k]>0,
+            items:misGrupos.map(g=>({k:g.id,on:chatScope===g.id,onClick:()=>setChatScope(g.id),contenido:[`👥 ${g.nombre}`,unreadCounts[g.id]>0&&h('span',{key:'b',className:'chat-badge'},unreadCounts[g.id])]}))})),
           h('div',{className:'chat-wrap'},
             h('div',{className:'chat-msgs',ref:chatRef},
               chatMsgs.length===0&&h('div',{className:'empty'},h('p',null,'Sin mensajes. ¡Sé el primero!')),
@@ -1596,7 +1773,7 @@ export function App(){
           h('div',{className:'stitle',style:{color:'#d9aefb'}},'👑 PANEL ADMIN VIP'),
           h('div',{className:'ssub',style:curT?{display:'flex',alignItems:'center',gap:6}:{}},curT?h(React.Fragment,null,h(TorneoIcon,{icono:curT.icono,size:16}),curT.nombre):'← Seleccioná un torneo del menú lateral'),
           !curT&&h('div',{style:{background:'#f6edfc',border:'1px solid rgba(106,26,154,.3)',borderRadius:10,padding:'18px',textAlign:'center',color:'var(--vip)',fontWeight:700,fontSize:14,marginTop:12}},'👈 Elegí un torneo del menú lateral para comenzar a administrar'),
-          curT&&h(FechaTabs,null),
+          curT&&FechaTabs(),
           curT&&h('div',{className:'ab',style:{marginBottom:14}},
             h('button',{className:'bvip',onClick:()=>{setAddFCount(1);setShowAddF(true);}},'+ Agregar Fechas'),
             h('button',{className:'bdanger',onClick:deleteFecha},`✕ Eliminar ${curT?.label_fecha||'Fecha'} ${curF}`)
@@ -1754,6 +1931,34 @@ export function App(){
       )
     ),
 
+    // Link de invitación (D-044): el que abrió un link
+    invitacion&&h('div',{className:'ovl'},
+      h('div',{className:'mdl'},
+        h('h3',null,'👥 Te invitaron a un grupo'),
+        h('div',{style:{fontSize:16,fontWeight:700,margin:'6px 0'}},invitacion.nombre),
+        invitacion.descripcion&&h('div',{style:{fontSize:12,color:'var(--tx2)',marginBottom:8}},invitacion.descripcion),
+        invitacion.ya_miembro?h('div',{style:{fontSize:13,margin:'8px 0'}},'Ya sos miembro de este grupo.')
+          :h('div',{style:{fontSize:12,color:'var(--tx3)',margin:'8px 0'}},'Vas a ver su tabla, su chat y competir con sus miembros.'),
+        h('div',{className:'mda'},
+          invitacion.ya_miembro?h('button',{className:'btn-g',onClick:()=>{olvidarInvitacion();setPage('grupos');}},'Listo')
+          :[h('button',{key:'n',className:'btn-c',onClick:olvidarInvitacion},'Ahora no'),h('button',{key:'s',className:'btn-g',onClick:aceptarInvitacion},'Sumarme')])
+      )
+    ),
+    // Link de invitación (D-044): compartir el de un grupo (cualquier miembro)
+    linkInv&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setLinkInv(null);}},
+      h('div',{className:'mdl'},
+        h('h3',null,'🔗 Invitar a ',linkInv.grupo.nombre),
+        h('div',{style:{fontSize:12,color:'var(--tx2)',marginBottom:8,lineHeight:1.5}},'Mandale este link a quien quieras, por WhatsApp, mail o donde sea. Al abrirlo entra a Señal de Gol (o se crea la cuenta) y se suma al grupo'+(linkInv.grupo.aprobar_entradas&&esPro(linkInv.grupo)?', cuando el admin lo acepte.':'.')),
+        h('input',{type:'text',className:'mi',readOnly:true,value:linkInv.url,onFocus:e=>e.target.select()}),
+        h('div',{className:'ab',style:{marginTop:8}},
+          h('button',{className:'bsave',onClick:copiarInvitacion},'📋 Copiar'),
+          h('button',{className:'brnd',onClick:compartirInvitacion},'📤 Compartir')),
+        (linkInv.grupo.isAdmin||isVip)&&h('div',{style:{fontSize:11,color:'var(--tx3)',marginTop:10}},
+          '¿Se pasó a quien no tenía que tenerlo? ',h('span',{className:'link-jugador',onClick:cambiarInvitacion},'Cambiar el link'),' (el viejo deja de andar).'),
+        h('div',{className:'mda'},h('button',{className:'btn-g',onClick:()=>setLinkInv(null)},'Listo'))
+      )
+    ),
+
     // Modal: Crear / Unirse a grupo
     showGrupoM&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'){setShowGrupoM(false);setGrupoErr('');}}},
       h('div',{className:'mdl'},
@@ -1869,14 +2074,21 @@ export function App(){
         h('label',{className:'mlbl'},'Estado (opcional)'),
         h('input',{type:'text',className:'mi',placeholder:'Ej: este año salgo campeón 🏆',value:perfEstado,maxLength:60,onChange:e=>setPerfEstado(e.target.value)}),
         h('div',{style:{fontSize:10,color:'var(--tx3)',marginBottom:10}},'Se ve en tu tarjeta de jugador. Hasta 60 caracteres.'),
+        GOOGLE_LOGIN&&h('label',{className:'mlbl'},'Cuenta de Google'),
+        !GOOGLE_LOGIN?null:user.conGoogle?h('div',{style:{fontSize:12,color:'var(--ac)',fontWeight:700,marginBottom:10}},'✓ Conectada: podés entrar con «Continuar con Google»')
+          :h('div',{style:{marginBottom:10}},h('button',{type:'button',className:'btn-google',style:{marginTop:0},onClick:conectarGoogle},'Conectar con Google'),
+            h('div',{style:{fontSize:10,color:'var(--tx3)',marginTop:4}},'Después vas a poder entrar con Google, sin contraseña. Tu usuario y contraseña siguen andando.')),
         h('label',{className:'mlbl',style:{marginBottom:10}},'Equipo Favorito'),
-        h('input',{type:'text',className:'mi',placeholder:'🔎 Buscar equipo...',value:perfTeamQ,style:{marginBottom:10},onChange:e=>setPerfTeamQ(e.target.value)}),
+        h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:6}},'⭐ Los más elegidos'),
         h('div',{className:'team-grid'},
-          EQUIPOS_ARG.filter(eq=>!perfTeamQ.trim()||eq.n.toLowerCase().includes(perfTeamQ.trim().toLowerCase())||(eq.lbl||'').toLowerCase().includes(perfTeamQ.trim().toLowerCase())).map(eq=>h('div',{key:eq.k,className:`team-btn${(perfTeam||user.equipo_favorito)===eq.k?' sel':''}`,onClick:()=>setPerfTeam(eq.k)},
-            h(ShieldImg,{nombre:eq.n,size:28}),
-            h('span',{style:{display:'block',marginTop:3,fontSize:10}},eq.lbl||teamLabel(eq.n))
-          ))
-        ),
+          EQUIPOS_ARG.filter(eq=>perfTop.includes(eq.k)||(perfTeam||user.equipo_favorito)===eq.k)
+            .sort((a,b)=>{const i=k=>{const x=perfTop.indexOf(k);return x<0?99:x;};return i(a.k)-i(b.k);}).map(botonEquipo)),
+        h('button',{type:'button',className:'ftab ftab-mas',style:{margin:'10px 0',width:'100%'},onClick:()=>setPerfTodos(!perfTodos)},
+          perfTodos?'▴ Ocultar la lista':`▾ Ver todos los equipos (${EQUIPOS_ARG.length})`),
+        perfTodos&&h('div',null,
+          h('input',{type:'text',className:'mi',placeholder:'🔎 Buscar equipo...',value:perfTeamQ,style:{marginBottom:10},onChange:e=>setPerfTeamQ(e.target.value)}),
+          h('div',{className:'team-grid'},
+            EQUIPOS_ARG.filter(eq=>!perfTeamQ.trim()||eq.n.toLowerCase().includes(perfTeamQ.trim().toLowerCase())||(eq.lbl||'').toLowerCase().includes(perfTeamQ.trim().toLowerCase())).map(botonEquipo))),
         h('div',{className:'mda',style:{marginTop:12}},
           h('button',{className:'btn-c',onClick:()=>{setShowPerf(false);setPerfErr('');}},'Cancelar'),
           h('button',{className:'btn-g',onClick:savePerfil},'Guardar')
@@ -1946,8 +2158,8 @@ export function App(){
         h('h3',{style:{color:'var(--dg)'}},'🗑 Borrar mi cuenta'),
         borrarErr&&h('div',{className:'mdl-err'},borrarErr),
         h('div',{style:{fontSize:13,lineHeight:1.5,marginBottom:12}},'Se borran tu nombre real, tu mail, tu equipo favorito, tus mensajes del chat y tu acceso. Tus pronósticos quedan, pero anónimos, para no cambiar las tablas de los demás. ',h('b',null,'No se puede deshacer.')),
-        h('label',{className:'mlbl'},'Tu contraseña'),
-        h('input',{type:'password',className:'mi',autoComplete:'current-password',value:borrarPass,onChange:e=>{setBorrarPass(e.target.value);setBorrarErr('');}}),
+        user.conClave!==false&&h('label',{className:'mlbl'},'Tu contraseña'),
+        user.conClave!==false&&h('input',{type:'password',className:'mi',autoComplete:'current-password',value:borrarPass,onChange:e=>{setBorrarPass(e.target.value);setBorrarErr('');}}),
         h('label',{className:'mlbl'},'Escribí BORRAR para confirmar'),
         h('input',{type:'text',className:'mi',value:borrarTxt,onChange:e=>{setBorrarTxt(e.target.value);setBorrarErr('');}}),
         h('div',{className:'mda',style:{marginTop:12}},
@@ -1976,7 +2188,11 @@ export function App(){
         h('label',{className:'mlbl'},'Importantes (llegan siempre)'),
         h('div',{className:'avisos-lista'},['⏰ Cierre de fecha (si te faltan pronósticos)','⚽ Fecha nueva para pronosticar','📣 Avisos del Admin VIP','⏰ Recordatorios de tu grupo'].map(t=>h('div',{key:t,className:'avisos-fila'},h('span',null,t),h('span',{className:'avisos-fijo'},'✓')))),
         h('label',{className:'mlbl',style:{marginTop:12}},'Opcionales'),
-        h('div',{className:'avisos-lista'},[['chat','💬 Mensajes del chat'],['menciones','📣 Cuando te mencionan en el chat']].map(([k,t])=>h('label',{key:k,className:'avisos-fila',style:{cursor:'pointer'}},h('span',null,t),h('input',{type:'checkbox',className:'avisos-sw',checked:!!prefAvisos[k],onChange:e=>cambiarPrefAviso(k,e.target.checked)})))),
+        h('div',{className:'avisos-lista'},
+          h('label',{className:'avisos-fila',style:{cursor:'pointer'}},h('span',null,'💬 Mensajes del chat'),h('input',{type:'checkbox',className:'avisos-sw',checked:!!prefAvisos.chat,onChange:e=>cambiarPrefAviso('chat',e.target.checked)})),
+          // Con el general prendido, cada chat se puede apagar por separado (D-041).
+          prefAvisos.chat&&[['general','Chat general'],...misGrupos.filter(g=>g.id).map(g=>[g.id,g.nombre])].map(([k,t])=>h('label',{key:k,className:'avisos-fila avisos-sub',style:{cursor:'pointer'}},h('span',null,t),h('input',{type:'checkbox',className:'avisos-sw',checked:!(prefAvisos.chats_apagados||[]).includes(k),onChange:e=>cambiarAvisoChat(k,e.target.checked)}))),
+          h('label',{className:'avisos-fila',style:{cursor:'pointer'}},h('span',null,'📣 Cuando te mencionan en el chat'),h('input',{type:'checkbox',className:'avisos-sw',checked:!!prefAvisos.menciones,onChange:e=>cambiarPrefAviso('menciones',e.target.checked)}))),
         h('div',{style:{fontSize:12,color:'var(--tx3)',margin:'12px 0 4px',lineHeight:1.5}},'Los importantes también quedan en la campanita de arriba. Si no querés recibir ningún aviso, sacale el permiso a Señal de Gol en los ajustes del celular.'),
         h('div',{className:'mda'},h('button',{className:'btn-g',onClick:()=>setShowAvisos(false)},'Listo'))
       )

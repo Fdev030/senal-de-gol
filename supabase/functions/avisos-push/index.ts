@@ -6,7 +6,7 @@
 //   * la página del VIP, con su sesión:                   {tipo:"manual", titulo, cuerpo}
 //   * la página del VIP o del admin de un grupo:          {tipo:"recordatorio", fecha_id, grupo_id|null}
 // Importantes (cierre, fecha nueva, manual, recordatorio): llegan siempre y quedan en la campanita (tabla avisos).
-// Opcionales (chat y menciones): cada usuario los apaga en avisos_preferencias (D-034).
+// Opcionales (chat y menciones): cada usuario los apaga en avisos_preferencias (D-034); el chat, también chat por chat (D-041).
 // Secretos: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, AVISOS_SECRET (+ SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY del sistema).
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -26,7 +26,9 @@ const ESPERA_CHAT = 5 * 60 * 1000; // el aviso común de cada chat sale como muc
 const MAX_MENCIONES = 3; // menciones con aviso por mensaje (antispam)
 const ESPERA_FECHA_NUEVA = 15 * 60 * 1000; // después del último partido cargado
 
-type Aviso = { titulo: string; cuerpo: string; tag: string; url?: string };
+// ttl: segundos que el servicio de avisos guarda el aviso si el celular está apagado o sin internet (por defecto 1 h).
+type Aviso = { titulo: string; cuerpo: string; tag: string; url?: string; ttl?: number };
+const DIA_S = 24 * 60 * 60; // D-046: los importantes esperan hasta un día a que el celular se conecte
 type Suscripcion = { id: string; usuario_id: string; endpoint: string; p256dh: string; auth: string };
 
 function iguales(a: string, b: string) {
@@ -44,7 +46,17 @@ async function mandar(db: SupabaseClient, porUsuario: Map<string, Aviso>): Promi
   let enviados = 0;
   const vencidas: string[] = [];
   const errores: string[] = [];
-  await Promise.all(((data || []) as Suscripcion[]).map(async (s) => {
+  // D-046: un celular puede tener varias cuentas (una fila por cuenta, mismo endpoint). Si el aviso es el mismo, sale
+  // una sola vez; si es distinto (ej. una mención para una de las cuentas), sale cada uno.
+  const vistos = new Set<string>();
+  const filas = ((data || []) as Suscripcion[]).filter((s) => {
+    const a = porUsuario.get(s.usuario_id)!;
+    const clave = `${s.endpoint}|${a.titulo}|${a.cuerpo}`;
+    if (vistos.has(clave)) return false;
+    vistos.add(clave);
+    return true;
+  });
+  await Promise.all(filas.map(async (s) => {
     const a = porUsuario.get(s.usuario_id)!;
     try {
       await webpush.sendNotification(
@@ -52,18 +64,18 @@ async function mandar(db: SupabaseClient, porUsuario: Map<string, Aviso>): Promi
         JSON.stringify({ titulo: a.titulo, cuerpo: a.cuerpo, tag: a.tag, url: a.url || "/" }),
         // urgency high: el celular lo entrega al momento y lo muestra con sonido (con "normal", iPhone y Android
         // pueden entregarlo en silencio o más tarde si la pantalla está apagada).
-        { TTL: 3600, urgency: "high" },
+        { TTL: a.ttl ?? 3600, urgency: "high" },
       );
       enviados++;
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
-      if (code === 404 || code === 410) vencidas.push(s.id);
+      if (code === 404 || code === 410) vencidas.push(s.endpoint); // vencida para todas las cuentas de ese celular
       errores.push(`${code ?? "sin código"}: ${String((e as Error).message).slice(0, 120)}`);
       console.error("push", code, (e as Error).message);
     }
   }));
-  if (vencidas.length) await db.from("push_suscripciones").delete().in("id", vencidas);
-  return { enviados, intentos: (data || []).length, errores };
+  if (vencidas.length) await db.from("push_suscripciones").delete().in("endpoint", vencidas);
+  return { enviados, intentos: filas.length, errores };
 }
 
 // Trae todas las filas de a 1000 (el tope de Supabase por pedido).
@@ -171,7 +183,7 @@ async function revisar(db: SupabaseClient) {
       avisosCierre.set(u, {
         titulo: "⏰ Cierra en menos de 1 hora",
         cuerpo: `Te faltan pronósticos: ${faltan.map(nombreFecha).join(", ")}${sp ? `. Te la trae ${sp.nombre}` : ""}`,
-        tag: "cierre",
+        tag: `cierre-${Date.now()}`, // único: no tapa a otro aviso de cierre en el celular (D-046)
       });
     }
     for (const [id, n] of porSponsor) await sumarAvisos(db, id, n);
@@ -190,7 +202,8 @@ async function revisar(db: SupabaseClient) {
   }
   const avisosNueva = new Map<string, Aviso>();
   if (nuevas.length) {
-    const a = { titulo: "⚽ Ya podés pronosticar", cuerpo: nuevas.map(nombreFecha).join(", "), tag: "nueva" };
+    // tag único: si salen varios en tandas, cada uno queda en el celular (no se tapan) (D-046).
+    const a: Aviso = { titulo: "⚽ Ya podés pronosticar", cuerpo: nuevas.map(nombreFecha).join(", "), tag: `nueva-${Date.now()}`, ttl: DIA_S };
     await campanita(db, "nueva", a.titulo, a.cuerpo);
     for (const u of usuarios) avisosNueva.set(u, a);
   }
@@ -244,8 +257,13 @@ async function chat(db: SupabaseClient, comentarioId: string): Promise<Envio> {
   const claveChat = `chat:${c.grupo_id || "general"}`;
   const { data: previo } = await db.from("avisos_enviados").select("creado_en").eq("clave", claveChat).maybeSingle();
   const comun = !previo || Date.now() - Date.parse(previo.creado_en) >= ESPERA_CHAT;
-  // Los avisos del chat son opcionales: no les llegan a quienes los apagaron.
+  // Los avisos del chat son opcionales: no les llegan a quienes los apagaron todos o apagaron este chat (D-041).
   const sinChat = await apagados(db, "chat", destino);
+  if (destino.length) {
+    const { data: silenciados } = await db.from("avisos_preferencias").select("usuario_id")
+      .contains("chats_apagados", [c.grupo_id || "general"]).in("usuario_id", destino);
+    (silenciados || []).forEach((r: { usuario_id: string }) => sinChat.add(r.usuario_id));
+  }
   const porUsuario = new Map<string, Aviso>(comun ? destino.filter((u) => !sinChat.has(u)).map((u) => [u, a]) : []);
   if (comun && destino.length) await db.from("avisos_enviados").upsert({ clave: claveChat, creado_en: new Date().toISOString() });
 
@@ -357,7 +375,7 @@ async function recordatorio(db: SupabaseClient, quien: string, esVip: boolean, f
 
   await db.from("avisos_enviados").upsert({ clave, creado_en: new Date().toISOString() });
   const nombre = `${fecha.torneos?.nombre} · ${fecha.torneos?.label_fecha || "Fecha"} ${fecha.numero}`;
-  const a: Aviso = { titulo, cuerpo: `Te faltan pronósticos: ${nombre}`, tag: `recordatorio-${fechaId}` };
+  const a: Aviso = { titulo, cuerpo: `Te faltan pronósticos: ${nombre}`, tag: `recordatorio-${fechaId}`, ttl: DIA_S };
   await campanita(db, "recordatorio", titulo, `Revisá que tengas todo cargado: ${nombre}`, grupoId);
   return json({ ...(await mandar(db, new Map(faltan.map((u) => [u, a])))), faltan: faltan.length });
 }
@@ -408,7 +426,7 @@ Deno.serve(async (request: Request) => {
   const cuerpo = typeof body.cuerpo === "string" ? body.cuerpo.trim().slice(0, 200) : "";
   if (!cuerpo) return err("Escribí el mensaje");
   const usuarios = await suscriptos(db);
-  const a: Aviso = { titulo: titulo || "📣 Señal de Gol", cuerpo, tag: `manual-${Date.now()}` };
+  const a: Aviso = { titulo: titulo || "📣 Señal de Gol", cuerpo, tag: `manual-${Date.now()}`, ttl: DIA_S };
   await campanita(db, "manual", a.titulo, cuerpo);
   return json(await mandar(db, new Map(usuarios.map((u) => [u, a]))));
 });

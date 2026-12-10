@@ -458,3 +458,126 @@
   nombre se cuenta en `sponsor_numeros` con el lugar `aviso` (`sponsor_sumar_avisos`, solo service role, `sql/46`) y
   sale en el informe para el sponsor ("llegó en N avisos"). La campanita no lleva sponsor.
 
+### D-041 — Avisos del chat, chat por chat
+- **Fecha:** 2026-12-09
+- **Estado:** Hecha en el código; falta probar en la base de pruebas y pasar a producción
+- **Contexto:** "💬 Mensajes del chat" era un solo interruptor para el general y todos los grupos. Franco pidió poder
+  elegir chat por chat.
+- **Decisión:** el interruptor general queda igual (`avisos_preferencias.chat`). Con él prendido, en 🔔 Avisos aparece
+  debajo una fila por chat (Chat general y cada grupo del usuario) para apagarlos por separado. Se guarda en
+  `avisos_preferencias.chats_apagados` (`'general'` o el id del grupo; `sql/47`). `avisos-push` no le manda el aviso
+  común a quien silenció ese chat. Las menciones siguen con su propio interruptor y llegan aunque el chat esté apagado.
+
+### D-042 — Nombres de usuario sin repetir por mayúsculas, tildes o espacios
+- **Fecha:** 2026-12-09
+- **Estado:** Hecha en el código; falta probar en la base de pruebas y pasar a producción
+- **Contexto:** `usuarios_nombre_key` comparaba el nombre exacto: "Juanpe" y "JuanPe", o "Martín" y "Martin", podían
+  convivir; se prestaba a hacerse pasar por otro y una mención `@juanpe` les avisaba a los dos.
+- **Decisión:** `nombre_clave()` (minúsculas, sin tildes ni ñ, espacios juntados) con índice único
+  `usuarios_nombre_clave_idx`, y `nombre_disponible()` para el registro (función `cuentas`) y el perfil (`sql/48`).
+  Los nombres se guardan sin espacios de más. Se puede cambiar el propio nombre a otras mayúsculas. El login no cambia.
+
+### D-043 — Listas cortas: equipo favorito y filtros
+- **Fecha:** 2026-12-09
+- **Estado:** Hecha en el código; falta probar en localhost
+- **Contexto:** Franco pidió no mostrar de entrada los 200 equipos del perfil ni todos los torneos, fechas y grupos en
+  los filtros.
+- **Decisión:** en Mi Perfil se ven los 5 equipos más elegidos por los usuarios (si hay menos de 5 con votos, se
+  completa con Boca, River, Racing, Independiente y San Lorenzo) y el tuyo; "▾ Ver todos los equipos" abre el buscador y
+  la lista completa. Los filtros por torneo (Estadísticas y Campeones), fecha (Estadísticas) y grupo (Estadísticas y
+  Comparativa) usan `FiltroCorto` (`js/componentes.js`): "Todos", 5 opciones y la elegida; el resto con "＋ N más".
+  Torneos en el orden del admin; fechas: las últimas 5 cerradas del torneo; grupos: los primeros 5. También las
+  pestañas de fecha de arriba (`FechaTabs`: las 5 alrededor de la elegida) y el selector del chat (general, 5 grupos,
+  el elegido y los que tienen mensajes sin leer).
+
+### D-044 — Link de invitación a cada grupo
+- **Fecha:** 2026-12-09
+- **Estado:** Hecha en el código; falta correr `sql/49` en pruebas y probar
+- **Contexto:** para sumarse había que escribir nombre y código, y el código solo lo ve el admin. Franco pidió un link
+  que cualquier miembro pueda copiar y mandar por donde quiera.
+- **Decisión:** cada grupo tiene `link_token` (no es el código; no se puede leer de la tabla). En Grupos, "🔗 Invitar"
+  (todos los miembros) muestra `…/?unirse=<token>` con Copiar y Compartir; el admin o el VIP pueden cambiarlo y el
+  viejo deja de andar. Quien abre el link: si no tiene sesión, ve "Te invitaron a un grupo" en el ingreso (el token
+  queda en el celular hasta después del registro o login); con sesión, un cartel con el grupo y "Sumarme". Se suma
+  igual que con código: en un Pro que aprueba entradas queda como pedido. Funciones: `link_grupo`,
+  `nuevo_link_grupo`, `grupo_de_link`, `unirse_por_link` (`sql/49`).
+
+### D-045 — Ingreso con Google
+- **Fecha:** 2026-12-09
+- **Estado:** Hecha en el código pero **apagada** (`GOOGLE_LOGIN = false` en `js/config.js`, 2026-12-09). Para prenderla:
+  configurar Google y Supabase (Franco), correr `sql/50`, poner `GOOGLE_LOGIN = true`, probar, y volver a agregar a
+  `privacidad.html` (en "Qué datos guardamos"): "Si entrás con Google: Google nos pasa tu nombre, tu mail y tu foto
+  de perfil. Guardamos el nombre y el mail (la foto no la usamos). No recibimos tu contraseña de Google ni podemos ver
+  nada más de tu cuenta." y "Google (solo si elegís entrar con Google)" en "Dónde se guardan".
+- **Contexto:** Franco pidió registrarse e iniciar sesión con Google "y demás opciones". Gratis: Google. Apple cobra
+  USD 99/año (descartado: Franco no paga). Facebook es gratis pero Meta pide verificar la app/negocio para el público
+  (queda para más adelante; el código sirve igual cambiando `provider`).
+- **Decisión:**
+  - Nuevos: "Continuar con Google" en el ingreso. Si no tiene perfil, pantalla "Último paso" (usuario y nombre real,
+    prellenado con el de Google) → `crear_mi_perfil` crea la fila de `usuarios` con el id de la sesión y el mail de
+    Google (`sql/50`). "Cancelar" borra el acceso suelto (`cuentas`, acción `descartar_oauth`).
+  - Ya registrados: no se unen solos (su mail de Auth es el interno). Se conecta desde Mi perfil con "Conectar con
+    Google" (`linkIdentity`, requiere "Manual linking" en Supabase). Si alguien entra con Google con el mail de una
+    cuenta con contraseña, `crear_mi_perfil` no crea nada y le dice que entre con su usuario y conecte Google.
+  - Cuentas solo con Google: sin "Contraseña" en el menú; login y recuperar contraseña con su mail les dicen que
+    entren con Google; borrar la cuenta no pide contraseña (sí BORRAR). `cuentas` devuelve el mail real de Auth.
+  - Política de privacidad actualizada (qué datos pasa Google).
+- **Configuración (Franco, una vez):**
+  1. Google Cloud Console (gratis) → proyecto "Señal de Gol" → Pantalla de consentimiento de OAuth: externa, nombre
+     Señal de Gol, mail de soporte senaldegol@gmail.com, links a `/privacidad.html` y `/terminos.html`; publicarla
+     ("En producción") para que entre cualquiera.
+  2. Credenciales → ID de cliente OAuth → Aplicación web. URIs de redirección autorizados:
+     `https://fimnnijbommaskdgulbg.supabase.co/auth/v1/callback` y `https://ptdovhnxremcssitgchk.supabase.co/auth/v1/callback`.
+  3. En cada base de Supabase: Authentication → Sign In / Providers → Google: prender y pegar ID y secreto del cliente.
+     Authentication → URL Configuration: Site URL `https://senaldegol.netlify.app` y en Redirect URLs
+     `https://senaldegol.netlify.app/**` y `http://localhost:8080/**` (más el dominio propio cuando esté).
+     Authentication → "Allow manual linking": prendido.
+
+### D-046 — Un celular recibe los avisos de todas sus cuentas
+- **Fecha:** 2026-12-09
+- **Estado:** Hecha en el código; falta `sql/51` (pruebas → producción), la función `avisos-push` y la página
+- **Contexto:** el 2026-12-09 el papá de Franco cargó fechas de la Premier como Admin VIP y a su cuenta de jugador
+  (LaPavota) no le llegó "⚽ Ya podés pronosticar" ni lo vio en la campanita. Diagnóstico (consultas en producción):
+  los avisos salieron sin errores, pero LaPavota no tenía suscripción a esa hora (se creó a las 21:46, al abrir la
+  app). El navegador tiene una sola suscripción y la página se la pasaba a la cuenta que entraba (y la borraba al
+  cerrar sesión). Además, lo visto y lo borrado de la campanita se guardaba por celular, no por cuenta.
+- **Decisión (regla de Franco: los importantes llegan siempre; solo se cortan desde los ajustes del celular, y se
+  manda cada aviso sin esperar a juntarlos):** `push_suscripciones` pasa a ser única por (endpoint, cuenta) (`sql/51`);
+  la página registra la suscripción del celular para cada cuenta que entra sin sacársela a otra, y ni cerrar sesión ni
+  borrar la cuenta dan de baja el celular. La función manda una sola vez por celular cuando el aviso es igual para sus
+  cuentas y borra las vencidas por endpoint. La campanita guarda lo visto y lo borrado por cuenta.
+- **Además:** cada aviso importante lleva un `tag` único (antes "nueva" y "cierre" se tapaban entre sí en el celular:
+  de tres tandas quedaba visible solo la última) y los de fecha nueva, recordatorio y aviso del VIP esperan hasta 24 h
+  a que el celular se conecte (antes 1 h; el de cierre sigue en 1 h porque después ya no sirve). El service worker
+  muestra el aviso siempre, con la app abierta o cerrada.
+- **Consecuencia:** quien entra a su cuenta en un celular prestado sigue recibiendo ahí sus avisos aunque cierre sesión,
+  hasta que el dueño saque el permiso en los ajustes.
+
+### D-047 — Tabla en vivo
+- **Fecha:** 2026-12-09
+- **Estado:** Hecha en el código; falta probar en localhost con un partido en juego
+- **Contexto:** Franco pidió ver en vivo los puntos posibles y quién sube y quién baja.
+- **Decisión:** en 🔴 En vivo, debajo de "Así va el día", "📊 Tabla en vivo" por torneo (con pestañas si hay varios):
+  tabla oficial del torneo (`tabla_posiciones`, del grupo activo si hay) + los puntos de los partidos que tienen
+  resultado de ESPN y todavía no oficial. Columnas: puesto si terminara ahora, ▲/▼ contra el puesto oficial, jugador,
+  "+N" en vivo y total. Empatados comparten puesto. Top 10 + tu fila, y "Ver toda la tabla". Solo aparece si hay
+  algún partido en vivo o terminado sin resultado oficial. La tabla oficial y los resultados oficiales se releen
+  juntos cada 2 min (para no sumar dos veces un partido recién cargado). Sin cambios en la base.
+
+### D-048 — Logros y XP (decisiones de diseño)
+- **Fecha:** 2026-12-09
+- **Estado:** Decidido el enfoque; falta armar la lista final de logros con sus reglas (próxima sesión). Sin código.
+- **Decisiones de Franco:**
+  - Primero los **logros**; la **XP y los niveles** (Suplente, Titular, Capitán, Crack, Leyenda) van en una segunda etapa.
+  - La XP premia **participar bien** (fecha completa a tiempo, sin aleatorios, logros), no los aciertos: los puntos
+    siguen siendo el ranking. Aleatorios y fechas en blanco no dan nada.
+  - Logros **gratis para todos** (no son del Premium); al Premium, a lo sumo, algo estético.
+  - **Aviso opcional** al ganar un logro (se apaga en 🔔 Avisos, como el chat).
+  - **Sin logros ocultos.** Los que faltan se ven en gris con cómo se ganan.
+  - Se muestran **solo en el perfil**.
+- **Técnico (propuesta):** se calculan en la base (vuelta automática después de cargar resultados), también hacia
+  atrás para los que ya juegan; la página solo lee lo ganado. Las reglas van al reglamento.
+- **Base para la lista final:** constancia (primera fecha, 10 fechas seguidas sin aleatorios, torneo completo),
+  puntería (primer exacto, exacto de 4, 3 exactos en una fecha, fecha perfecta, 5 resultados seguidos), grupo (crear
+  grupo, alguien se suma con tu link, ganar una fecha en tu grupo, podio de temporada). Categorías bronce/plata/oro.
+

@@ -4,6 +4,49 @@
 
 ## Historial
 
+### 2026-12-09 — Tabla en vivo (D-047)
+- **Responsable:** Claude Code
+- **Hecho:** `js/envivo.js` (tabla oficial + puntos en vivo, sube/baja) y estilos `.ev-f5`, `.ev-mov`, `.ev-suma`.
+- **Verificado:** sintaxis. Falta: probarlo con partidos en juego (o con resultados de ESPN de ayer sin cargar).
+
+### 2026-12-09 — Avisos que no le llegaron a LaPavota (D-046)
+- **Responsable:** Claude Code; Franco corrió las consultas de diagnóstico en producción.
+- **Hecho:** `sql/51`, `registrarSuscripcion` sin pasar la suscripción entre cuentas, `logout` y borrar cuenta sin dar
+  de baja el celular, campanita por cuenta, `mandar()` sin duplicados por celular.
+- **Verificado:** sintaxis de la página y la función. Falta probar con dos cuentas en el mismo navegador.
+
+### 2026-12-09 — Ingreso con Google (D-045)
+- **Responsable:** Claude Code
+- **Hecho:** `sql/50-ingreso-con-google.sql`, `cuentas` (`descartar_oauth`, mail real de Auth, avisos para cuentas de
+  Google, borrar sin contraseña), página (botón, pantalla "Último paso", Conectar con Google en Mi perfil), estilos,
+  `privacidad.html`.
+- **Verificado:** sintaxis. Falta: configuración de Google y Supabase (D-045), sql/50 en pruebas y probar los casos.
+
+### 2026-12-09 — Link de invitación a grupos (D-044) y listas cortas en fechas y chat
+- **Responsable:** Claude Code
+- **Hecho:** `sql/49-link-invitacion-grupo.sql`, botón 🔗 Invitar, modales de compartir y de aceptar, aviso en el
+  ingreso; `FiltroCorto` con clases propias para `FechaTabs` y el selector del chat.
+- **Verificado:** sintaxis. Falta: sql/49 en pruebas y probar el link con otro usuario (Prueba2).
+
+### 2026-12-09 — Listas cortas: equipo favorito y filtros (D-043)
+- **Responsable:** Claude Code
+- **Hecho:** `FiltroCorto` en `componentes.js` y `.ftab-mas`; perfil con los 5 más elegidos y la lista desplegable;
+  filtros de Estadísticas, Comparativa y Campeones.
+- **Verificado:** sintaxis; hooks antes de los returns del componente. No se pudo abrir en Chrome (extensión sin
+  conexión): falta probarlo en localhost.
+
+### 2026-12-09 — Nombres de usuario sin repetir (D-042)
+- **Responsable:** Claude Code
+- **Hecho:** `sql/48-nombres-sin-repetir.sql` (paso 1: lista de choques; paso 2: índice y `nombre_disponible`),
+  función `cuentas` (registro) y perfil en `app.js` (también exige 2 caracteres, como el registro).
+- **Verificado:** sintaxis de `app.js` y de `cuentas`. Falta: correr sql/48 en pruebas y probar registro y perfil.
+
+### 2026-12-09 — Avisos del chat, chat por chat (D-041)
+- **Responsable:** Claude Code
+- **Hecho:** `sql/47-avisos-chat-por-chat.sql`, función `avisos-push` (filtra a quien silenció ese chat), menú 🔔 Avisos
+  con una fila por chat y estilo `.avisos-sub`. `APP_VERSION` 2026120901.
+- **Verificado:** sintaxis de `app.js` y de la función. Falta: sql/47 y la función en pruebas, y probar en localhost.
+
 ### 2026-12-07 — Sponsor en el aviso de cierre de fecha (D-040)
 - **Responsable:** Claude Code; Franco probó el panel 🤝 Sponsors como VIP (anda).
 - **Hecho:** `sql/46-sponsor-aviso-cierre.sql`, función `avisos-push` (elige el sponsor de la fecha y cuenta los

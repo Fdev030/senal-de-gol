@@ -16,6 +16,20 @@ export function ShieldImg({nombre,size=26,respaldo=null}){
   return h('img',{key:url,src:url,className:'shield',style:{width:size,height:size},alt:nombre,onError:()=>setFallos(n=>n+1),decoding:'async'}); // sin lazy: pesan ~2 KB y conviene pedirlos ya
 }
 
+// Fila de filtros corta (D-043): "Todos" + las primeras opciones a la vista (y la elegida, si está más abajo);
+// el resto se despliega con "＋ N más". items: [{k, on, contenido, onClick, style?}]. aLaVista(it,i): cuáles se ven
+// (por defecto, las primeras `visibles`).
+// fila/boton: clases CSS (las pestañas de fecha usan fn/ft).
+export function FiltroCorto({primero=null,items,visibles=5,aLaVista=null,fila='filter-row',boton:clase='ftab'}){
+  const [abierto,setAbierto]=useState(false);
+  const boton=it=>h('button',{key:it.k,className:`${clase}${it.on?' on':''}`,style:it.style,onClick:it.onClick},it.contenido);
+  const corto=items.length>visibles+1&&!abierto;
+  const mostrar=corto?items.filter((it,i)=>(aLaVista?aLaVista(it,i):i<visibles)||it.on):items;
+  const ocultos=items.length-mostrar.length;
+  return h('div',{className:fila},primero&&boton({k:'_todos',...primero}),mostrar.map(boton),
+    items.length>visibles+1&&h('button',{key:'_mas',className:`${clase} ftab-mas`,onClick:()=>setAbierto(!abierto)},abierto?'▴ Ver menos':`＋ ${ocultos} más`));
+}
+
 export function TorneoIcon({icono,size=16}){
   const [err,setErr]=useState(false);
   if(icono&&icono.startsWith('http')&&!err){

@@ -65,6 +65,21 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 ### 2b. Avisos (D-034)
 - [x] **Importantes que no se apagan, cartel y campanita:** en producción desde el 2026-12-06 (también borrar avisos).
       Cuando ande, decidir con el papá de Franco si se saca el mail y el WhatsApp del chat (`aviso-chat`).
+- [ ] **Avisos del chat, chat por chat (D-041):** hecho en el código. Orden: `sql/47` (pruebas → producción), después
+      la función `avisos-push`, después la página (push junto con lo próximo).
+- [ ] **Nombres sin repetir (D-042):** hecho en el código. Orden: `sql/48` paso 1 en producción (si hay choques,
+      resolverlos antes); después sql/48 completo (pruebas → producción), función `cuentas`, y la página.
+- [ ] **Listas cortas (D-043):** probar en localhost el perfil, los filtros, las pestañas de fecha y el chat; va en el mismo push.
+- [ ] **Avisos con varias cuentas por celular (D-046) — urgente:** `sql/51` → función `avisos-push` → página. Probar
+      con Prueba1 y Prueba2 en el mismo navegador: las dos reciben "fecha nueva" (una sola notificación).
+- [ ] **Antes del lanzamiento — suscripción renovada (D-046):** si Google/Apple renuevan la suscripción del celular
+      (`pushsubscriptionchange` en `sw.js`), registrarla de nuevo para todas sus cuentas sin que abran la app.
+- [ ] **Tabla en vivo (D-047):** probar en localhost (pestaña Ayer con partidos sin resultado oficial sirve).
+- [ ] **Logros (D-048):** próxima sesión, lista final con reglas exactas; después implementar (antes del lanzamiento).
+      XP y niveles en una segunda etapa.
+- [ ] **Ingreso con Google (D-045):** Franco configura Google Cloud y Supabase (pasos en D-045); `sql/50` después de
+      `sql/48`; función `cuentas`. Probar: cuenta nueva, cancelar, mail ya registrado, conectar desde Mi perfil, borrar.
+- [ ] **Link de invitación (D-044):** `sql/49` (pruebas → producción) antes de la página; probar con Prueba1 invitando a Prueba2.
 
 ### 3b. Ingresos (D-031, plan completo en `docs/plan-ingresos.md`)
 - [ ] **Fase 0 — Base:** números de uso en el panel del VIP y términos y condiciones hechos el 2026-12-06 (D-032; en
