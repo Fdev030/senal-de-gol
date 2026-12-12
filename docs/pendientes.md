@@ -68,8 +68,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Avisos del chat, chat por chat (D-041):** en producción desde el 2026-12-10.
 - [x] **Nombres sin repetir (D-042):** en producción desde el 2026-12-10.
 - [x] **Listas cortas (D-043):** en producción desde el 2026-12-10.
-- [x] **Avisos con varias cuentas por celular (D-046):** en producción desde el 2026-12-10. Confirmar con el papá de
-      Franco que LaPavota recibe los avisos de la próxima fecha.
+- [x] **Avisos con varias cuentas por celular (D-046):** en producción desde el 2026-12-10. El papá de Franco confirmó
+      el 2026-12-12 que le llega el aviso de cierre ("en una hora cierra la fecha") al celular.
 - [ ] **Suscripción renovada (D-049):** programada el 2026-12-11 (`sw.js`, `avisos-push`, `sql/53`). Probada en pruebas el
       2026-12-12. `sql/53` en producción (2026-12-12, copia previa `2026-12-12_1412`). Falta: función `avisos-push` en
       producción (Franco) y el push, junto con Logros y Google.
