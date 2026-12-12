@@ -70,8 +70,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Listas cortas (D-043):** en producción desde el 2026-12-10.
 - [x] **Avisos con varias cuentas por celular (D-046):** en producción desde el 2026-12-10. Confirmar con el papá de
       Franco que LaPavota recibe los avisos de la próxima fecha.
-- [ ] **Antes del lanzamiento — suscripción renovada (D-046):** si Google/Apple renuevan la suscripción del celular
-      (`pushsubscriptionchange` en `sw.js`), registrarla de nuevo para todas sus cuentas sin que abran la app.
+- [ ] **Suscripción renovada (D-049):** programada el 2026-12-11 (`sw.js`, `avisos-push`, `sql/53`). Probada en pruebas el
+      2026-12-12. Falta producción: función `avisos-push` y `sql/53` (en ese orden: primero `sql/53`), y el push.
 - [x] **Tabla en vivo (D-047):** en producción desde el 2026-12-10.
 - [ ] **Difusión (charlado 2026-12-09):** seguir la charla y que Claude arme el contenido y un calendario de
       publicaciones para enero-febrero (Instagram/TikTok: fixture antes de cada fecha, "el que la clavó" después,

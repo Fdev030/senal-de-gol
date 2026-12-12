@@ -598,3 +598,18 @@
   por logro (sin juntar) a quien no lo apagó (`avisos_preferencias.logros`). Al instalar se calcula hacia atrás sin
   avisar. Los logros no se sacan aunque se corrija un resultado.
 
+### D-049 — Suscripción de avisos renovada por el navegador
+- **Fecha:** 2026-12-11
+- **Estado:** Probada en pruebas el 2026-12-12; falta producción.
+- **Contexto:** el navegador (sobre todo Chrome y Firefox en Android) a veces cambia la suscripción de avisos del
+  celular; la vieja rebota y la nueva recién se registraba al abrir la app. Mientras tanto no llegaba ningún aviso
+  importante (regla de Franco: tienen que llegar siempre).
+- **Decisión:** el service worker guarda la última dirección (caché `sdg-suscripcion`, la actualiza al activarse, al
+  recibir cada aviso y cuando la página registra la suscripción). En `pushsubscriptionchange` se vuelve a suscribir si
+  hace falta y manda a `avisos-push` `{tipo:"renovar", viejo, nuevo}` sin sesión: la función pasa todas las cuentas de
+  la dirección vieja a la nueva (la prueba de que es ese celular es conocer la dirección vieja). Si la vieja ya había
+  rebotado, la función la guardó en `push_vencidas` (30 días) en vez de perderla.
+- **Límite:** Safari en iPhone no dispara el evento; ahí se sigue arreglando al abrir la app.
+- **Prueba:** en la base de pruebas, el mensaje `probar-renovacion` al service worker simula el cambio (da de baja la
+  suscripción y hace lo mismo que el evento).
+

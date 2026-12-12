@@ -4,6 +4,18 @@
 
 ## Historial
 
+### 2026-12-12 — Suscripción renovada (D-049) probada en pruebas
+- **Responsable:** Franco (sql/53 y función `avisos-push` en pruebas, prueba en Firefox), Claude Code (guía)
+- **Verificado:** `probar-renovacion` desde la consola de localhost: `{renovadas: 3}` (Prueba1, Prueba2 y señaldegol en
+  ese Firefox) y endpoint nuevo distinto del viejo. Aviso manual del VIP después: llegó a la dirección nueva.
+
+### 2026-12-11 — Suscripción renovada (D-049) programada
+- **Responsable:** Claude Code
+- **Hecho:** `sw.js` (guarda la dirección, `pushsubscriptionchange`, prueba `probar-renovacion` solo en pruebas),
+  `avisos-push` (tipo `renovar`; las vencidas se guardan 30 días en `push_vencidas`), `sql/53`, aviso al service worker
+  desde `registrarSuscripcion` y `APP_VERSION` 2026121102.
+- **Verificado:** sintaxis de `sw.js` y `app.js` con `node --check`. Falta la prueba en la base de pruebas.
+
 ### 2026-12-11 — Logros (D-048) probados en pruebas
 - **Responsable:** Franco (sql/52 en pruebas), Claude Code (prueba en localhost con Prueba1)
 - **Verificado:** sql/52 corrió sin errores. En la tarjeta de Prueba1 (Mi Perfil → 🏅 Mis logros): "Logros (9 de 14)",

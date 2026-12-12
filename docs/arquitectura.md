@@ -38,7 +38,7 @@ public/js/main.js       arranque; registra el service worker y guarda el aviso d
 public/js/tabla-publica.js página pública de un grupo (?tabla=<token>, sin sesión)
 public/terminos.html    términos y condiciones (D-032); privacidad.html, política de privacidad
 public/manifest.json    app instalable (nombre, colores, íconos)
-public/sw.js            service worker: siempre red primero; copia guardada solo sin conexión; muestra los avisos push
+public/sw.js            service worker: siempre red primero; copia guardada solo sin conexión; muestra los avisos push; renueva la suscripción si el navegador la cambia (D-049)
 public/iconos/          íconos de la app (hechos con el logo circular de Señal de Gol)
 public/_headers     Netlify: sin caché
 netlify.toml        Netlify publica solo public/

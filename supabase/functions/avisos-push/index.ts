@@ -4,6 +4,7 @@
 //     y, por triggers de sql/45 (D-039): {tipo:"solicitud", grupo_id, usuario_id} (a los admins del grupo),
 //     {tipo:"pedido_sponsor", sponsor_id} (al VIP) y {tipo:"sponsor_respuesta", sponsor_id} (al admin que lo pidió)
 //     y, por el cron de sql/52 (D-048): {tipo:"logros"} (a cada uno, sus logros nuevos)
+//   * el service worker de un celular, sin sesión:        {tipo:"renovar", viejo, nuevo:{endpoint,p256dh,auth}} (D-049)
 //   * la página del VIP, con su sesión:                   {tipo:"manual", titulo, cuerpo}
 //   * la página del VIP o del admin de un grupo:          {tipo:"recordatorio", fecha_id, grupo_id|null}
 // Importantes (cierre, fecha nueva, manual, recordatorio): llegan siempre y quedan en la campanita (tabla avisos).
@@ -75,8 +76,39 @@ async function mandar(db: SupabaseClient, porUsuario: Map<string, Aviso>): Promi
       console.error("push", code, (e as Error).message);
     }
   }));
-  if (vencidas.length) await db.from("push_suscripciones").delete().in("endpoint", vencidas);
+  if (vencidas.length) {
+    // D-049: se guardan 30 días por si el celular las renueva después (tipo "renovar").
+    const { data: cuentas } = await db.from("push_suscripciones").select("endpoint,usuario_id").in("endpoint", vencidas);
+    if (cuentas?.length) {
+      await db.from("push_vencidas").upsert(cuentas.map((c: { endpoint: string; usuario_id: string }) => ({ ...c, vencida_en: new Date().toISOString() })),
+        { onConflict: "endpoint,usuario_id" });
+    }
+    await db.from("push_suscripciones").delete().in("endpoint", vencidas);
+  }
   return { enviados, intentos: filas.length, errores };
+}
+
+// D-049: el navegador cambió la suscripción del celular. El service worker manda la vieja y la nueva; todas las
+// cuentas de la vieja (vigente o vencida hace menos de 30 días) pasan a la nueva. Sin sesión: la prueba de que es ese
+// celular es conocer la dirección vieja, que solo sabe él (y la base).
+async function renovar(db: SupabaseClient, viejo: unknown, nuevo: unknown) {
+  const n = nuevo as { endpoint?: unknown; p256dh?: unknown; auth?: unknown } | null;
+  const texto = (x: unknown, max: number): x is string => typeof x === "string" && x.length > 0 && x.length <= max;
+  if (!texto(viejo, 1000) || !n || !texto(n.endpoint, 1000) || !texto(n.p256dh, 200) || !texto(n.auth, 100)) return err("Pedido inválido");
+  if (!/^https:\/\//.test(n.endpoint) || viejo === n.endpoint) return err("Pedido inválido");
+  const [{ data: vigentes }, { data: vencidas }] = await Promise.all([
+    db.from("push_suscripciones").select("usuario_id").eq("endpoint", viejo),
+    db.from("push_vencidas").select("usuario_id").eq("endpoint", viejo),
+  ]);
+  const cuentas = [...new Set([...(vigentes || []), ...(vencidas || [])].map((r: { usuario_id: string }) => r.usuario_id))];
+  if (!cuentas.length) return json({ renovadas: 0 });
+  const { error } = await db.from("push_suscripciones").upsert(
+    cuentas.map((usuario_id) => ({ usuario_id, endpoint: n.endpoint, p256dh: n.p256dh, auth: n.auth })),
+    { onConflict: "endpoint,usuario_id" });
+  if (error) return err(error.message, 500);
+  await db.from("push_suscripciones").delete().eq("endpoint", viejo);
+  await db.from("push_vencidas").delete().eq("endpoint", viejo);
+  return json({ renovadas: cuentas.length });
 }
 
 // Trae todas las filas de a 1000 (el tope de Supabase por pedido).
@@ -154,6 +186,7 @@ async function revisar(db: SupabaseClient) {
   const ahora = Date.now();
   // La campanita guarda 30 días.
   await db.from("avisos").delete().lt("creado_en", new Date(ahora - DIAS_CAMPANITA * 24 * HORA).toISOString());
+  await db.from("push_vencidas").delete().lt("vencida_en", new Date(ahora - 30 * 24 * HORA).toISOString());
   const { data } = await db.from("fechas")
     .select("id,numero,torneo_id,deadline,torneos(nombre,label_fecha,visible),partidos(id,created_at,horario)")
     .or(`deadline.is.null,deadline.gt.${new Date(ahora).toISOString()}`);
@@ -426,7 +459,7 @@ Deno.serve(async (request: Request) => {
   webpush.setVapidDetails("https://senaldegol.netlify.app", pub, priv);
   const db = createClient(url, serviceKey, { auth: { persistSession: false } });
 
-  let body: { tipo?: unknown; comentario_id?: unknown; usuario_id?: unknown; sponsor_id?: unknown; titulo?: unknown; cuerpo?: unknown; fecha_id?: unknown; grupo_id?: unknown };
+  let body: { tipo?: unknown; viejo?: unknown; nuevo?: unknown; comentario_id?: unknown; usuario_id?: unknown; sponsor_id?: unknown; titulo?: unknown; cuerpo?: unknown; fecha_id?: unknown; grupo_id?: unknown };
   try { body = await request.json(); } catch { return err("Pedido inválido"); }
 
   // Desde la base (cron o trigger del chat).
@@ -443,6 +476,9 @@ Deno.serve(async (request: Request) => {
     }
     return err("Tipo inválido");
   }
+
+  // Desde el service worker de un celular (D-049).
+  if (body.tipo === "renovar") return await renovar(db, body.viejo, body.nuevo);
 
   // Desde la página: aviso manual del VIP o recordatorio del VIP / admin de grupo.
   if (body.tipo !== "manual" && body.tipo !== "recordatorio") return err("Tipo inválido");

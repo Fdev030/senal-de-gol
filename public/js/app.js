@@ -1069,6 +1069,8 @@ export function App(){
     const k=sub.toJSON().keys;
     const {error}=await db.from('push_suscripciones').upsert({usuario_id:user.id,endpoint:sub.endpoint,p256dh:k.p256dh,auth:k.auth},{onConflict:'endpoint,usuario_id'});
     if(error)throw error;
+    // D-049: el service worker guarda la dirección para poder renovarla solo si el navegador la cambia.
+    try{reg.active&&reg.active.postMessage({tipo:'guardar-suscripcion'});}catch(e){}
     return true;
   }
   // Al entrar: si ya dio permiso, los avisos se reparan solos (el servicio de avisos a veces vence la suscripción, o el
