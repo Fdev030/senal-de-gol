@@ -16,7 +16,11 @@ import {esPremium,cargarAjustes,esperarPago,Insignia,aplicarTema,PremiumPage,Pag
 // APP
 // ══════════════════════════════════════════════════════
 export function App(){
-  const [screen,setScreen]=useState('landing');
+  // Si hay sesión guardada o vuelve de Google, arranca en "cargando" (no en la portada) hasta leer la sesión (2026-12-12).
+  const [screen,setScreen]=useState(()=>{
+    try{if(/access_token=|error_description=|[?&]code=/.test(location.hash+location.search)||Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k)))return 'cargando';}catch(e){}
+    return 'landing';
+  });
   const [user,setUser]=useState(null);
   const [resetToken,setResetToken]=useState(()=>new URLSearchParams(location.search).get('reset')||'');
   const [resetErr,setResetErr]=useState('');
@@ -186,15 +190,17 @@ export function App(){
   useEffect(()=>{
     try{sessionStorage.removeItem('sdg_user');}catch(e){}
     let alive=true;
-    const hydrate=async(session)=>{if(!session?.user){if(alive){setUser(null);setScreen('landing');}return;}const {data,error}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,es_admin,debe_cambiar_clave,chat_silenciado,estado').eq('id',session.user.id).single();if(!alive)return;if(error||!data){
+    const hydrate=async(session)=>{if(!session?.user){if(alive){setUser(null);setScreen(oauthErr?'auth':'landing');}return;}const {data,error}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,es_admin,debe_cambiar_clave,chat_silenciado,estado').eq('id',session.user.id).single();if(!alive)return;if(error||!data){
       // Entró con Google y todavía no tiene perfil (D-045): pedirle usuario y nombre real. Si no, la sesión no sirve.
       const prov=session.user.app_metadata?.providers||[],meta=session.user.user_metadata||{};
-      if(prov.length&&!prov.includes('email')){setUser(null);setPerfilNuevo({real:meta.full_name||meta.name||'',email:session.user.email||''});return;}
-      await db.auth.signOut();setUser(null);return;}
+      // Directo al "Último paso": si quedaba en la portada, la portada ganaba y no se veía (2026-12-12).
+      if(prov.length&&!prov.includes('email')){setUser(null);setPerfilNuevo({real:meta.full_name||meta.name||'',email:session.user.email||''});setScreen('auth');return;}
+      await db.auth.signOut();setUser(null);setScreen('landing');return;}
     setPerfilNuevo(null);
     const prov=session.user.app_metadata?.providers||['email'];
     const u={...data,isVip:!!data.es_admin,conClave:prov.includes('email'),conGoogle:prov.includes('google')};setUser(u);registrarVisita(u);setScreen('auth');setPerfTeam(u.equipo_favorito||'');setPerfNReal(u.nombre_real||'');setPerfEstado(u.estado||'');setPerfUser(u.nombre||'');setForcePassword(!!data.debe_cambiar_clave);};
-    db.auth.getSession().then(({data})=>hydrate(data.session));
+    db.auth.getSession().then(({data})=>hydrate(data.session)).catch(()=>{if(alive)setScreen(x=>x==='cargando'?'landing':x);});
+    setTimeout(()=>{if(alive)setScreen(x=>x==='cargando'?'landing':x);},10000); // por si la red no responde
     const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>{if(session)queueMicrotask(()=>hydrate(session));else if(alive){setUser(null);setScreen('landing');}});
     loadTorneos();return()=>{alive=false;subscription.unsubscribe();};
   },[]);
@@ -775,11 +781,11 @@ export function App(){
   // ── Ingreso con Google (D-045) ──
   const volverA=()=>location.origin+'/';
   async function entrarConGoogle(){
-    const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:volverA()}});
+    const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:volverA(),queryParams:{prompt:'select_account'}}});
     if(error)setAErr('No se pudo abrir Google: '+error.message);
   }
   async function conectarGoogle(){
-    const {error}=await db.auth.linkIdentity({provider:'google',options:{redirectTo:volverA()}});
+    const {error}=await db.auth.linkIdentity({provider:'google',options:{redirectTo:volverA(),queryParams:{prompt:'select_account'}}});
     if(error)showT('❌ No se pudo conectar Google: '+error.message,'error');
   }
   async function crearPerfilGoogle(){
@@ -1233,6 +1239,8 @@ export function App(){
   // LANDING
   // ════════════════════════════════
   if(resetToken)return h('div',{className:'auth-screen'},h('div',{className:'auth-card'},h('div',{className:'auth-logo'},'⚽ Nueva contraseña'),h('div',{className:'auth-sub'},resetErr||'Elegí una contraseña nueva.'),h('label',{className:'flbl'},'Nueva contraseña'),h('input',{className:'fi',type:'password',value:newP,onChange:e=>setNewP(e.target.value)}),h('label',{className:'flbl'},'Repetir contraseña'),h('input',{className:'fi',type:'password',value:newP2,onChange:e=>setNewP2(e.target.value),onKeyDown:e=>e.key==='Enter'&&submitReset()}),h('button',{className:'bp',onClick:submitReset,disabled:aLoad},aLoad?'Guardando...':'Guardar contraseña')));
+    if(screen==='cargando'&&!user&&!perfilNuevo)return h('div',{className:'auth-screen'},h('div',{className:'auth-card',style:{textAlign:'center'}},
+      h('div',{className:'auth-logo'},'⚽ Señal de Gol'),h('div',{className:'auth-sub'},h('span',{className:'spin'}),'Cargando...')));
     if(screen==='landing')return h('div',{className:'landing'},
     h('div',{className:'land-lines'}),
     h('div',{className:'land-circle land-c1'}),

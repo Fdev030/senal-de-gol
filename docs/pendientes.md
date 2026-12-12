@@ -71,7 +71,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Avisos con varias cuentas por celular (D-046):** en producción desde el 2026-12-10. Confirmar con el papá de
       Franco que LaPavota recibe los avisos de la próxima fecha.
 - [ ] **Suscripción renovada (D-049):** programada el 2026-12-11 (`sw.js`, `avisos-push`, `sql/53`). Probada en pruebas el
-      2026-12-12. Falta producción: función `avisos-push` y `sql/53` (en ese orden: primero `sql/53`), y el push.
+      2026-12-12. `sql/53` en producción (2026-12-12, copia previa `2026-12-12_1412`). Falta: función `avisos-push` en
+      producción (Franco) y el push, junto con Logros y Google.
 - [x] **Tabla en vivo (D-047):** en producción desde el 2026-12-10.
 - [ ] **Difusión (charlado 2026-12-09):** seguir la charla y que Claude arme el contenido y un calendario de
       publicaciones para enero-febrero (Instagram/TikTok: fixture antes de cada fecha, "el que la clavó" después,
@@ -87,8 +88,11 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       (se junta con otros cambios por el cupo de Netlify). El cron `logros` queda prendido (Franco: no hace falta
       pausarlo). **Al hacer el push:** pegar el reglamento nuevo (sección 11).
       XP y niveles en una segunda etapa.
-- [ ] **Ingreso con Google (D-045):** Franco configura Google Cloud y Supabase (pasos en D-045); `sql/50` después de
-      `sql/48`; función `cuentas`. Probar: cuenta nueva, cancelar, mail ya registrado, conectar desde Mi perfil, borrar.
+- [ ] **Ingreso con Google (D-045):** `sql/50` en pruebas y producción (2026-12-12). Falta: Franco configura Google
+      Cloud y Supabase (pasos en D-045) y publica la función `cuentas` en las dos bases; después `GOOGLE_LOGIN = true`,
+      el texto de Google en `privacidad.html` (hecho el 2026-12-12, sin subir) y probar en localhost antes del push.
+      Necesita D-050 (registros con control, `sql/54`): en pruebas desde el 2026-12-12; en producción `sql/54` corrido, falta
+      el hook y prender los registros en el panel (Franco). Las 5 pruebas en localhost pasaron el 2026-12-12 (Franco). Probar: cuenta nueva, cancelar, mail ya registrado, conectar desde Mi perfil, borrar.
 - [x] **Link de invitación (D-044):** en producción desde el 2026-12-10 (con las tarjetas de grupo rearmadas).
 
 ### 3b. Ingresos (D-031, plan completo en `docs/plan-ingresos.md`)

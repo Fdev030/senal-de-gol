@@ -4,6 +4,20 @@
 
 ## Historial
 
+
+### 2026-12-12 — Ingreso con Google probado en pruebas (D-045, D-050) y suscripción renovada en producción (D-049)
+- **Responsable:** Claude Code (SQL con psql, código y verificación por la API); Franco (Google Cloud, panel de Supabase,
+  funciones `avisos-push` y `cuentas`, pruebas en localhost)
+- **Hecho:** copia de producción `2026-12-12_1412`; `sql/53` en producción; `sql/50` y `sql/54` en las dos bases;
+  `GOOGLE_LOGIN = true`, texto de Google en `privacidad.html`; al volver de Google sin perfil va directo a "Último
+  paso"; pantalla "Cargando..." en vez de la portada mientras se lee la sesión; Google siempre pide elegir la cuenta
+  (`prompt: select_account`). APP_VERSION 2026121201.
+- **Verificación:** Google prendido en las dos bases (`/auth/v1/settings`); `cuentas` y `avisos-push` nuevas responden
+  (renovación con dirección inventada → `renovadas: 0`). Hook en pruebas: registro directo → 403, registro común → 200
+  (cuenta borrada). Franco en localhost: cuenta nueva, cancelar, mail ya registrado, conectar desde Mi perfil y borrar;
+  después, sin accesos sueltos en Auth. Chrome sin ventana: sin sesión sigue mostrando la portada.
+- **Falta:** hook y registros en el panel de producción; el push (junto con Logros y el reglamento nuevo).
+
 ### 2026-12-12 — Suscripción renovada (D-049) probada en pruebas
 - **Responsable:** Franco (sql/53 y función `avisos-push` en pruebas, prueba en Firefox), Claude Code (guía)
 - **Verificado:** `probar-renovacion` desde la consola de localhost: `{renovadas: 3}` (Prueba1, Prueba2 y señaldegol en

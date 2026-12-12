@@ -613,3 +613,18 @@
 - **Prueba:** en la base de pruebas, el mensaje `probar-renovacion` al service worker simula el cambio (da de baja la
   suscripción y hace lo mismo que el evento).
 
+
+### D-050 — Registros prendidos con un control que solo deja pasar Google y la función cuentas
+- **Fecha:** 2026-12-12
+- **Estado:** En pruebas (hook y registros prendidos por Franco el 2026-12-12). En producción: `sql/54` corrido el
+  2026-12-12; falta que Franco prenda el hook y los registros en el panel.
+- **Contexto:** desde D-010 "Allow new users to sign up" estaba apagado en las dos bases (las cuentas las crea la
+  función `cuentas`). Entrar con Google por primera vez (D-045) necesita los registros prendidos: daba
+  "Signups not allowed for this instance".
+- **Decisión:** prender los registros y sumar el hook de Auth "Before User Created" (`sql/54`,
+  `public.antes_de_crear_usuario`). Deja pasar al proveedor `google` y a las cuentas de `cuentas` (mail
+  `<id del usuario>@cuentas.senaldegol.netlify.app`: el id no se puede elegir desde afuera). Rechaza con 403 el resto.
+- **Orden en cada base:** `sql/54` → Authentication → Hooks → Before User Created (Postgres, `public.antes_de_crear_usuario`)
+  → recién después prender "Allow new users to sign up".
+- **Prueba (pruebas, 2026-12-12):** registro directo por `/auth/v1/signup` → 403 con el mensaje; registro común por
+  `cuentas` → 200 (cuenta PruebaHook creada y borrada después).
