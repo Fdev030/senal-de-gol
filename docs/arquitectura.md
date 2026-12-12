@@ -11,8 +11,8 @@ Prode (pronósticos de partidos de fútbol) para un grupo de usuarios. Proyecto 
 |------|------------|---------|--------|
 | Frontend | `index.html` + `css/estilos.css` + módulos ES en `js/`, sin build; React 18.2 UMD (sin JSX: `h()` = `React.createElement`) | 18.2.0 (cdnjs) | En uso |
 | Base de datos | Supabase (PostgREST) con la clave `anon` | supabase-js@2 (jsdelivr) | En uso |
-| Correo | EmailJS: recuperación desde el navegador; avisos del chat desde la Edge Function | @emailjs/browser@3 / API REST | En uso |
-| WhatsApp | CallMeBot desde la Edge Function `aviso-chat` | — | En uso (puede tardar unos minutos) |
+| Correo | EmailJS: solo recuperar la contraseña (función `cuentas`) | API REST | En uso |
+| WhatsApp | CallMeBot desde la Edge Function `aviso-chat` | — | Apagado desde el 2026-12-12 (D-051) |
 | Hosting | Netlify, sitio `senaldegol.netlify.app` | — | En uso |
 | Datos de partidos | football-data.org (ligas europeas grandes y Mundial) y API-Football (api-sports.io) por la Edge Function `partidos-api` (clave como secreto, caché de 10 min en `api_cache`, solo VIP) | — | En uso |
 
@@ -62,10 +62,11 @@ La página inicia sesión con Supabase Auth. `usuarios.id` es el mismo UUID que 
   y `torneo_clave` nulo. Los mensajes del VIP tienen `usuario_id` nulo.
 - Contador de no leídos: tabla `chat_lecturas` (`usuario_id`, `chat_key`, `last_read_at`, `read_count`; único
   `(usuario_id, chat_key)`; FK a `usuarios` con borrado en cascada). `chat_key` = `'general'` o el id del grupo.
-- Aviso al Admin VIP de mensajes nuevos: **Edge Function `aviso-chat`** (`supabase/functions/aviso-chat/`), disparada
+- Aviso al Admin VIP de mensajes nuevos: desde el 2026-12-12 (D-051) solo por los avisos al celular (`aviso_push_chat`).
+  El webhook `aviso_chat` se borró (`sql/55`); queda el código de la **Edge Function `aviso-chat`** (`supabase/functions/aviso-chat/`), disparada
   por un Database Webhook en INSERT de `comentarios` (protegido con el header `x-webhook-secret`). Manda WhatsApp por
   CallMeBot y correo por la API REST de EmailJS (plantilla `template_1a7qpdd`). Claves y teléfono solo como secretos
-  de Supabase. Ignora los mensajes del VIP. La página ya no manda el aviso.
+  de Supabase. Ignora los mensajes del VIP. Sin el webhook ya no se llama.
 
 ## Cómo ejecutar y probar
 - No hay build ni dependencias: `python -m http.server 8080 --directory public` y abrir http://localhost:8080.

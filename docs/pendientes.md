@@ -64,7 +64,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 
 ### 2b. Avisos (D-034)
 - [x] **Importantes que no se apagan, cartel y campanita:** en producción desde el 2026-12-06 (también borrar avisos).
-      Cuando ande, decidir con el papá de Franco si se saca el mail y el WhatsApp del chat (`aviso-chat`).
+      Mail y WhatsApp del chat sacados el 2026-12-12 con el OK del papá de Franco (D-051, `sql/55`).
 - [x] **Avisos del chat, chat por chat (D-041):** en producción desde el 2026-12-10.
 - [x] **Nombres sin repetir (D-042):** en producción desde el 2026-12-10.
 - [x] **Listas cortas (D-043):** en producción desde el 2026-12-10.
@@ -99,7 +99,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [ ] **Fase 0 — Base:** números de uso en el panel del VIP y términos y condiciones hechos el 2026-12-06 (D-032; en
       producción desde el mismo día). Límites gratis medidos (`docs/limites-gratis.md`). Falta: consulta de monotributo (Franco).
 - [ ] **Antes del lanzamiento, por los límites gratis** (`docs/limites-gratis.md`): chat sin mail ni WhatsApp por mensaje
-      (EmailJS se agota y nadie podría recuperar la clave; **lo decide Franco con su papá**) y menos pedidos a Netlify
+      (hecho el 2026-12-12, D-051: el papá eligió solo los avisos al celular) y menos pedidos a Netlify
       (o pasar a Cloudflare Pages, **junto con el dominio**). Hechos el 2026-12-06 (D-033): pausar consultas con la app
       oculta y no bajar todos los usuarios.
 - [x] **Fase 1 — Cafecito:** en producción desde el 2026-12-06 (D-035, https://cafecito.app/senaldegol).

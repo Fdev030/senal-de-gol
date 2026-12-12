@@ -29,7 +29,7 @@
   misma cuenta para recuperar la contraseña.
 
 ## Arreglos propuestos (sin pagar)
-1. **Chat sin mail ni WhatsApp por mensaje** (urgente): los avisos push ya existen. Dejar EmailJS solo para recuperar
+1. **Chat sin mail ni WhatsApp por mensaje** (hecho el 2026-12-12, D-051): los avisos push ya existen. Dejar EmailJS solo para recuperar
    la contraseña (200/mes alcanzan para miles de usuarios). El VIP se puede enterar por push o por un resumen diario.
 2. **Pausar las consultas cuando la app no está a la vista** (`document.hidden`) y bajar el chequeo de versión a
    "al volver a la app": ahorra la mayor parte de Supabase y de los pedidos a Netlify.

@@ -628,3 +628,14 @@
   → recién después prender "Allow new users to sign up".
 - **Prueba (pruebas, 2026-12-12):** registro directo por `/auth/v1/signup` → 403 con el mensaje; registro común por
   `cuentas` → 200 (cuenta PruebaHook creada y borrada después).
+
+### D-051 — Chat sin mail ni WhatsApp por mensaje
+- **Fecha:** 2026-12-12
+- **Estado:** En producción (`sql/55` corrido el 2026-12-12).
+- **Contexto:** desde D-004 cada mensaje del chat le mandaba al papá de Franco un mail (EmailJS) y un WhatsApp
+  (CallMeBot). EmailJS gratis manda 200 mails por mes, y es la misma cuenta que recupera contraseñas: con el lanzamiento
+  se agotaría en días y nadie podría recuperar la clave (`docs/limites-gratis.md`).
+- **Decisión:** el papá de Franco eligió quedarse solo con los avisos al celular (`aviso_push_chat`, D-017/D-041). Se
+  borró el webhook `aviso_chat` de producción; EmailJS queda solo para recuperar la contraseña. La función `aviso-chat`
+  sigue publicada pero ya no se llama.
+- **Volver atrás:** recrear el webhook en Database → Webhooks (ver `sql/55`).
