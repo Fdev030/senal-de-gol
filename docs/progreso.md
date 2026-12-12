@@ -16,7 +16,8 @@
   (renovación con dirección inventada → `renovadas: 0`). Hook en pruebas: registro directo → 403, registro común → 200
   (cuenta borrada). Franco en localhost: cuenta nueva, cancelar, mail ya registrado, conectar desde Mi perfil y borrar;
   después, sin accesos sueltos en Auth. Chrome sin ventana: sin sesión sigue mostrando la portada.
-- **Falta:** hook y registros en el panel de producción; el push (junto con Logros y el reglamento nuevo).
+- **Producción:** hook y registros prendidos por Franco; registro directo → 403 verificado.
+- **Falta:** el push (junto con Logros y el reglamento nuevo).
 
 ### 2026-12-12 — Suscripción renovada (D-049) probada en pruebas
 - **Responsable:** Franco (sql/53 y función `avisos-push` en pruebas, prueba en Firefox), Claude Code (guía)

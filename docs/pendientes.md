@@ -91,8 +91,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [ ] **Ingreso con Google (D-045):** `sql/50` en pruebas y producción (2026-12-12). Falta: Franco configura Google
       Cloud y Supabase (pasos en D-045) y publica la función `cuentas` en las dos bases; después `GOOGLE_LOGIN = true`,
       el texto de Google en `privacidad.html` (hecho el 2026-12-12, sin subir) y probar en localhost antes del push.
-      Necesita D-050 (registros con control, `sql/54`): en pruebas desde el 2026-12-12; en producción `sql/54` corrido, falta
-      el hook y prender los registros en el panel (Franco). Las 5 pruebas en localhost pasaron el 2026-12-12 (Franco). Probar: cuenta nueva, cancelar, mail ya registrado, conectar desde Mi perfil, borrar.
+      Necesita D-050 (registros con control, `sql/54`): en pruebas desde el 2026-12-12; en producción desde el 2026-12-12
+      (registro directo → 403). Las 5 pruebas en localhost pasaron el 2026-12-12 (Franco). Probar: cuenta nueva, cancelar, mail ya registrado, conectar desde Mi perfil, borrar.
 - [x] **Link de invitación (D-044):** en producción desde el 2026-12-10 (con las tarjetas de grupo rearmadas).
 
 ### 3b. Ingresos (D-031, plan completo en `docs/plan-ingresos.md`)

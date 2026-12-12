@@ -616,8 +616,8 @@
 
 ### D-050 — Registros prendidos con un control que solo deja pasar Google y la función cuentas
 - **Fecha:** 2026-12-12
-- **Estado:** En pruebas (hook y registros prendidos por Franco el 2026-12-12). En producción: `sql/54` corrido el
-  2026-12-12; falta que Franco prenda el hook y los registros en el panel.
+- **Estado:** En pruebas (hook y registros prendidos por Franco el 2026-12-12). En producción desde el 2026-12-12
+  (`sql/54`, hook y registros; registro directo → 403 verificado).
 - **Contexto:** desde D-010 "Allow new users to sign up" estaba apagado en las dos bases (las cuentas las crea la
   función `cuentas`). Entrar con Google por primera vez (D-045) necesita los registros prendidos: daba
   "Signups not allowed for this instance".
