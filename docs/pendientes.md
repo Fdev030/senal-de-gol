@@ -82,8 +82,10 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       dic–feb con el texto de cada publicación, QR para la próxima tanda de stickers del papá, y revisar que la silueta
       del logo no se parezca a un jugador real. Franco quiere que en los reels los personajes **se muevan y
       hablen** (aclarado el 2026-12-10): decidir cómo antes del calendario (ver opciones en la charla del 2026-12-10).
-- [ ] **Logros (D-048):** lista final aprobada, programada y probada en pruebas el 2026-12-11. Falta: producción
-      (función `avisos-push`, después `sql/52`, después el push de la página) y pegar el reglamento nuevo (sección 11).
+- [ ] **Logros (D-048):** lista final aprobada, programada y probada en pruebas el 2026-12-11. En producción ya
+      están la función `avisos-push` y `sql/52` (Franco, 2026-12-11); la página está en el commit 3595a00 **sin subir**
+      (se junta con otros cambios por el cupo de Netlify). El cron `logros` queda prendido (Franco: no hace falta
+      pausarlo). **Al hacer el push:** pegar el reglamento nuevo (sección 11).
       XP y niveles en una segunda etapa.
 - [ ] **Ingreso con Google (D-045):** Franco configura Google Cloud y Supabase (pasos en D-045); `sql/50` después de
       `sql/48`; función `cuentas`. Probar: cuenta nueva, cancelar, mail ya registrado, conectar desde Mi perfil, borrar.
