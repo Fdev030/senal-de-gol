@@ -69,7 +69,7 @@ Tocá **🔔 Activar avisos** en el menú (o en el cartel de arriba) y dale perm
 - ⚽ cuando hay una **fecha nueva** para pronosticar;
 - 📣 los avisos del Admin VIP;
 - ⏰ los recordatorios para que cargues tus pronósticos.
-- **Opcionales**, que podés apagar en **🔔 Avisos**: 💬 los mensajes del chat y 📣 cuando te mencionan.
+- **Opcionales**, que podés apagar en **🔔 Avisos**: 💬 los mensajes del chat, 📣 cuando te mencionan y 🏅 cuando ganás un logro.
 
 Si no querés recibir ningún aviso, sacale el permiso a la página en la configuración del celular.
 
@@ -97,7 +97,37 @@ En iPhone, primero tenés que instalar la app (**📲 Instalar app**) y activar 
 - **Nunca da puntos ni ventaja en el prode.** Las tablas son iguales para todos.
 - Tenés 10 días para arrepentirte y que te devolvamos todo: está en los **términos y condiciones** (link al pie de la portada), con el botón de arrepentimiento.
 
-## 11. El Admin VIP
+## 11. 🏅 Logros
+
+Los logros premian jugar seguido y bien. Son gratis para todos, **no dan puntos** y no cambian las tablas. Se ven en tu **tarjeta de jugador** (tocá tu nombre, o **👤 Mi Perfil → 🏅 Mis logros**): los que te faltan aparecen en gris, con lo que hay que hacer para ganarlos. Algunos tienen tres niveles: 🥉 bronce, 🥈 plata y 🥇 oro.
+
+- Una **fecha completa** es una fecha en la que cargaste todos los partidos antes del cierre. Si la página te completó algún partido con un random 🎲, o te quedó alguno sin puntos, esa fecha no cuenta. El botón **🎲 Aleatorio** sí cuenta, porque es como cargarlos a mano.
+- Los logros de puntería cuentan solo tus pronósticos, no los random.
+- En los logros de grupo cuentan solo los grupos de **3 jugadores o más**.
+
+**Constancia**
+- 🎟️ **Debut:** tu primera fecha completa.
+- 📅 **Sin faltazos:** fechas completas seguidas de un mismo torneo: 5 🥉, 10 🥈, 20 🥇.
+- 🧱 **Veterano:** fechas completas en total: 25 🥉, 50 🥈, 100 🥇.
+- 🏁 **De punta a punta** 🥇: todas las fechas de un torneo en una temporada, completas.
+
+**Puntería**
+- 🎯 **Primer exacto** 🥉: tu primer resultado exacto.
+- 💥 **Golazo:** resultados exactos de partidos con 4 goles o más: 1 🥉, 5 🥈, 15 🥇.
+- 🔮 **Tres de tres** 🥈: 3 resultados exactos o más en una misma fecha.
+- ✨ **Fecha perfecta** 🥇: sumar puntos en todos los partidos de una fecha completa de 5 partidos o más.
+- 🔥 **En racha:** partidos seguidos sumando puntos, en el orden en que se jugaron (todos los torneos): 5 🥉, 8 🥈, 12 🥇.
+- 🥇 **Ganador de fecha** 🥈: hacer más puntos que todos en una fecha de la tabla general (con empate, lo ganan todos los empatados).
+
+**Grupo**
+- 🏗️ **Fundador** 🥉: crear un grupo que llegue a 3 jugadores.
+- 📣 **Convocador:** jugadores que se sumaron a grupos que creaste: 5 🥉, 15 🥈, 40 🥇.
+- 👑 **Rey del grupo** 🥉: ganar una fecha en uno de tus grupos.
+- 🏆 **Podio:** terminar 3° 🥉, 2° 🥈 o campeón 🥇 en una temporada, general o de un grupo.
+
+Los logros se revisan cada 10 minutos, después de que el Admin VIP carga los resultados. Un logro ganado no se pierde.
+
+## 12. El Admin VIP
 
 El Admin VIP carga los torneos, las fechas, los partidos, los horarios de cierre y los resultados. Si hay un error en un resultado o un partido suspendido, lo corrige él y las tablas se actualizan solas.
 

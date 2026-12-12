@@ -566,7 +566,7 @@
 
 ### D-048 — Logros y XP (decisiones de diseño)
 - **Fecha:** 2026-12-09
-- **Estado:** Decidido el enfoque; falta armar la lista final de logros con sus reglas (próxima sesión). Sin código.
+- **Estado:** Lista final aprobada por Franco el 2026-12-11 y programada (`sql/52-logros.sql`, función `avisos-push`, página). Falta probar.
 - **Decisiones de Franco:**
   - Primero los **logros**; la **XP y los niveles** (Suplente, Titular, Capitán, Crack, Leyenda) van en una segunda etapa.
   - La XP premia **participar bien** (fecha completa a tiempo, sin aleatorios, logros), no los aciertos: los puntos
@@ -580,4 +580,21 @@
 - **Base para la lista final:** constancia (primera fecha, 10 fechas seguidas sin aleatorios, torneo completo),
   puntería (primer exacto, exacto de 4, 3 exactos en una fecha, fecha perfecta, 5 resultados seguidos), grupo (crear
   grupo, alguien se suma con tu link, ganar una fecha en tu grupo, podio de temporada). Categorías bronce/plata/oro.
+- **Lista final (aprobada 2026-12-11):** 14 logros. Constancia: Debut, Sin faltazos (5/10/20 fechas completas seguidas de
+  un torneo), Veterano (25/50/100), De punta a punta (oro). Puntería: Primer exacto, Golazo (exactos de 4 pts: 1/5/15),
+  Tres de tres (plata), Fecha perfecta (puntos en todos los partidos, mínimo 5; oro), En racha (5/8/12 partidos seguidos
+  con puntos, todos los torneos), Ganador de fecha en la general (plata, empate gana todos). Grupo: Fundador (grupo que
+  llega a 3), Convocador (5/15/40 jugadores distintos en grupos que creó), Rey del grupo, Podio (3° bronce, 2° plata,
+  campeón oro, también los niveles de abajo). Detalle en `docs/reglamento.md` (sección 11).
+- **Reglas exactas:** fecha completa = cerrada y con todos sus partidos cargados por el jugador (sin `es_auto` ni
+  `es_blanco`); el botón 🎲 Aleatorio cuenta como cargado (se guarda igual y no se puede distinguir). Puntería solo con
+  pronósticos propios. Ganadores con las cuentas de `tabla_posiciones` y solo en fechas con todos los resultados. Logros de
+  grupo solo con grupos de 3 o más (miembros + creador). Cambios respecto de la charla del 09/12: "alguien se suma con tu
+  link" no se puede medir (el link es del grupo) → Convocador cuenta a los que se suman a grupos que creaste; "fecha
+  perfecta" pasó de todo exacto (casi imposible) a sumar en todos.
+- **Técnico:** catálogo en `logros_catalogo` (lo leen la página y la función); `calcular_logros()` calcula todo en una
+  consulta; `revisar_logros()` corre por cron cada 10 min (minuto 5, 15, …) y solo recalcula si cambió la huella de los
+  datos (`logros_estado`); guarda en `logros_usuario` y llama a `avisos-push` con `{tipo:"logros"}`, que manda un aviso
+  por logro (sin juntar) a quien no lo apagó (`avisos_preferencias.logros`). Al instalar se calcula hacia atrás sin
+  avisar. Los logros no se sacan aunque se corrija un resultado.
 

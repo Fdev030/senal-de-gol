@@ -77,8 +77,13 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       publicaciones para enero-febrero (Instagram/TikTok: fixture antes de cada fecha, "el que la clavó" después,
       encuestas, reels de cómo armar un grupo; cuenta "próximamente" hasta el lanzamiento con la Liga Profesional).
       Motor: grupos (link de invitación, tabla pública, imagen del fixture). Cuidados: nada de la marca de Gran DT y
-      dejar claro que no es apuesta.
-- [ ] **Logros (D-048):** próxima sesión, lista final con reglas exactas; después implementar (antes del lanzamiento).
+      dejar claro que no es apuesta. **2026-12-10:** Franco eligió personajes en vez de aparecer él: fichas y bocetos en
+      `docs/difusion/personajes.html`. Faltan: nombre, biografía y foto de las cuentas (las crea Franco), calendario
+      dic–feb con el texto de cada publicación, QR para la próxima tanda de stickers del papá, y revisar que la silueta
+      del logo no se parezca a un jugador real. Franco quiere que en los reels los personajes **se muevan y
+      hablen** (aclarado el 2026-12-10): decidir cómo antes del calendario (ver opciones en la charla del 2026-12-10).
+- [ ] **Logros (D-048):** lista final aprobada, programada y probada en pruebas el 2026-12-11. Falta: producción
+      (función `avisos-push`, después `sql/52`, después el push de la página) y pegar el reglamento nuevo (sección 11).
       XP y niveles en una segunda etapa.
 - [ ] **Ingreso con Google (D-045):** Franco configura Google Cloud y Supabase (pasos en D-045); `sql/50` después de
       `sql/48`; función `cuentas`. Probar: cuenta nueva, cancelar, mail ya registrado, conectar desde Mi perfil, borrar.

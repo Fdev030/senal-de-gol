@@ -913,17 +913,35 @@ export function App(){
   // Bienvenida: una sola vez por usuario en cada celular (no al VIP).
   useEffect(()=>{if(!user||isVip)return;let vista=false;try{vista=localStorage.getItem('sdg_bienvenida_'+user.id)==='1';}catch(e){}if(!vista)setBienvenida(0);},[user]);
   function cerrarBienvenida(){try{localStorage.setItem('sdg_bienvenida_'+user.id,'1');}catch(e){}setBienvenida(null);}
+  // Logros (D-048): catálogo (se baja una vez) y lo ganado por el jugador. Uno por logro: el nivel más alto ganado
+  // y, si le falta alguno, cómo se gana el siguiente. Los que no tiene se ven en gris con cómo se ganan.
+  const catalogoLogros=useRef(null);
+  const [verLogros,setVerLogros]=useState(false);
+  function armarLogros(cat,ganados){
+    const tiene=new Set(ganados.map(g=>g.codigo+':'+g.nivel));
+    const porCodigo=new Map();
+    cat.forEach(c=>{if(!porCodigo.has(c.codigo))porCodigo.set(c.codigo,[]);porCodigo.get(c.codigo).push(c);});
+    return [...porCodigo.values()].map(niv=>{
+      const hechos=niv.filter(c=>tiene.has(c.codigo+':'+c.nivel));
+      const mejor=hechos[hechos.length-1]||null,proximo=niv.find(c=>!tiene.has(c.codigo+':'+c.nivel))||null;
+      return {codigo:niv[0].codigo,categoria:niv[0].categoria,emoji:niv[0].emoji,nombre:niv[0].nombre,orden:niv[0].orden,
+        varios:niv.length>1,mejor,proximo};
+    }).sort((a,b)=>a.orden-b.orden);
+  }
   // ── Tarjeta de jugador: se abre tocando un nombre (tablas, comparativa, chat, salón de la fama) ──
   async function abrirPerfil(id){
     if(!id)return;
-    setPerfilVer(id);setPerfilData(null);
-    const [u,tabla,temps,mg]=await Promise.all([
+    setPerfilVer(id);setPerfilData(null);setVerLogros(false);
+    const [u,tabla,temps,mg,lg,cat]=await Promise.all([
       db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,estado').eq('id',id).single(),
       db.rpc('tabla_posiciones',{p_torneo:null,p_fecha:null,p_grupo:null}),
       db.from('temporadas').select('nombre,anio,primer_id,segundo_id,tercer_id').or(`primer_id.eq.${id},segundo_id.eq.${id},tercer_id.eq.${id}`),
       db.from('grupo_miembros').select('grupo_id').eq('usuario_id',id),
+      db.from('logros_usuario').select('codigo,nivel,ganado_en').eq('usuario_id',id),
+      catalogoLogros.current?{data:catalogoLogros.current}:db.from('logros_catalogo').select('codigo,nivel,categoria,emoji,nombre,descripcion,orden').order('orden').order('nivel'),
     ]);
     if(u.error||!u.data){setPerfilData({error:true});return;}
+    if(!cat.error&&cat.data?.length)catalogoLogros.current=cat.data;
     const filas=tabla.data||[];let puesto=null,prev=null,rank=0;
     filas.forEach(f=>{if(f.pts!==prev){rank++;prev=f.pts;}if(f.usuario_id===id)puesto=rank;});
     const yo=filas.find(f=>f.usuario_id===id);
@@ -931,6 +949,7 @@ export function App(){
     const susGrupos=new Set((mg.data||[]).map(m=>m.grupo_id));
     const comunes=id===user.id?[]:misGrupos.filter(g=>susGrupos.has(g.id));
     setPerfilData({u:u.data,puesto,total:filas.length,yo,comunes,
+      logros:armarLogros(catalogoLogros.current||[],lg.data||[]),
       oro:t.filter(x=>x.primer_id===id),plata:t.filter(x=>x.segundo_id===id),bronce:t.filter(x=>x.tercer_id===id)});
   }
   async function borrarEstadoJugador(id){
@@ -1035,9 +1054,9 @@ export function App(){
   // avisosListo: ya se revisó si este celular tiene los avisos (para no mostrar el cartel de golpe al entrar).
   const [avisosListo,setAvisosListo]=useState(false);
   const permisoAvisos=pushPosible?Notification.permission:'no';
-  // Avisos opcionales (D-034): chat y menciones. Los importantes no se apagan desde la app.
+  // Avisos opcionales (D-034): chat, menciones y logros (D-048). Los importantes no se apagan desde la app.
   const [showAvisos,setShowAvisos]=useState(false);
-  const [prefAvisos,setPrefAvisos]=useState({chat:true,menciones:true,chats_apagados:[]});
+  const [prefAvisos,setPrefAvisos]=useState({chat:true,menciones:true,logros:true,chats_apagados:[]});
   const [avisoTit,setAvisoTit]=useState('');const [avisoTxt,setAvisoTxt]=useState('');
   async function suscripcionActual(){if(!pushPosible)return null;const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription();}
   // Registra (o vuelve a registrar) este celular para los avisos de esta cuenta. Devuelve true si quedó guardado.
@@ -1071,9 +1090,9 @@ export function App(){
     setShowAvisos(true);
     // Mientras carga no se guarda nada: si no, al cambiar de cuenta se podían grabar las preferencias de la anterior.
     setPrefAvisos(p=>({...p,cargando:true}));
-    const {data,error}=await db.from('avisos_preferencias').select('chat,menciones,chats_apagados').eq('usuario_id',user.id).maybeSingle();
+    const {data,error}=await db.from('avisos_preferencias').select('chat,menciones,logros,chats_apagados').eq('usuario_id',user.id).maybeSingle();
     if(error){console.error('avisos_preferencias',error.message);return;}
-    setPrefAvisos(data?{...data,chats_apagados:data.chats_apagados||[]}:{chat:true,menciones:true,chats_apagados:[]});
+    setPrefAvisos(data?{...data,chats_apagados:data.chats_apagados||[]}:{chat:true,menciones:true,logros:true,chats_apagados:[]});
   }
   async function cambiarPrefAviso(campo,valor){
     if(prefAvisos.cargando)return;
@@ -2077,6 +2096,7 @@ export function App(){
     showPerf&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'){setShowPerf(false);setPerfErr('');}}},
       h('div',{className:'mdl'},
         h('h3',null,'👤 Mi Perfil'),
+        h('button',{type:'button',className:'ftab ftab-mas',style:{marginBottom:10,width:'100%'},onClick:()=>{setShowPerf(false);setPerfErr('');abrirPerfil(user.id).then(()=>setVerLogros(true));}},'🏅 Mis logros y tarjeta de jugador'),
         perfErr&&h('div',{className:'mdl-err'},perfErr),
         h('label',{className:'mlbl'},'Nombre de Usuario'),
         h('input',{type:'text',className:'mi',placeholder:'Tu usuario',value:perfUser,maxLength:20,onChange:e=>{setPerfUser(e.target.value);setPerfErr('');}}),
@@ -2117,7 +2137,9 @@ export function App(){
         !perfilData?h('div',{className:'empty'},h('span',{className:'spin'}),'Cargando...')
         :perfilData.error?h('p',null,'No se pudo cargar el jugador.')
         :(()=>{
-          const {u,puesto,total,yo,comunes,oro,plata,bronce}=perfilData;
+          const {u,puesto,total,yo,comunes,oro,plata,bronce,logros}=perfilData;
+          const medalla=n=>['','🥉','🥈','🥇'][n]||'';
+          const ganados=(logros||[]).filter(l=>l.mejor);
           const equipo=EQUIPOS_ARG.find(e=>e.k===u.equipo_favorito);
           const efect=yo&&yo.total>0?Math.round(yo.ap/yo.total*100):null;
           const desde=u.created_at?new Date(u.created_at).toLocaleDateString('es-AR',{month:'long',year:'numeric'}):'';
@@ -2135,6 +2157,18 @@ export function App(){
               h('div',null,h('b',null,yo?yo.pts:0),h('span',null,'puntos')),
               h('div',null,h('b',null,efect!==null?efect+'%':'—'),h('span',null,'efectividad'))),
             (oro.length+plata.length+bronce.length)>0&&h('div',{className:'jug-sec'},h('div',{className:'jug-sec-t'},'🏛️ Palmarés'),titulos(oro,'🥇'),titulos(plata,'🥈'),titulos(bronce,'🥉')),
+            (logros||[]).length>0&&h('div',{className:'jug-sec'},
+              h('div',{className:'jug-sec-t'},`🏅 Logros (${ganados.length} de ${logros.length})`),
+              ganados.length>0&&h('div',{className:'logros-chips'},ganados.map(l=>h('span',{key:l.codigo,className:'logro-chip',title:l.mejor.descripcion},l.emoji,' ',l.nombre,' ',medalla(l.mejor.nivel)))),
+              h('button',{type:'button',className:'ftab ftab-mas',style:{marginTop:6,width:'100%'},onClick:()=>setVerLogros(!verLogros)},verLogros?'▴ Ocultar':'▾ Ver todos y cómo se ganan'),
+              verLogros&&['constancia','punteria','grupo'].map(cat=>h('div',{key:cat,className:'logros-cat'},
+                h('div',{className:'logros-cat-t'},{constancia:'Constancia',punteria:'Puntería',grupo:'Grupo'}[cat]),
+                logros.filter(l=>l.categoria===cat).map(l=>h('div',{key:l.codigo,className:'logro'+(l.mejor?'':' logro-no')},
+                  h('span',{className:'logro-emo'},l.emoji),
+                  h('div',{style:{minWidth:0}},
+                    h('div',{className:'logro-nom'},l.nombre,l.mejor&&' '+medalla(l.mejor.nivel),!l.varios&&!l.mejor&&l.proximo&&h('span',{className:'logro-niv'},' '+medalla(l.proximo.nivel))),
+                    l.mejor&&h('div',{className:'logro-desc'},'✓ ',l.mejor.descripcion),
+                    l.proximo&&h('div',{className:'logro-desc'},l.mejor?`Siguiente ${medalla(l.proximo.nivel)}: `:(l.varios?`${medalla(l.proximo.nivel)} `:''),l.proximo.descripcion))))))),
             comunes.length>0&&h('div',{className:'jug-sec'},h('div',{className:'jug-sec-t'},'👥 Juegan juntos en'),h('div',null,comunes.map(g=>g.nombre).join(' · '))),
             desde&&h('div',{className:'jug-desde'},`Juega desde ${desde}`));
         })(),
@@ -2204,7 +2238,8 @@ export function App(){
           h('label',{className:'avisos-fila',style:{cursor:'pointer'}},h('span',null,'💬 Mensajes del chat'),h('input',{type:'checkbox',className:'avisos-sw',checked:!!prefAvisos.chat,onChange:e=>cambiarPrefAviso('chat',e.target.checked)})),
           // Con el general prendido, cada chat se puede apagar por separado (D-041).
           prefAvisos.chat&&[['general','Chat general'],...misGrupos.filter(g=>g.id).map(g=>[g.id,g.nombre])].map(([k,t])=>h('label',{key:k,className:'avisos-fila avisos-sub',style:{cursor:'pointer'}},h('span',null,t),h('input',{type:'checkbox',className:'avisos-sw',checked:!(prefAvisos.chats_apagados||[]).includes(k),onChange:e=>cambiarAvisoChat(k,e.target.checked)}))),
-          h('label',{className:'avisos-fila',style:{cursor:'pointer'}},h('span',null,'📣 Cuando te mencionan en el chat'),h('input',{type:'checkbox',className:'avisos-sw',checked:!!prefAvisos.menciones,onChange:e=>cambiarPrefAviso('menciones',e.target.checked)}))),
+          h('label',{className:'avisos-fila',style:{cursor:'pointer'}},h('span',null,'📣 Cuando te mencionan en el chat'),h('input',{type:'checkbox',className:'avisos-sw',checked:!!prefAvisos.menciones,onChange:e=>cambiarPrefAviso('menciones',e.target.checked)})),
+          h('label',{className:'avisos-fila',style:{cursor:'pointer'}},h('span',null,'🏅 Cuando ganás un logro'),h('input',{type:'checkbox',className:'avisos-sw',checked:prefAvisos.logros!==false,onChange:e=>cambiarPrefAviso('logros',e.target.checked)}))),
         h('div',{style:{fontSize:12,color:'var(--tx3)',margin:'12px 0 4px',lineHeight:1.5}},'Los importantes también quedan en la campanita de arriba. Si no querés recibir ningún aviso, sacale el permiso a Señal de Gol en los ajustes del celular.'),
         h('div',{className:'mda'},h('button',{className:'btn-g',onClick:()=>setShowAvisos(false)},'Listo'))
       )

@@ -48,6 +48,12 @@ scripts/     herramientas (sembrar-pruebas.mjs; copia-seguridad.sh, ver docs/cop
 docs/        memoria del proyecto
 ```
 
+## Logros (D-048)
+`logros_catalogo` (codigo, nivel 1-3, umbral, textos) y `logros_usuario` (lo ganado; `notificado`). Los calcula la base:
+`revisar_logros()` por cron cada 10 min (`sql/52`), solo si cambió la huella guardada en `logros_estado`. Los avisos los
+manda `avisos-push` (`tipo:"logros"`), opcionales según `avisos_preferencias.logros`. La página los muestra en la
+tarjeta de jugador.
+
 ## Login
 La página inicia sesión con Supabase Auth. `usuarios.id` es el mismo UUID que el usuario de Auth, de modo que `auth.uid() = usuarios.id`. El email de Auth es interno (`<id>@cuentas.senaldegol.netlify.app`); el email de contacto permanece en `usuarios.email`. Las cuentas se crean y migran mediante la Edge Function `cuentas` con service role. La sesión se restaura con `auth.getSession()` y la fila propia de `usuarios`; el Admin VIP se identifica por `es_admin` en esa fila. La recuperación usa tokens aleatorios cuyo SHA-256 se guarda en `recuperaciones`, con vencimiento de una hora; EmailJS se invoca desde la función. Las políticas RLS abiertas existentes siguen sin cambios en esta etapa. `password_hash`, `reset_token` y `reset_expires` permanecen hasta la etapa 2.
 

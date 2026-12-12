@@ -4,6 +4,22 @@
 
 ## Historial
 
+### 2026-12-11 — Logros (D-048) probados en pruebas
+- **Responsable:** Franco (sql/52 en pruebas), Claude Code (prueba en localhost con Prueba1)
+- **Verificado:** sql/52 corrió sin errores. En la tarjeta de Prueba1 (Mi Perfil → 🏅 Mis logros): "Logros (9 de 14)",
+  chips con medalla, lista por categoría con los que faltan en gris y el siguiente nivel.
+- **Después (Franco):** función `avisos-push` nueva en pruebas; interruptor de 🔔 Avisos y aviso al ganar un logro
+  probados: andan.
+
+### 2026-12-11 — Logros (D-048) programados
+- **Responsable:** Claude Code
+- **Hecho:** `sql/52-logros.sql` (catálogo, logros ganados, cálculo, revisión cada 10 min y cálculo hacia atrás sin
+  avisar), aviso opcional `{tipo:"logros"}` en `avisos-push`, sección 🏅 Logros en la tarjeta de jugador (ganados como
+  chips; "Ver todos y cómo se ganan" con los que faltan en gris), botón 🏅 Mis logros en Mi Perfil, interruptor en
+  🔔 Avisos, estilos, reglamento (sección 11) y `APP_VERSION` 2026121101.
+- **Verificado:** sintaxis de `app.js` con `node --check`. El SQL y la función no se pudieron probar acá (no hay Postgres
+  ni Deno locales): falta correrlos en la base de pruebas.
+
 ### 2026-12-10 — D-041 a D-047 en producción
 - **Responsable:** Franco (sql/47, sql/48, sql/49, funciones `cuentas` y `avisos-push`, sql/51, en ese orden),
   Claude Code (commit y push de la página, `APP_VERSION` 2026121001)

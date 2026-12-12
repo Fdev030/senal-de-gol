@@ -3,10 +3,11 @@
 //   * la base (pg_net), con el header x-avisos-secret:  {tipo:"revisar"} (cron cada 10 min) y {tipo:"chat", comentario_id}
 //     y, por triggers de sql/45 (D-039): {tipo:"solicitud", grupo_id, usuario_id} (a los admins del grupo),
 //     {tipo:"pedido_sponsor", sponsor_id} (al VIP) y {tipo:"sponsor_respuesta", sponsor_id} (al admin que lo pidió)
+//     y, por el cron de sql/52 (D-048): {tipo:"logros"} (a cada uno, sus logros nuevos)
 //   * la página del VIP, con su sesión:                   {tipo:"manual", titulo, cuerpo}
 //   * la página del VIP o del admin de un grupo:          {tipo:"recordatorio", fecha_id, grupo_id|null}
 // Importantes (cierre, fecha nueva, manual, recordatorio): llegan siempre y quedan en la campanita (tabla avisos).
-// Opcionales (chat y menciones): cada usuario los apaga en avisos_preferencias (D-034); el chat, también chat por chat (D-041).
+// Opcionales (chat, menciones y logros): cada usuario los apaga en avisos_preferencias (D-034); el chat, también chat por chat (D-041).
 // Secretos: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, AVISOS_SECRET (+ SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY del sistema).
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -103,8 +104,8 @@ async function campanita(db: SupabaseClient, tipo: string, titulo: string, cuerp
   if (error) console.error("campanita", error.message);
 }
 
-// Quiénes apagaron un aviso opcional ("chat" o "menciones"). Sin fila = prendido.
-async function apagados(db: SupabaseClient, campo: "chat" | "menciones", usuarios: string[]): Promise<Set<string>> {
+// Quiénes apagaron un aviso opcional ("chat", "menciones" o "logros"). Sin fila = prendido.
+async function apagados(db: SupabaseClient, campo: "chat" | "menciones" | "logros", usuarios: string[]): Promise<Set<string>> {
   if (!usuarios.length) return new Set();
   const { data } = await db.from("avisos_preferencias").select("usuario_id").eq(campo, false).in("usuario_id", usuarios);
   return new Set((data || []).map((r: { usuario_id: string }) => r.usuario_id));
@@ -288,6 +289,38 @@ async function chat(db: SupabaseClient, comentarioId: string): Promise<Envio> {
   return await mandar(db, porUsuario);
 }
 
+// Logros nuevos (D-048): los marca como avisados (así otra ejecución no los repite) y manda un aviso por logro, sin
+// juntarlos. Opcional: no va a la campanita y no le llega a quien lo apagó en 🔔 Avisos.
+const NIVELES = ["", "bronce", "plata", "oro"];
+async function logros(db: SupabaseClient): Promise<Envio> {
+  const { data: nuevos, error } = await db.from("logros_usuario").update({ notificado: true }).eq("notificado", false)
+    .select("usuario_id,codigo,nivel");
+  if (error) return { enviados: 0, intentos: 0, errores: [error.message] };
+  if (!nuevos?.length) return { enviados: 0, intentos: 0, errores: [] };
+  const { data: catalogo } = await db.from("logros_catalogo").select("codigo,nivel,emoji,nombre,descripcion");
+  const cat = new Map((catalogo || []).map((c: { codigo: string; nivel: number }) => [`${c.codigo}:${c.nivel}`, c]));
+  const niveles = new Map<string, number>();
+  for (const c of catalogo || []) niveles.set(c.codigo, (niveles.get(c.codigo) || 0) + 1);
+  const fuera = await apagados(db, "logros", [...new Set(nuevos.map((n: { usuario_id: string }) => n.usuario_id))]);
+  const total: Envio = { enviados: 0, intentos: 0, errores: [] };
+  // Un envío por logro y nivel (mandar() admite un aviso por usuario).
+  const porLogro = new Map<string, string[]>();
+  for (const n of nuevos as { usuario_id: string; codigo: string; nivel: number }[]) {
+    if (fuera.has(n.usuario_id)) continue;
+    const k = `${n.codigo}:${n.nivel}`;
+    porLogro.set(k, [...(porLogro.get(k) || []), n.usuario_id]);
+  }
+  for (const [k, usuarios] of porLogro) {
+    const c = cat.get(k) as { codigo: string; nivel: number; emoji: string; nombre: string; descripcion: string } | undefined;
+    if (!c) continue;
+    const nivel = (niveles.get(c.codigo) || 1) > 1 ? ` (${NIVELES[c.nivel]})` : "";
+    const a: Aviso = { titulo: `🏅 Logro nuevo: ${c.emoji} ${c.nombre}${nivel}`, cuerpo: `${c.descripcion} Miralo en tu tarjeta de jugador.`, tag: `logro-${k}` };
+    const r = await mandar(db, new Map(usuarios.map((u) => [u, a])));
+    total.enviados += r.enviados; total.intentos += r.intentos; total.errores.push(...r.errores);
+  }
+  return total;
+}
+
 // Recordatorio manual (panel "estado de la fecha"): solo a quienes les faltan pronósticos de esa fecha, en la tabla
 // general (lo manda el VIP) o en un grupo (lo manda su admin o el VIP). No se le manda a quien lo pide.
 // Pedidos (D-039). Avisos importantes, solo al celular (la campanita es de todo el grupo y estos son para uno o dos).
@@ -402,6 +435,7 @@ Deno.serve(async (request: Request) => {
     if (!iguales(header, secreto)) return err("No autorizado", 401);
     if (body.tipo === "revisar") return json(await revisar(db));
     if (body.tipo === "chat" && typeof body.comentario_id === "string") return json(await chat(db, body.comentario_id));
+    if (body.tipo === "logros") return json(await logros(db));
     const uuid = (x: unknown): x is string => typeof x === "string" && /^[0-9a-f-]{36}$/.test(x);
     if (body.tipo === "solicitud" && uuid(body.grupo_id) && uuid(body.usuario_id)) return json(await solicitud(db, body.grupo_id, body.usuario_id));
     if ((body.tipo === "pedido_sponsor" || body.tipo === "sponsor_respuesta") && uuid(body.sponsor_id)) {
