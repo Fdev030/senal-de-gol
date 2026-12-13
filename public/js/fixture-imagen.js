@@ -12,6 +12,8 @@ const CAJA={x:89*S,y:229*S,w:(677-89)*S,h:(1133-229)*S}; // borde blanco del rec
 const BORDE=4*S;
 const POR_IMAGEN=8;
 const LINK=ES_PRUEBAS?'senaldegol.netlify.app':location.host;
+// En la imagen el link no se puede tocar: va también como texto al compartir (en WhatsApp sale debajo de la foto y se toca).
+const TEXTO_LINK=`⚽ No te olvides de hacer tus pronósticos en: https://${LINK}`;
 const GUARDADOS='sdg_fixture_nombres'; // nombres corregidos a mano, por equipo (quedan en este navegador)
 
 // Colores por torneo: cabecera, franja del día y detalle. Lo que no está acá usa el verde de Señal de Gol.
@@ -210,7 +212,9 @@ export function FixtureImagen({torneo,numero,partidos,onClose}){
   function descargar(im){const a=document.createElement('a');a.href=im.url;a.download=im.nombre;document.body.appendChild(a);a.click();a.remove();}
   const archivos=imgs.map(im=>new File([im.blob],im.nombre,{type:'image/png'}));
   const sePuedeCompartir=archivos.length>0&&navigator.canShare&&navigator.canShare({files:archivos});
-  async function compartir(){try{await navigator.share({files:archivos});}catch(e){}}
+  async function compartir(){try{await navigator.share({files:archivos,text:TEXTO_LINK});}catch(e){}}
+  const [copiado,setCopiado]=useState(false);
+  async function copiarTexto(){try{await navigator.clipboard.writeText(TEXTO_LINK);setCopiado(true);setTimeout(()=>setCopiado(false),2000);}catch(e){}}
 
   return h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')onClose();}},
     h('div',{className:'mdl vip-mdl',style:{width:560}},
@@ -237,7 +241,8 @@ export function FixtureImagen({torneo,numero,partidos,onClose}){
       h('div',{className:'mda'},
         h('button',{className:'btn-c',onClick:onClose},'Cerrar'),
         sePuedeCompartir&&h('button',{className:'btn-v',disabled:cargando,onClick:compartir},'📤 Compartir'),
-        imgs.length>0&&h('button',{className:'btn-v',disabled:cargando,onClick:()=>imgs.forEach(descargar)},imgs.length>1?`⬇ Descargar las ${imgs.length}`:'⬇ Descargar')
+        imgs.length>0&&h('button',{className:'btn-v',disabled:cargando,onClick:()=>imgs.forEach(descargar)},imgs.length>1?`⬇ Descargar las ${imgs.length}`:'⬇ Descargar'),
+        imgs.length>0&&h('button',{className:'btn-c',disabled:cargando,onClick:copiarTexto,title:TEXTO_LINK},copiado?'✓ Copiado':'📋 Copiar texto con el link')
       )
     )
   );

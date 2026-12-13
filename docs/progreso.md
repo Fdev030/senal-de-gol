@@ -6,6 +6,14 @@
 
 
 
+
+### 2026-12-12 — Imagen del fixture: el link va como texto al compartir
+- **Responsable:** Claude Code
+- **Hecho:** en una imagen el link no se puede tocar. "📤 Compartir" ahora manda también el texto "⚽ No te olvides de
+  hacer tus pronósticos en: https://…" (en WhatsApp queda debajo de la foto y se toca) y hay un botón "📋 Copiar texto
+  con el link" para pegarlo a mano. APP_VERSION 2026121203.
+- **Verificación:** `node --check`. Falta que Franco lo pruebe compartiendo desde el celular.
+
 ### 2026-12-12 — Renovar temporada (D-052), en pruebas
 - **Responsable:** Claude Code
 - **Hecho:** `sql/56` (columnas `torneos.archivo_de` y `temporada`, `renovar_torneo`, `tabla_posiciones` y
