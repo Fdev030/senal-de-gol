@@ -8,6 +8,17 @@
 
 
 
+
+### 2026-12-12 — Difusión: cuentas y calendario
+- **Responsable:** Claude Code
+- **Hecho:** `docs/difusion/plan.html` (usuario, nombre, biografías de Instagram y TikTok, destacadas, fijadas, reglas
+  y 44 publicaciones del 14/12 al 28/02 con idea y texto) y `docs/difusion/foto-perfil.png` (y `.svg`). Fechas reales:
+  final del Clausura 12/12 (River), Trofeo de Campeones 19/12 (a confirmar), sorteo del fixture 22/12, Apertura 2027
+  desde el 24/1 (30 equipos, 15 fechas y cuadro de 16).
+- **Verificación:** biografías dentro del límite (137/150 y 59/80); Chrome sin ventana: 44 publicaciones, días de la
+  semana correctos, se ve bien en compu y celular.
+- **Falta:** la página para animar a los personajes; que Franco cree las cuentas.
+
 ### 2026-12-12 — Push a producción (11 commits, un solo deploy)
 - **Responsable:** Claude Code
 - **Hecho:** push `fe1df68..290dbca`: Logros (D-048), suscripción renovada (D-049), ingreso con Google (D-045, D-050),

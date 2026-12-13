@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Señal de Gol · Plan de difusión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Misma familia que personajes.html: verde noche, dorado de la marca, tarjetas crema. */
+:root{color-scheme:dark;--bg:#0c2918;--bg2:#113a22;--oro:#e0a21e;--crema:#fbf8ef;--tinta:#1b1f1a;--gris:#5b625a;--linea:#e7e1cf;
+  --profe:#2f6fb5;--tia:#c2185b;--fana:#d9661a;--colgado:#55695b;--yolodije:#c79a12}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#f3efe2;font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.hero{background:radial-gradient(ellipse 60% 80% at 15% 0%,#1f5a36 0%,transparent 70%),linear-gradient(#0a2215,#0f3520)}
+.hero h1{font-size:clamp(40px,7vw,68px);color:#fff}
+.hero p{max-width:680px;margin:10px 0 0;color:#d8e3d6;font-size:17px}
+h2{font-size:clamp(30px,4vw,42px);color:#fff}
+.sub{color:#c9d6c7;margin:8px 0 22px;max-width:720px}
+.alerta{background:#3b2a07;border:2px solid var(--oro);border-radius:14px;padding:16px 18px;margin-top:22px}
+.alerta h3{color:var(--oro);font-size:24px;margin-bottom:6px}
+.alerta li{margin:6px 0}
+.card{background:var(--crema);color:var(--tinta);border-radius:16px;padding:18px;border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.campo{margin-bottom:14px}
+.campo>b{display:block;font-family:"Barlow Condensed";font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--gris)}
+.valor{white-space:pre-line;font-weight:600;font-size:17px;background:#fff;border:1px solid var(--linea);border-radius:10px;padding:10px 12px;margin-top:4px}
+.mini{font-size:13px;color:var(--gris);margin-top:4px}
+.copiar{font:700 13px Barlow;border:0;border-radius:8px;background:#1a7a3c;color:#fff;padding:6px 10px;cursor:pointer;margin-top:6px}
+.copiar.ok{background:#555}
+.perfil{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.perfil img{width:150px;height:150px;border-radius:50%;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+ul.reglas{margin:0;padding-left:20px}
+ul.reglas li{margin:6px 0}
+.semana{margin-top:34px}
+.fase{display:inline-block;font:700 14px "Barlow Condensed";letter-spacing:.06em;text-transform:uppercase;background:var(--oro);color:#1b1f1a;border-radius:999px;padding:3px 12px}
+.semana h3{font-size:30px;color:#fff;margin:8px 0 4px}
+.semana .que{color:#c9d6c7;margin-bottom:14px;max-width:760px}
+.posts{display:grid;gap:12px}
+.post{background:var(--crema);color:var(--tinta);border-radius:14px;display:grid;grid-template-columns:96px 1fr;overflow:hidden;border-left:8px solid var(--c,#1a7a3c)}
+.dia{background:#fff;text-align:center;padding:12px 6px;border-right:1px solid var(--linea)}
+.dia .dn{font:700 14px "Barlow Condensed";text-transform:uppercase;color:var(--gris)}
+.dia .dd{font:700 34px "Barlow Condensed";line-height:1}
+.dia .dm{font:700 14px "Barlow Condensed";text-transform:uppercase;color:var(--gris)}
+.cuerpo{padding:12px 16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.chip{font:700 12px Barlow;border-radius:999px;padding:2px 9px;background:#e6efe6;color:#14401f}
+.chip.red{background:#1b1f1a;color:#fff}
+.chip.p{background:var(--c);color:#fff}
+.post h4{font:700 21px "Barlow Condensed";margin:2px 0 4px}
+.idea{font-size:15px;margin:0 0 8px}
+.texto{white-space:pre-line;background:#fff;border:1px dashed #c9c2ad;border-radius:10px;padding:9px 11px;font-size:15px}
+.lanz{border:3px solid var(--oro);box-shadow:0 0 0 4px rgba(224,162,30,.25)}
+@media (max-width:560px){.post{grid-template-columns:70px 1fr}.dia .dd{font-size:26px}}
+footer{color:#a9bba7;font-size:13px}
+</style>
+</head>
+<body>
+
+<section class="band hero"><div class="wrap">
+  <h1>Plan de difusión</h1>
+  <p>Las cuentas de Instagram y TikTok de Señal de Gol y qué publicar cada día, del 14 de diciembre de 2026 al 28 de febrero de 2027. Con los personajes de <a href="personajes.html" style="color:var(--oro)">Los del prode</a>.</p>
+
+  <div class="alerta">
+    <h3>Antes de arrancar: tres cosas para decidir</h3>
+    <ul>
+      <li><b>El lanzamiento conviene adelantarlo al 24 de enero.</b> El Apertura 2027 empieza el fin de semana del 24/1 (no en febrero) y el fixture se sortea el 22/12. Este plan invita a armar grupos desde el sorteo y lanza con la fecha 1.</li>
+      <li><b>El link de la bio.</b> Si el dominio propio llega después, se empieza con <b>senaldegol.netlify.app</b> y se cambia en la bio el día de la mudanza. Lo que no se cambia después son los QR impresos: esos, con el dominio definitivo.</li>
+      <li><b>Los torneos para 2027.</b> El Clausura 2026 terminó hoy (12/12, campeón River). Antes del 22/12: renovar el Clausura y el Apertura desde el panel VIP (el Apertura sin guardar el podio, que ya está). El Apertura 2027 trae formato nuevo: 30 equipos, 15 fechas todos contra todos y después un cuadro de 16 (octavos, cuartos, semis y final).</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Las cuentas</h2>
+  <p class="sub">Lo mismo en Instagram y en TikTok, para que te encuentren igual en las dos. Las cuentas las creás vos.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="campo"><b>Usuario</b><div class="valor">@senaldegol</div>
+        <div class="mini">Si está tomado: @senaldegol.ar o @senaldegolprode (el mismo en las dos redes).</div></div>
+      <div class="campo"><b>Nombre</b><div class="valor" id="nombre">Señal de Gol | Prode gratis</div>
+        <div class="mini">Va "prode" en el nombre porque Instagram busca también por el nombre: quien busque "prode" te encuentra.</div>
+        <button class="copiar" data-de="nombre">Copiar</button></div>
+      <div class="campo"><b>Link</b><div class="valor">https://senaldegol.netlify.app</div>
+        <div class="mini">Cambiarlo cuando esté el dominio propio.</div></div>
+      <div class="campo"><b>Categoría (Instagram, cuenta profesional)</b><div class="valor">Aplicación / Página web</div>
+        <div class="mini">Pasala a cuenta profesional (gratis): te muestra cuánta gente ve cada publicación.</div></div>
+    </div>
+    <div class="card">
+      <div class="campo"><b>Biografía de Instagram <span id="nig"></span></b><div class="valor" id="bioig">⚽ El prode de tu grupo, gratis
+📲 Pronosticá cada fecha y seguí la tabla en vivo
+🚫 Sin apuestas: por la gloria (o el asado)
+👇 Armá el tuyo</div><button class="copiar" data-de="bioig">Copiar</button></div>
+      <div class="campo"><b>Biografía de TikTok <span id="ntt"></span></b><div class="valor" id="biott">El prode de tu grupo, gratis ⚽ Sin apuestas. Armá el tuyo 👇</div><button class="copiar" data-de="biott">Copiar</button></div>
+      <div class="campo"><b>Foto de perfil</b>
+        <div class="perfil"><img src="foto-perfil.png" alt="Pelota con ondas de señal en dorado sobre verde">
+          <div class="mini" style="max-width:300px">Archivo: <b>foto-perfil.png</b> (en esta misma carpeta). Sin texto y sin el jugador del logo, que en un círculo chico no se lee y se parece a Maradona.</div></div></div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="card">
+      <h3 style="font-size:24px;margin-bottom:8px">Historias destacadas (Instagram)</h3>
+      <ul class="reglas">
+        <li><b>Cómo se juega</b>: los puntos, el cierre y los randoms.</li>
+        <li><b>Grupos</b>: cómo armar uno e invitar con el link.</li>
+        <li><b>Los del prode</b>: los cinco personajes.</li>
+        <li><b>Avisos</b>: cómo prender los avisos al celular.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size:24px;margin-bottom:8px">Las 3 fijadas arriba del perfil</h3>
+      <ul class="reglas">
+        <li>La presentación (14/12).</li>
+        <li>"Cómo armar tu grupo en 1 minuto" (23/12).</li>
+        <li>"Los del prode" (14/12).</li>
+      </ul>
+      <div class="mini">El primer día subí la presentación y "Los del prode" juntas, para que el perfil no esté vacío.</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>Cómo se publica</h2>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3 style="font-size:24px;margin-bottom:8px">El ritmo</h3>
+      <ul class="reglas">
+        <li><b>4 publicaciones por semana</b>, más historias sueltas.</li>
+        <li>Los <b>reels</b> van a Instagram y a TikTok (el mismo video). Los <b>carruseles</b>, a Instagram (en TikTok, como fotos).</li>
+        <li>Desde la fecha 1, todas las semanas: <b>viernes</b> la imagen del fixture, <b>lunes</b> "el que la clavó" y <b>miércoles</b> un personaje.</li>
+        <li>Mejor horario: de 19 a 22 h, y los domingos antes de los partidos.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size:24px;margin-bottom:8px">Lo que nunca</h3>
+      <ul class="reglas">
+        <li><b>Nada de apuestas ni plata</b>: ni montos, ni "ganá", ni casas de apuestas. La ley de ludopatía prohíbe publicitar apuestas; Señal de Gol tiene que quedar siempre del lado del "es gratis y es entre amigos".</li>
+        <li><b>Ni escudos ni camisetas reales</b> en los dibujos ni en las placas. Nombrar a los equipos sí.</li>
+        <li>Nada de la marca de Gran DT ni de otras apps.</li>
+        <li>Gente real solo con permiso y por el apodo.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size:24px;margin-bottom:8px">Hashtags (3 o 4, no más)</h3>
+      <div class="valor" id="hash">#prode #futbolargentino #ligaprofesional #apertura2027</div>
+      <button class="copiar" data-de="hash">Copiar</button>
+      <div class="mini">Sumá el del partido o del equipo cuando la publicación sea de uno en particular.</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>El calendario</h2>
+  <p class="sub">Cada publicación trae la idea y el texto para pegar. Los reels con personajes se arman con la página de animación (la próxima que preparo). Las fechas del Apertura son aproximadas: confirmalas con el fixture del 22/12.</p>
+  <div id="cal"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">Señal de Gol · plan de difusión, armado el 12 de diciembre de 2026. Fuentes de las fechas: Liga Profesional (calendario 2027 confirmado el 12/12/2026) y El Gráfico (Trofeo de Campeones).</div></footer>
+
+<script>
+{
+const C={profe:'var(--profe)',tia:'var(--tia)',fana:'var(--fana)',colgado:'var(--colgado)',yolodije:'var(--yolodije)'};
+const N={profe:'El Profe',tia:'La Tía',fana:'El Fanático',colgado:'El Colgado',yolodije:'El "Yo lo dije"',todos:'Los cinco'};
+const S=[
+ {fase:'Fase 1 · Presentación',t:'Semana del 14 de diciembre',que:'Nace la cuenta y se presentan los personajes. El objetivo es que la gente se ría y diga "ese es fulano de mi grupo".',p:[
+  {d:'2026-12-14',red:'Instagram',f:'Carrusel',q:'todos',h:'Llegó el prode de tu grupo',
+   i:'Presentación. 5 placas: 1) el logo y "El prode de tu grupo"; 2) pronosticás cada fecha; 3) armás tu grupo con amigos; 4) la tabla se mueve en vivo con cada gol; 5) "Gratis y sin apuestas".',
+   x:'¿Tu grupo tiene prode? ⚽\nEn Señal de Gol pronosticás cada fecha, armás el grupo con tus amigos y ves cómo se mueve la tabla con cada gol.\nGratis y sin apuestas: se juega por la gloria (o por el asado). Link en la bio.'},
+  {d:'2026-12-14',red:'Instagram + TikTok',f:'Carrusel',q:'todos',h:'Los del prode',
+   i:'Las cinco figuritas de personajes.html, una por placa, con su frase típica. La última: "¿Quién sos vos?".',
+   x:'En todo prode están estos cinco. 👀\n1. El Profe 2. La Tía 3. El Fanático 4. El Colgado 5. El "Yo lo dije"\n¿Cuál sos vos? Comentá con el número y etiquetá a los otros cuatro.'},
+  {d:'2026-12-16',red:'Instagram + TikTok',f:'Reel',q:'colgado',h:'"¿Hoy cerraba?"',
+   i:'Nico se despierta y la fecha ya cerró. Corte: Nico con el aviso "La fecha cierra en 1 hora" en el celular, carga todo a tiempo y festeja.',
+   x:'Todos tenemos un Nico en el grupo. 😅\nPor eso Señal de Gol te avisa al celular una hora antes de que cierre la fecha. Que no te vuelva a pasar.'},
+  {d:'2026-12-18',red:'Instagram + TikTok',f:'Chat del grupo',q:'yolodije',h:'La previa del Trofeo de Campeones',
+   i:'Reel en formato chat: el grupo discute River–Belgrano del sábado (confirmar fecha y rivales). El Profe da estadísticas, Gonza dice que ya sabe el resultado, la Tía pregunta de qué color es cada uno.',
+   x:'Mañana se define el Trofeo de Campeones y el grupo ya está prendido fuego. 🔥\n¿Cómo sale? Dejá tu resultado acá abajo 👇'},
+  {d:'2026-12-19',red:'Historia de Instagram',f:'Encuesta',q:'todos',h:'¿Quién gana el Trofeo de Campeones?',
+   i:'Sticker de encuesta con los dos equipos. Al otro día, historia con el resultado de la encuesta y del partido.',
+   x:'¿Quién se lleva el Trofeo de Campeones? 🏆'},
+  {d:'2026-12-20',red:'Instagram',f:'Foto',q:'todos',h:'Así empezó todo',
+   i:'Foto real de los stickers de tu papá repartidos (con su permiso, sin caras ni nombres). Muestra que es un prode de verdad, no una empresa.',
+   x:'Señal de Gol arrancó como el prode de un grupo de amigos, con stickers y todo. ⚽\nHoy cualquiera puede armar el suyo. Link en la bio.'}
+ ]},
+ {fase:'Fase 2 · Salió el fixture',t:'Del 21 de diciembre al 2 de enero',que:'El sorteo del fixture es la mejor excusa para invitar a armar grupos antes de la fecha 1. Y llegan las fiestas.',p:[
+  {d:'2026-12-22',red:'Instagram + TikTok',f:'Reel',q:'fana',h:'Salió el fixture del Apertura 2027',
+   i:'Cacho mira el fixture recién salido y ya tiene los 15 resultados: su equipo gana 3 a 0 todos. El Profe, de fondo, con la planilla.',
+   x:'¡Salió el fixture del Apertura 2027! 📋\n30 equipos, 15 fechas y después mano a mano.\nArmá tu grupo ahora y que la fecha 1 los encuentre a todos adentro. Link en la bio.'},
+  {d:'2026-12-23',red:'Instagram + TikTok',f:'Carrusel',q:'todos',h:'Cómo armar tu grupo en 1 minuto',
+   i:'Capturas de la app: 1) entrás (también con Google); 2) Grupos → Crear; 3) le ponés nombre; 4) compartís el link de invitación por WhatsApp; 5) listo. Fijarla en el perfil.',
+   x:'Tu prode, armado en un minuto. ⏱️\n1. Entrá a Señal de Gol (podés entrar con Google)\n2. Grupos → Crear grupo\n3. Mandales el link de invitación por WhatsApp\nY a pronosticar. Guardalo para cuando arranque el torneo.'},
+  {d:'2026-12-24',red:'Instagram + TikTok',f:'Chat del grupo',q:'tia',h:'El grupo de la familia en Nochebuena',
+   i:'Chat de "La Familia 🎄": la Tía manda el link del prode y suma a todos, incluso al abuelo. Termina con el Profe: "Voy a necesitar una planilla para cada tío".',
+   x:'Esta Navidad, en vez de discutir de política, discutan de fútbol. 🎄⚽\nArmá el prode de la familia: link en la bio.'},
+  {d:'2026-12-26',red:'Historia de Instagram',f:'Pregunta',q:'colgado',h:'Etiquetá al Colgado de tu grupo',
+   i:'Historia con el dibujo de Nico y el sticker de mención: "Etiquetá al que siempre se olvida de cargar".',
+   x:'Etiquetá al que siempre se olvida de cargar el prode. 😴'},
+  {d:'2026-12-28',red:'Instagram',f:'Carrusel',q:'profe',h:'Los puntos, fáciles',
+   i:'El Profe explica con su planilla: 1 punto si acertás quién gana o el empate; 2 si acertás el resultado; 4 si acertás un resultado con 4 goles o más. Vale el tiempo reglamentario.',
+   x:'Cómo se suman los puntos en Señal de Gol 📐\n1 punto: acertás quién gana (o el empate)\n2 puntos: acertás el resultado exacto\n4 puntos: el resultado exacto de un partido con 4 goles o más\nAlargue y penales no cuentan.'},
+  {d:'2026-12-30',red:'Instagram + TikTok',f:'Reel',q:'yolodije',h:'El 2026 de Gonza',
+   i:'Gonza repasa el año y dice que lo vio venir todo: Belgrano en el Apertura, Boca campeón de Liga, River en el Clausura. El Profe le pide la captura.',
+   x:'Gonza dice que el 2026 lo vio venir entero. 🙄\nBelgrano, Boca, River... "Yo lo dije".\nEn 2027, que quede todo guardado: en Señal de Gol los pronósticos tienen fecha y hora.'},
+  {d:'2026-12-31',red:'Historia de Instagram',f:'Pregunta',q:'todos',h:'¿Qué le pedís al 2027?',
+   i:'Sticker de pregunta: "¿Qué le pedís al 2027 futbolero?". Al otro día, historias con las respuestas más graciosas.',
+   x:'¿Qué le pedís al 2027 futbolero? 🥂'},
+  {d:'2027-01-02',red:'Instagram + TikTok',f:'Reel',q:'profe',h:'Los propósitos del Profe',
+   i:'El Profe arranca el año con una planilla nueva: "Este año voy a acertar". Corte a la Tía: "Yo voy a hacer lo mismo que el año pasado".',
+   x:'Propósito 2027: acertar aunque sea una. 📊\n¿El tuyo cuál es?'}
+ ]},
+ {fase:'Fase 2 · Salió el fixture',t:'Semana del 4 de enero',que:'Contenido para enganchar mientras no hay fútbol: humor de prode y cómo funciona la app.',p:[
+  {d:'2027-01-04',red:'Instagram',f:'Carrusel',q:'todos',h:'Las reglas no escritas del prode',
+   i:'Humor, una regla por placa: el que no carga a tiempo se banca las cargadas; el que dice "yo lo dije" tiene que mostrar captura; el que va último organiza el asado; prohibido cambiar el resultado después del cierre (en Señal de Gol, imposible).',
+   x:'Las reglas que no están escritas pero todos respetan. 📜\n¿Cuál falta? Dejala en los comentarios.'},
+  {d:'2027-01-06',red:'Instagram + TikTok',f:'Reel',q:'colgado',h:'Si te olvidás, juegan los randoms',
+   i:'Nico se olvida de cargar y la app le completa la fecha al azar... y saca más puntos que el Profe. Explicar: 3 randoms por torneo en cada temporada.',
+   x:'¿Te olvidaste de cargar? Tranqui: la página te completa la fecha al azar. 🎲\nTenés 3 randoms por torneo. Después de eso, a cargar a tiempo, Nico.'},
+  {d:'2027-01-08',red:'Instagram + TikTok',f:'Chat del grupo',q:'todos',h:'Cuando alguien propone hacer prode',
+   i:'Chat: alguien escribe "¿Hacemos prode este torneo?". Todos se suman en 2 segundos, Nico pregunta "¿desde cuándo?", el Profe ya mandó su planilla.',
+   x:'Lo que pasa en todos los grupos cuando alguien dice "¿hacemos prode?". 😂\nMandáselo al grupo y arranquen.'},
+  {d:'2027-01-10',red:'Historia de Instagram',f:'Encuesta',q:'todos',h:'¿Por la gloria o por el asado?',
+   i:'Encuesta: "En tu grupo se juega por… la gloria / el asado". Recordar que se pueden cargar los premios del grupo (sin plata).',
+   x:'En tu grupo se juega por… 🏆 / 🥩'}
+ ]},
+ {fase:'Fase 3 · Cuenta regresiva',t:'Semana del 11 de enero',que:'Mostrar lo que diferencia a Señal de Gol: la tabla en vivo, los avisos y el link de invitación.',p:[
+  {d:'2027-01-11',red:'Instagram',f:'Carrusel',q:'tia',h:'La tabla en vivo',
+   i:'Capturas de la pestaña 🔴 En vivo: el partido con el minuto y la tabla del día moviéndose. La Tía al lado: "¡Subí al primer puesto!".',
+   x:'En Señal de Gol la tabla se mueve con cada gol. 🔴\nMirás el partido y ves en vivo quién sube y quién baja en tu grupo.'},
+  {d:'2027-01-13',red:'Instagram + TikTok',f:'Reel',q:'tia',h:'"Voy primera y no sé ni quién juega"',
+   i:'La Tía cuenta cómo pronostica (los colores lindos) mientras la tabla en vivo la sube al primer puesto. El Profe se agarra la cabeza.',
+   x:'La Tía pronostica por los colores de la camiseta. Y va primera. 💅\nEn el prode cualquiera le puede ganar a cualquiera.'},
+  {d:'2027-01-15',red:'Instagram',f:'Carrusel',q:'colgado',h:'Los avisos al celular',
+   i:'Qué avisa la app: fecha nueva para pronosticar, la fecha cierra en 1 hora, recordatorio del admin, menciones del chat. Última placa: cómo prenderlos.',
+   x:'Señal de Gol te avisa al celular para que no se te pase ninguna fecha. 🔔\n• Hay fecha nueva para pronosticar\n• La fecha cierra en 1 hora\n• Te mencionaron en el chat\nPrendelos en tu perfil.'},
+  {d:'2027-01-17',red:'Instagram + TikTok',f:'Reel',q:'todos',h:'Falta una semana',
+   i:'Cuenta regresiva: cada personaje dice en una frase cómo va a pronosticar la fecha 1.',
+   x:'Falta una semana para la fecha 1 del Apertura. ⏳\n¿Ya tenés tu grupo armado? Link en la bio.'}
+ ]},
+ {fase:'Fase 3 · Cuenta regresiva',t:'Semana del 18 de enero',que:'La última semana antes del lanzamiento: todo empuja a armar el grupo y cargar la fecha 1. El VIP tiene que tener la fecha 1 cargada antes del viernes.',p:[
+  {d:'2027-01-19',red:'Historia de Instagram',f:'Cuenta regresiva',q:'todos',h:'Sticker de cuenta regresiva',
+   i:'Sticker "Cuenta regresiva" de Instagram a la hora del primer partido de la fecha 1: a quien lo toque le llega un recordatorio.',
+   x:'Fecha 1 del Apertura 2027 ⚽'},
+  {d:'2027-01-20',red:'Instagram + TikTok',f:'Chat del grupo',q:'yolodije',h:'Armando el grupo',
+   i:'Chat: Gonza crea el grupo y manda el link de invitación; uno a uno se van sumando; la Tía suma "a las chicas". Final: el grupo con 12 personas.',
+   x:'Así se arma un prode en 2027: un link y listo. 🔗\nCreá tu grupo y mandá la invitación por WhatsApp.'},
+  {d:'2027-01-22',red:'Instagram + TikTok',f:'Imagen del fixture',q:'todos',h:'Ya está la fecha 1 para pronosticar',
+   i:'La imagen del fixture que arma el VIP desde la app (botón 🖼️), con el horario de cierre en el texto.',
+   x:'Ya podés pronosticar la fecha 1 del Apertura 2027. ⚽\nCierra antes del primer partido: cargalo hoy. Link en la bio.'},
+  {d:'2027-01-23',red:'Instagram + TikTok',f:'Reel',q:'colgado',h:'Nico y la fecha 1',
+   i:'Nico recibe el aviso de "cierra en 1 hora", carga todo en el colectivo y llega a tiempo por primera vez. Aplausos del grupo.',
+   x:'Por primera vez en la historia, Nico cargó a tiempo. 👏\nVos también: la fecha 1 cierra pronto.'},
+  {d:'2027-01-24',red:'Instagram + TikTok',f:'Reel',q:'todos',h:'🚀 Lanzamiento: ¡arrancó!',lanz:true,
+   i:'El día del lanzamiento. Los cinco en la tribuna mirando la tabla en vivo. Cerrar con "Señal de Gol: el prode de tu grupo".',
+   x:'¡Arrancó el Apertura 2027 y arrancó Señal de Gol! ⚽🔥\nPronosticá, armá tu grupo y seguí la tabla en vivo. Gratis y sin apuestas.\nLink en la bio.'}
+ ]},
+ {fase:'Fase 4 · Se juega',t:'Semana del 25 de enero',que:'Desde acá se repite todas las semanas: lunes "el que la clavó", miércoles un personaje y viernes el fixture.',p:[
+  {d:'2027-01-25',red:'Instagram',f:'Carrusel',q:'yolodije',h:'El que la clavó · Fecha 1',
+   i:'Datos reales de la app (Comparativa y Estadísticas): quién acertó más resultados exactos, el pronóstico más loco que salió y el podio de la fecha. Solo apodos.',
+   x:'Fecha 1: estos la clavaron. 🎯\n¿Vos cuántos exactos sacaste?'},
+  {d:'2027-01-27',red:'Instagram + TikTok',f:'Reel',q:'profe',h:'"La estadística no se equivoca"',
+   i:'El Profe, último en la tabla de la fecha 1, culpa a los jugadores. Usar algún resultado sorpresa real de la fecha.',
+   x:'"La estadística no se equivoca: se equivocaron los jugadores." 📉\nEl Profe, después de la fecha 1.'},
+  {d:'2027-01-29',red:'Instagram + TikTok',f:'Imagen del fixture',q:'todos',h:'Fecha 2',
+   i:'Imagen del fixture de la fecha 2 desde la app.',
+   x:'Ya está la fecha 2 para pronosticar. ⚽ ¿Quién la clava esta vez?'}
+ ]},
+ {fase:'Fase 4 · Se juega',t:'Semana del 1 de febrero',que:'',p:[
+  {d:'2027-02-01',red:'Instagram',f:'Carrusel',q:'yolodije',h:'El que la clavó · Fecha 2',i:'Igual que el de la fecha 1, con los datos de la fecha 2.',x:'Fecha 2: estos la clavaron. 🎯'},
+  {d:'2027-02-03',red:'Instagram + TikTok',f:'Chat del grupo',q:'yolodije',h:'"@Osvaldo, ¿y la estadística?"',
+   i:'Chat con menciones: Gonza le recuerda al Profe su pronóstico, el Profe responde con un gráfico, la Tía reacciona con emojis. Muestra menciones y reacciones del chat.',
+   x:'En el chat del grupo no se perdona nada. 😂\nMencionás con @ y al otro le llega el aviso.'},
+  {d:'2027-02-05',red:'Instagram + TikTok',f:'Imagen del fixture',q:'todos',h:'Fecha 3',i:'Imagen del fixture de la fecha 3.',x:'Fecha 3 lista para pronosticar. ⚽'}
+ ]},
+ {fase:'Fase 4 · Se juega',t:'Semana del 8 de febrero',que:'',p:[
+  {d:'2027-02-08',red:'Instagram',f:'Carrusel',q:'yolodije',h:'El que la clavó · Fecha 3',i:'Datos de la fecha 3. Sumar una placa con la tabla acumulada (apodos).',x:'Fecha 3: estos la clavaron. 🎯 Y así va la tabla.'},
+  {d:'2027-02-10',red:'Instagram + TikTok',f:'Reel',q:'fana',h:'"3 a 0 y no se habla más"',
+   i:'Cacho mira sus estadísticas en la tarjeta de jugador: puso 3 a 0 en todas y acertó una. Muestra la tarjeta de jugador y los logros.',
+   x:'Cacho puso 3 a 0 en las tres fechas. Acertó una. 🙃\nEn tu tarjeta de jugador ves tu efectividad y tus logros.'},
+  {d:'2027-02-12',red:'Instagram + TikTok',f:'Imagen del fixture',q:'todos',h:'Fecha 4',i:'Imagen del fixture de la fecha 4.',x:'Fecha 4 lista para pronosticar. ⚽'},
+  {d:'2027-02-14',red:'Instagram + TikTok',f:'Chat del grupo',q:'tia',h:'San Valentín',
+   i:'Chat de pareja: ella no lo deja ver el partido, él la invita al prode; al final ella va primera en el grupo de él.',
+   x:'Este San Valentín, invitá a tu pareja al prode. ❤️⚽\n(No nos hacemos cargo si te gana.)'}
+ ]},
+ {fase:'Fase 4 · Se juega',t:'Semana del 15 de febrero',que:'',p:[
+  {d:'2027-02-15',red:'Instagram',f:'Carrusel',q:'yolodije',h:'El que la clavó · Fecha 4',i:'Datos de la fecha 4.',x:'Fecha 4: estos la clavaron. 🎯'},
+  {d:'2027-02-17',red:'Instagram',f:'Carrusel',q:'todos',h:'Los premios del grupo',
+   i:'Cómo el admin carga los premios del grupo: "1° no paga el asado", "el último lava los platos". Recalcar: nada de plata.',
+   x:'¿Por qué se juega en tu grupo? 🏆\nEl admin carga los premios y todos los ven en la tabla. "1° no paga el asado", "el último lava los platos"...\nNada de plata: se juega por la gloria.'},
+  {d:'2027-02-19',red:'Instagram + TikTok',f:'Imagen del fixture',q:'todos',h:'Fecha 5',i:'Imagen del fixture de la fecha 5.',x:'Fecha 5 lista para pronosticar. ⚽'}
+ ]},
+ {fase:'Fase 4 · Se juega',t:'Semana del 22 de febrero',que:'Cierre del plan: sumar los grupos Pro para empresas, clubes y escuelas, que se venden desde marzo y abril.',p:[
+  {d:'2027-02-22',red:'Instagram',f:'Carrusel',q:'yolodije',h:'El que la clavó · Fecha 5',i:'Datos de la fecha 5.',x:'Fecha 5: estos la clavaron. 🎯'},
+  {d:'2027-02-24',red:'Instagram',f:'Carrusel',q:'profe',h:'El prode de tu empresa, club o escuela',
+   i:'Los grupos Pro: logo y color propios, tabla para bajar en planilla, aprobación para entrar. Última placa: senaldegol.netlify.app/empresas.html y el WhatsApp.',
+   x:'¿Querés el prode de tu empresa, tu club o tu escuela? 🏢\nCon los grupos Pro le ponés tu logo y tus colores, aprobás quién entra y bajás la tabla en planilla.\nEscribinos: link en la bio.'},
+  {d:'2027-02-26',red:'Instagram + TikTok',f:'Imagen del fixture',q:'todos',h:'Fecha 6',i:'Imagen del fixture de la fecha 6.',x:'Fecha 6 lista para pronosticar. ⚽'},
+  {d:'2027-02-28',red:'Historia de Instagram',f:'Pregunta',q:'todos',h:'¿Qué le sumarías a Señal de Gol?',
+   i:'Sticker de pregunta para juntar ideas de los usuarios para lo que sigue.',
+   x:'¿Qué le sumarías a Señal de Gol? 💡'}
+ ]}
+];
+const DIAS=['dom','lun','mar','mié','jue','vie','sáb'],MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let n=0,html='';
+for(const s of S){
+  html+=`<div class="semana"><span class="fase">${esc(s.fase)}</span><h3>${esc(s.t)}</h3>${s.que?`<div class="que">${esc(s.que)}</div>`:''}<div class="posts">`;
+  for(const p of s.p){
+    const f=new Date(p.d+'T12:00:00'),id='tx'+(n++),col=C[p.q]||'#1a7a3c';
+    html+=`<article class="post${p.lanz?' lanz':''}" style="--c:${col}">
+      <div class="dia"><div class="dn">${DIAS[f.getDay()]}</div><div class="dd">${f.getDate()}</div><div class="dm">${MESES[f.getMonth()]}</div></div>
+      <div class="cuerpo"><div class="chips"><span class="chip red">${esc(p.red)}</span><span class="chip">${esc(p.f)}</span><span class="chip p">${esc(N[p.q])}</span></div>
+      <h4>${esc(p.h)}</h4><p class="idea">${esc(p.i)}</p>
+      <div class="texto" id="${id}">${esc(p.x)}</div><button class="copiar" data-de="${id}">Copiar texto</button></div></article>`;
+  }
+  html+='</div></div>';
+}
+document.getElementById('cal').innerHTML=html;
+const largo=id=>[...document.getElementById(id).textContent].length;
+document.getElementById('nig').textContent=`(${largo('bioig')} de 150)`;
+document.getElementById('ntt').textContent=`(${largo('biott')} de 80)`;
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('.copiar');if(!b)return;
+  try{await navigator.clipboard.writeText(document.getElementById(b.dataset.de).textContent);const t=b.textContent;b.textContent='✓ Copiado';b.classList.add('ok');setTimeout(()=>{b.textContent=t;b.classList.remove('ok');},1500);}catch(err){}
+});
+}
+</script>
+</body>
+</html>
