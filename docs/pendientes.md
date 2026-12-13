@@ -63,7 +63,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Actualizar el reglamento** con todo lo nuevo: `docs/reglamento.md`, cargado en la página por Franco el 2026-12-07.
 
 ### Reglamento
-- [ ] Pegar en la página el reglamento nuevo (`docs/reglamento.md`, secciones 4, 11 y 12), desde el push del 2026-12-12.
+- [x] Reglamento nuevo (secciones 4, 11 y 12) pegado en la página por Franco el 2026-12-12; todo probado en producción.
 - [ ] Que el papá de Franco confirme el desempate del podio de grupo (exactos, después aciertos; D-052).
 
 ### 2b. Avisos (D-034)
@@ -87,7 +87,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       dic–feb con el texto de cada publicación, QR para la próxima tanda de stickers del papá, y revisar que la silueta
       del logo no se parezca a un jugador real. Franco quiere que en los reels los personajes **se muevan y
       hablen** (aclarado el 2026-12-10): decidir cómo antes del calendario (ver opciones en la charla del 2026-12-10).
-- [x] **Logros (D-048):** página en producción desde el 2026-12-12 (push 290dbca); falta pegar el reglamento. lista final aprobada, programada y probada en pruebas el 2026-12-11. En producción ya
+- [x] **Logros (D-048):** página en producción desde el 2026-12-12 (push 290dbca), con el reglamento. lista final aprobada, programada y probada en pruebas el 2026-12-11. En producción ya
       están la función `avisos-push` y `sql/52` (Franco, 2026-12-11); la página está en el commit 3595a00 **sin subir**
       (se junta con otros cambios por el cupo de Netlify). El cron `logros` queda prendido (Franco: no hace falta
       pausarlo). **Al hacer el push:** pegar el reglamento nuevo (sección 11).
