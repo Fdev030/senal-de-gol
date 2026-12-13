@@ -65,9 +65,12 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 ### Reglamento
 - [x] Reglamento nuevo (secciones 4, 11 y 12) pegado en la página por Franco el 2026-12-12; todo probado en producción.
 - [x] Desempate del podio de grupo (exactos, después aciertos; D-052): confirmado por el papá de Franco el 2026-12-13.
-- [ ] **Alargue y textos de puntos (D-053):** programado el 2026-12-13, sin subir. Al hacer el push: pegar el reglamento
-      nuevo (secciones 2 y 4) desde `docs/reglamento.md`. Desde ahí, el VIP carga los resultados con el alargue.
-- [ ] Cafecito a $1.000 por unidad: lo cambia Franco en cafecito.app (Claude no tiene la sesión).
+- [ ] **Alargue y textos de puntos (D-053) y pelota sin marcas (D-054):** programados el 2026-12-13, sin subir
+      (Franco: push cuando salga otro cambio). Reglamento nuevo ya pegado en la página por Franco el 2026-12-13:
+      desde ahí el VIP carga los resultados con el alargue.
+- [x] Cafecito a $1.000 por unidad: cambiado por Franco en cafecito.app el 2026-12-13.
+- [ ] **Pelota nueva de la Liga:** cuando AFA y Adidas presenten la que reemplace a la Argentum "Gambeta" (las últimas
+      salieron a mitad de año), hacer la versión sin marcas como en D-054.
 
 ### 2b. Avisos (D-034)
 - [x] **Importantes que no se apagan, cartel y campanita:** en producción desde el 2026-12-06 (también borrar avisos).

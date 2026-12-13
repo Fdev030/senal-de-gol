@@ -1285,7 +1285,7 @@ export function App(){
     h('div',{className:'land-circle land-c2'}),
     h('div',{className:'land-arc'}),
     h('div',{className:'land-inner'},
-      h('img',{className:'land-ball',src:'https://res.cloudinary.com/cdupojuy/image/upload/v1784859796/IMG_9731_ncminc.webp',alt:'pelota'}),
+      h('img',{className:'land-ball',src:'/img/pelota.webp',alt:'pelota'}),
       h('div',{className:'land-title'},'Señal de Gol'),
       h('div',{className:'land-slogan'},'Pasión de Multitudes'),
       h('div',{className:'land-desc'},'El prode para jugar con amigos: Liga Profesional, Libertadores, Champions, Mundial y más.'),

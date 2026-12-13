@@ -674,3 +674,14 @@
     Sin SQL.
   - Reglamento: sección 2 con lista y ejemplos, y Comparativa explicada paso a paso (sección 4). `renderMd` no dibuja
     tablas ni listas anidadas: el reglamento usa solo listas simples.
+
+### D-054 — Pelota de la portada sin marcas
+- **Fecha:** 2026-12-13
+- **Estado:** Programada (sin subir; va con D-053).
+- **Contexto:** la portada mostraba la pelota oficial de la Liga (Argentum "Gambeta" 2026/27 de Adidas, presentada a
+  mitad de 2026) con el escudo de la AFA, las tres tiras de Adidas, el sello FIFA Quality y el escudito "Balón de juego".
+  Para una página pública que va a cobrar no conviene usar marcas ajenas. Franco pidió una lo más parecida posible.
+- **Decisión:** la misma imagen con esas cuatro marcas tapadas con el color de alrededor (el resto del diseño, igual):
+  `docs/difusion/pelota-sin-marcas.png` (1440 px) y `public/img/pelota.webp` (180 px, 6,5 KB; se muestra a 60 px).
+  La portada ya no la pide a Cloudinary. Cuando salga una pelota nueva, repetir con esa.
+

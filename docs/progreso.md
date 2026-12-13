@@ -4,6 +4,13 @@
 
 ## Historial
 
+### 2026-12-13 — Pelota sin marcas en la portada (D-054)
+- **Responsable:** Claude Code
+- **Hecho:** pelota de la portada sin escudo de la AFA, tiras de Adidas, sello FIFA ni "Balón de juego", en
+  `public/img/pelota.webp`. Franco cambió el cafecito a $1.000 y pegó el reglamento nuevo.
+- **Verificación:** vista en grande y de cerca en cada zona retocada; portada en localhost (Chrome sin ventana, 420 px).
+- **Falta:** el push, junto con D-053, cuando haya otro cambio.
+
 ### 2026-12-13 — Alargue, textos de puntos, lanzamiento al 1/1 y logo retocado
 - **Responsable:** Claude Code
 - **Hecho:** D-053 (textos de puntos con ejemplos, En vivo con el alargue, reglamento secciones 2 y 4); APP_VERSION
