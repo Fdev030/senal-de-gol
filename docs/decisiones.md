@@ -642,8 +642,8 @@
 
 ### D-052 — Renovar la temporada de un torneo
 - **Fecha:** 2026-12-12
-- **Estado:** Programada; `sql/56` en pruebas (probado en una transacción deshecha). Falta: prueba de Franco en
-  localhost, `tabla-publica` en las dos bases, `sql/56` en producción y el push.
+- **Estado:** `sql/56` y `tabla-publica` en las dos bases (2026-12-12; copia previa de producción `2026-12-12_2233`).
+  Probada por Franco en localhost. Falta el push.
 - **Contexto:** los torneos no tienen año: la tabla suma todas sus fechas. El Apertura 2026 se cerró a mano (podio
   cargado en el Salón y torneo oculto), pero para 2027 no se podía reusar (las fechas 1–14 ya existen y la tabla
   mezclaría años) y la página no tiene cómo crear torneos.

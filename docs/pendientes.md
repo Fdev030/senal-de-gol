@@ -95,9 +95,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       (registro directo → 403). Las 5 pruebas en localhost pasaron el 2026-12-12 (Franco). Probar: cuenta nueva, cancelar, mail ya registrado, conectar desde Mi perfil, borrar.
 - [x] **Link de invitación (D-044):** en producción desde el 2026-12-10 (con las tarjetas de grupo rearmadas).
 
-- [ ] **Renovar temporada (D-052):** programada el 2026-12-12; `sql/56` en pruebas. Falta: Franco prueba en localhost
-      (renovar un torneo de pruebas, ver la temporada vieja, Salón y grupos), publica `tabla-publica` en las dos bases;
-      `sql/56` en producción, el push, y pegar el reglamento nuevo (secciones 4 y 12). Para 2027: renovar Apertura
+- [ ] **Renovar temporada (D-052):** probada por Franco en localhost el 2026-12-12; `sql/56` y `tabla-publica` en las dos
+      bases. Falta: el push y pegar el reglamento nuevo (secciones 4 y 12). Para 2027: renovar Apertura
       (sin guardar podio, ya está cargado) y Clausura cuando terminen. Confirmar el desempate del podio de grupo.
 
 ### 3b. Ingresos (D-031, plan completo en `docs/plan-ingresos.md`)

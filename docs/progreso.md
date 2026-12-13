@@ -15,7 +15,9 @@
   pronósticos; la tabla del Clausura quedó vacía; la de "clausura_2026" igual a la de antes (general y grupo Pro, 0
   diferencias); "Todos" bajó de 608 a 257 (sin la temporada vieja); podio general + 2 de grupo; repetir el nombre y un
   no VIP dan error; `rellenar_randoms` corre. `node --check` de app.js y de tabla-publica; Chrome sin sesión carga la portada.
-- **Falta:** prueba en localhost de Franco, `tabla-publica` publicada, `sql/56` en producción y push.
+- **Después:** Franco lo probó en localhost (renovó el Clausura de pruebas: 17 fechas archivadas, podio general y 2 de
+  grupo) y publicó `tabla-publica` en las dos bases. `sql/56` en producción (copia `2026-12-12_2233`); como VIP, la
+  tabla responde igual (Todos: 8 jugadores, 892 pts). Falta el push.
 
 ### 2026-12-12 — Ingreso con Google probado en pruebas (D-045, D-050) y suscripción renovada en producción (D-049)
 - **Responsable:** Claude Code (SQL con psql, código y verificación por la API); Franco (Google Cloud, panel de Supabase,
