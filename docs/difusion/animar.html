@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Señal de Gol · Animar a los personajes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c2918;--oro:#e0a21e;--crema:#fbf8ef;--tinta:#1b1f1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#f3efe2;font:15px/1.5 Barlow,system-ui,sans-serif}
+h1,h2{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.05}
+.app{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:24px;padding:20px max(3vw,14px);max-width:1300px;margin:0 auto}
+@media (max-width:900px){.app{grid-template-columns:1fr}}
+.panel{background:var(--crema);color:var(--tinta);border-radius:14px;padding:16px}
+.panel h1{font-size:34px}
+.panel h2{font-size:20px;margin:14px 0 6px}
+label{font-weight:700;font-size:13px;display:block;margin:10px 0 4px}
+textarea{width:100%;min-height:230px;font:15px/1.5 Barlow,sans-serif;border:1px solid #d8d1bd;border-radius:10px;padding:10px;resize:vertical;background:#fff;color:var(--tinta)}
+select,input[type=text]{width:100%;font:15px Barlow;padding:7px 9px;border:1px solid #d8d1bd;border-radius:8px;background:#fff;color:var(--tinta)}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fila>*{flex:1}
+button{font:700 14px Barlow;border:0;border-radius:9px;padding:9px 12px;cursor:pointer;background:#1a7a3c;color:#fff}
+button.sec{background:#e6efe6;color:#14401f}
+button.rojo{background:#c62828}
+button:disabled{opacity:.5;cursor:default}
+.modo{display:flex;gap:6px}
+.modo button{flex:1;background:#e6efe6;color:#14401f}
+.modo button.on{background:#1b1f1a;color:#fff}
+.ayuda{font-size:13px;color:#5b625a}
+.ayuda code{background:#fff;border:1px solid #e0dac8;border-radius:5px;padding:0 4px}
+.estado{font-size:13px;color:#5b625a;margin-top:8px;min-height:20px}
+.ejemplos{display:flex;gap:6px;flex-wrap:wrap}
+.ejemplos button{font-size:12px;padding:5px 9px}
+/* Escenario 9:16. Se dibuja a 540x960 y se escala. */
+.lado{display:flex;justify-content:center;align-items:flex-start}
+#marco{width:min(100%,calc((100vh - 40px)*.5625));aspect-ratio:9/16;position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4);background:#000}
+#escenario{position:absolute;left:0;top:0;width:540px;height:960px;transform-origin:0 0;overflow:hidden;font-family:Barlow,sans-serif}
+#marco:fullscreen{border-radius:0;width:auto;height:100vh;margin:auto}
+/* Modo escena */
+.cancha{position:absolute;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 0%,#2a7a46 0%,transparent 70%),linear-gradient(#0a2215 0%,#0f3520 46%,#1d6b38 46%,#22773f 100%)}
+.cancha:after{content:"";position:absolute;left:0;right:0;top:46%;height:6px;background:#f3f3ee;opacity:.85}
+.franjas{position:absolute;left:0;right:0;top:46%;bottom:0;background:repeating-linear-gradient(90deg,transparent 0 54px,rgba(0,0,0,.07) 54px 108px)}
+.luces{position:absolute;top:-40px;width:110px;height:40px;border-radius:50%;background:#fffbe8;box-shadow:0 0 70px 40px rgba(255,251,232,.28)}
+.titulo{position:absolute;left:24px;right:24px;top:34px;text-align:center;font:700 34px/1.05 "Barlow Condensed";color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .3s}
+.globo{position:absolute;left:26px;right:26px;top:120px;background:#fff;color:#1b1f1a;border-radius:24px;padding:18px 22px 20px;box-shadow:0 6px 0 rgba(0,0,0,.25);opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s}
+.globo.ver{opacity:1;transform:none}
+.globo .quien{font:700 20px "Barlow Condensed";text-transform:uppercase;letter-spacing:.04em}
+.globo .dice{font:700 30px/1.22 Barlow;margin-top:2px}
+.globo .dice .no{opacity:.15}
+.globo:after{content:"";position:absolute;bottom:-18px;left:var(--cola,50%);border:12px solid transparent;border-top:12px solid #fff;transform:translateX(-50%)}
+.aviso{position:absolute;left:22px;right:22px;top:24px;background:rgba(250,250,250,.97);color:#1b1f1a;border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:translateY(-140%);transition:transform .35s}
+.aviso.ver{transform:none}
+.aviso .ic{width:46px;height:46px;border-radius:12px;background:#0c2918;display:grid;place-items:center;font-size:26px;flex:none}
+.aviso b{display:block;font-size:16px}
+.aviso span{font-size:19px;font-weight:600}
+.narra{position:absolute;left:30px;right:30px;top:38%;text-align:center;font:700 40px/1.12 "Barlow Condensed";color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .3s}
+.narra.ver{opacity:1}
+.elenco{position:absolute;left:0;right:0;bottom:40px;height:430px}
+.pj{position:absolute;bottom:0;width:150px;transition:transform .35s,filter .35s,opacity .35s,left .35s;transform-origin:50% 100%}
+.pj svg{width:100%;height:auto;display:block;overflow:visible}
+.pj .b1{display:none}
+.pj.abre .b0{display:none}.pj.abre .b1{display:inline}
+.pj.calla{filter:brightness(.55) saturate(.7)}
+.pj.habla{z-index:5}
+.pj.habla svg{animation:salta .5s ease-in-out infinite alternate}
+@keyframes salta{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-7px) rotate(1.2deg)}}
+.cierre{position:absolute;inset:0;background:linear-gradient(#0a2215,#0f3520);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;opacity:0;transition:opacity .5s;pointer-events:none;text-align:center;padding:30px}
+.cierre.ver{opacity:1}
+.cierre .marca{font:700 64px/1 "Barlow Condensed";color:#fff}
+.cierre .lema{font:700 28px "Barlow Condensed";color:var(--oro)}
+.cierre .link{font:700 24px Barlow;color:#fff;background:#1a7a3c;border-radius:999px;padding:8px 20px;margin-top:10px}
+.cierre .chico{font-size:18px;color:#cfe0cc}
+/* Modo chat */
+.chat{position:absolute;inset:0;background:#0b141a;display:flex;flex-direction:column}
+.chat .cab{background:#1f2c34;padding:16px 16px 14px 18px;display:flex;align-items:center;gap:12px;color:#e9edef}
+.chat .cab .av{width:48px;height:48px;border-radius:50%;background:#e0a21e;display:grid;place-items:center;font-size:24px}
+.chat .cab b{font-size:21px;display:block}
+.chat .cab small{font-size:14px;color:#8696a0}
+.chat .msgs{flex:1;overflow:hidden;padding:16px 14px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;background:#0b141a radial-gradient(circle at 20% 30%,rgba(255,255,255,.025) 0 2px,transparent 3px) 0 0/34px 34px}
+.msg{display:flex;gap:8px;align-items:flex-end;animation:entra .25s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.msg .cara{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none;background:#123}
+.msg .cara svg{width:100%;height:100%;display:block}
+.msg .burb{background:#202c33;color:#e9edef;border-radius:0 14px 14px 14px;padding:8px 12px 6px;max-width:82%;font-size:22px;line-height:1.3}
+.msg .burb b{display:block;font-size:16px;margin-bottom:2px}
+.msg .burb small{display:block;text-align:right;font-size:12px;color:#8696a0;margin-top:2px}
+.msg.sis{justify-content:center}
+.msg.sis .burb{background:#182229;color:#ffd279;border-radius:10px;font-size:17px;text-align:center;max-width:90%}
+.escribe{color:#8696a0;font-size:16px;padding:0 6px;height:22px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="panel">
+    <h1>Animar a los personajes</h1>
+    <p class="ayuda">Escribí el guion, tocá ▶ y los personajes lo actúan. Para el reel: pantalla completa y grabás la pantalla del celular, o usá ⏺ Grabar video desde la compu.</p>
+
+    <h2>Formato</h2>
+    <div class="modo"><button data-modo="escena" class="on">🎬 Escena</button><button data-modo="chat">💬 Chat del grupo</button></div>
+
+    <label for="guion">Guion (una línea por mensaje)</label>
+    <textarea id="guion" spellcheck="true"></textarea>
+    <div class="ayuda" style="margin-top:6px">
+      <code>Tía: texto</code> habla un personaje (Profe, Tía, Fanático, Colgado, Gonza, o sus nombres: Osvaldo, Marta, Cacho, Nico).<br>
+      <code>Aviso: texto</code> notificación de Señal de Gol en el celular. <code>Narrador: texto</code> un cartel grande.<br>
+      <code>Título: texto</code> arriba de todo en la escena, o el nombre del grupo en el chat. <code>Pausa: 2</code> espera 2 segundos.
+    </div>
+    <label>Ejemplos del calendario</label>
+    <div class="ejemplos" id="ejemplos"></div>
+
+    <h2>Voz</h2>
+    <div class="fila">
+      <select id="voz" aria-label="Voz"></select>
+      <label style="flex:none;display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="convoz" checked> Con voz</label>
+    </div>
+    <div class="ayuda" id="vozinfo"></div>
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="concierre" checked> Cerrar con el cartel de Señal de Gol</label>
+
+    <div class="fila" style="margin-top:12px">
+      <button id="play">▶ Reproducir</button>
+      <button id="stop" class="sec" disabled>■ Parar</button>
+    </div>
+    <div class="fila" style="margin-top:8px">
+      <button id="full" class="sec">⛶ Pantalla completa</button>
+      <button id="rec" class="rojo">⏺ Grabar video</button>
+    </div>
+    <div class="estado" id="estado"></div>
+    <p class="ayuda">⏺ Grabar video (en Chrome de la compu): elegí <b>esta pestaña</b> y prendé <b>"Compartir audio de la pestaña"</b>. Al terminar se baja un video .webm; CapCut lo abre y lo exporta en MP4. Si la voz no queda grabada, el video sale igual y la voz se le pone en CapCut con "Texto a voz".</p>
+  </div>
+
+  <div class="lado"><div id="marco"><div id="escenario"></div></div></div>
+</div>
+
+<script>
+{
+// Dibujos copiados de personajes.html, con la boca en dos versiones (b0 cerrada, b1 abierta).
+const D='#1d1b1a';
+const sombra='<ellipse cx="100" cy="290" rx="52" ry="7" fill="#000" opacity=".28"/>';
+const piernas=(c,z)=>`<rect x="80" y="205" width="17" height="78" rx="8" fill="${c}"/><rect x="103" y="205" width="17" height="78" rx="8" fill="${c}"/><ellipse cx="86" cy="284" rx="15" ry="7" fill="${z}"/><ellipse cx="114" cy="284" rx="15" ry="7" fill="${z}"/>`;
+const torso=(c,k,x=62,w=76,r=28)=>`<clipPath id="t${k}"><rect x="${x}" y="128" width="${w}" height="94" rx="${r}"/></clipPath><rect x="${x}" y="128" width="${w}" height="94" rx="${r}" fill="${c}"/><rect x="104" y="120" width="60" height="110" fill="#000" opacity=".12" clip-path="url(#t${k})"/>`;
+const cuello=s=>`<rect x="91" y="116" width="18" height="18" rx="6" fill="${s}"/><rect x="91" y="116" width="18" height="18" rx="6" fill="#000" opacity=".12"/>`;
+const cabeza=s=>`<circle cx="62" cy="92" r="7" fill="${s}"/><circle cx="138" cy="92" r="7" fill="${s}"/><circle cx="100" cy="88" r="38" fill="${s}"/><path d="M100 50a38 38 0 0 1 0 76a26 38 0 0 0 0-76z" fill="#000" opacity=".07"/>`;
+const ojos=(y=90)=>`<circle cx="87" cy="${y}" r="4.3" fill="${D}"/><circle cx="113" cy="${y}" r="4.3" fill="${D}"/><circle cx="88.4" cy="${y-1.4}" r="1.3" fill="#fff"/><circle cx="114.4" cy="${y-1.4}" r="1.3" fill="#fff"/>`;
+const brazo=(d,c,w=17)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+const mano=(x,y,s,r=8)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${s}"/>`;
+
+const DIB={
+ profe(k){const s='#f0c29a',c='#2f6fb5';return sombra+piernas('#3a3f4b','#2a1f1a')+torso(c,k)+cuello(s)
+  +'<path d="M88 128l12 14 12-14z" fill="#fff"/>'
+  +brazo('M70 142L56 198',c)+mano(56,202,s)
+  +brazo('M130 142L148 176L130 186',c)
+  +'<g transform="rotate(-8 138 182)"><rect x="112" y="150" width="50" height="62" rx="5" fill="#8a5a3b"/><rect x="117" y="157" width="40" height="50" rx="2" fill="#fbf7ec"/><rect x="128" y="146" width="18" height="9" rx="3" fill="#b9b9b9"/><polyline points="121,174 130,167 139,171 152,160" stroke="#2f6fb5" stroke-width="2.5" fill="none"/><rect x="122" y="190" width="7" height="13" fill="#2f6fb5"/><rect x="132" y="184" width="7" height="19" fill="#2f6fb5"/><rect x="142" y="178" width="7" height="25" fill="#c8371e"/></g>'
+  +mano(128,187,s)+cabeza(s)
+  +'<path d="M63 78q-7 16 2 32q7-4 8-15z" fill="#d2d2d2"/><path d="M137 78q7 16-2 32q-7-4-8-15z" fill="#d2d2d2"/><ellipse cx="90" cy="62" rx="11" ry="5" fill="#fff" opacity=".35"/>'
+  +'<path d="M77 75q10-5 19 0M104 75q10-5 19 0" stroke="#9a9a9a" stroke-width="3" fill="none" stroke-linecap="round"/>'
+  +ojos()+'<g fill="#fff" fill-opacity=".18" stroke="#1f1f1f" stroke-width="3"><circle cx="87" cy="90" r="11"/><circle cx="113" cy="90" r="11"/></g><path d="M98 90h4" stroke="#1f1f1f" stroke-width="3"/>'
+  +'<g class="b0"><path d="M93 114q7 2.5 14 0" stroke="#7a3b2e" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g class="b1"><ellipse cx="100" cy="114" rx="7" ry="5.5" fill="#5a1e1e"/></g><path d="M85 106q15-9 30 0q-15 7-30 0z" fill="#c4c4c4"/>';},
+ tia(k){const s='#f3c6a5',c='#c2185b';return sombra
+  +'<rect x="84" y="228" width="12" height="56" rx="6" fill="'+s+'"/><rect x="104" y="228" width="12" height="56" rx="6" fill="'+s+'"/><ellipse cx="88" cy="285" rx="13" ry="6" fill="#6a1b3a"/><ellipse cx="112" cy="285" rx="13" ry="6" fill="#6a1b3a"/>'
+  +`<clipPath id="t${k}"><path d="M66 130Q100 118 134 130L148 236Q100 246 52 236Z"/></clipPath><path d="M66 130Q100 118 134 130L148 236Q100 246 52 236Z" fill="${c}"/><rect x="104" y="110" width="60" height="140" fill="#000" opacity=".12" clip-path="url(#t${k})"/>`
+  +cuello(s)+[86,93,100,107,114].map(x=>`<circle cx="${x}" cy="${x===100?134:132}" r="2.8" fill="#fff"/>`).join('')
+  +brazo('M72 140L58 190',c,15)+'<path d="M47 198q11-18 22 0" stroke="#5b3a29" stroke-width="3" fill="none"/><rect x="43" y="197" width="30" height="23" rx="5" fill="#7b4a32"/>'+mano(58,194,s)
+  +brazo('M128 140L150 114L150 98',c,15)
+  +'<rect x="137" y="56" width="27" height="45" rx="5" fill="#222"/><rect x="140" y="60" width="21" height="35" rx="2" fill="#ffd76a"/><text x="150.5" y="84" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="16" fill="#1d1d1d">1°</text>'
+  +mano(150,99,s)+cabeza(s)
+  +'<g fill="#a58bc4">'+[[70,68,16],[84,55,17],[100,50,18],[116,55,17],[130,68,16],[63,84,10],[137,84,10]].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}"/>`).join('')+'</g><g fill="#fff" opacity=".18"><circle cx="92" cy="46" r="6"/><circle cx="76" cy="60" r="5"/></g>'
+  +'<circle cx="63" cy="104" r="4" fill="#e0a21e"/><circle cx="137" cy="104" r="4" fill="#e0a21e"/>'
+  +'<ellipse cx="79" cy="102" rx="6.5" ry="4" fill="#f28b9b" opacity=".75"/><ellipse cx="121" cy="102" rx="6.5" ry="4" fill="#f28b9b" opacity=".75"/>'
+  +`<path d="M81 92q6-6 12 0M107 92q6-6 12 0" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+  +'<g class="b0"><path d="M89 107q11 7 22 0" stroke="#8c2f39" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="b1"><path d="M88 105q12 18 24 0z" fill="#8c2f39"/></g>';},
+ fana(k){const s='#e3a77f',o='#ef7d1f',b='#1f1f1f';return sombra+piernas('#2f4a7a','#f2f2f2')
+  +`<clipPath id="t${k}"><rect x="56" y="128" width="88" height="96" rx="34"/></clipPath><rect x="56" y="128" width="88" height="96" rx="34" fill="${o}"/><g clip-path="url(#t${k})">${[67,89,111,133].map(x=>`<rect x="${x}" y="120" width="11" height="110" fill="${b}"/>`).join('')}<rect x="104" y="120" width="60" height="110" fill="#000" opacity=".12"/></g>`
+  +cuello(s)
+  +brazo('M64 142L44 112L40 88',o)+mano(40,82,s,10)+brazo('M136 142L156 112L160 88',o)+mano(160,82,s,10)
+  +`<rect x="72" y="121" width="56" height="13" rx="6" fill="${o}"/><rect x="86" y="121" width="7" height="13" fill="${b}"/><rect x="107" y="121" width="7" height="13" fill="${b}"/><rect x="111" y="128" width="13" height="42" rx="3" fill="${o}"/><rect x="111" y="142" width="13" height="6" fill="${b}"/><rect x="111" y="156" width="13" height="6" fill="${b}"/>`
+  +cabeza(s)+'<path d="M63 80q37-48 74 0q-8-12-37-14q-29 2-37 14z" fill="#2b2018"/>'
+  +`<path d="M78 77l16 6M122 77l-16 6" stroke="${D}" stroke-width="4" stroke-linecap="round"/>`+ojos(91)
+  +`<rect x="72" y="98" width="5" height="13" rx="1" fill="${o}"/><rect x="78" y="98" width="5" height="13" rx="1" fill="${b}"/><rect x="117" y="98" width="5" height="13" rx="1" fill="${b}"/><rect x="123" y="98" width="5" height="13" rx="1" fill="${o}"/>`
+  +'<g class="b0"><ellipse cx="100" cy="111" rx="9" ry="3.5" fill="#5a1e1e"/></g><g class="b1"><ellipse cx="100" cy="111" rx="11" ry="9.5" fill="#5a1e1e"/><ellipse cx="100" cy="116" rx="7" ry="3.5" fill="#e46b6b"/></g>';},
+ colgado(k){const s='#edc09a',c='#5f7466';return sombra+piernas('#34507e','#e9e9e9')+torso(c,k)
+  +'<path d="M56 112Q56 50 100 48Q144 50 144 112Z" fill="#4c5e52"/>'+cuello(s)
+  +'<path d="M92 134l-2 28M108 134l2 28" stroke="#e2e2e2" stroke-width="2.5" stroke-linecap="round"/><rect x="76" y="186" width="48" height="18" rx="8" fill="#000" opacity=".12"/>'
+  +brazo('M68 142L60 198',c)+mano(60,202,s)
+  +brazo('M132 142L146 178L132 184',c)
+  +'<rect x="118" y="146" width="25" height="41" rx="4" fill="#1d1d1d"/><rect x="121" y="150" width="19" height="33" rx="2" fill="#fdecea"/><circle cx="130.5" cy="164" r="7" stroke="#d93025" stroke-width="2.2" fill="none"/><path d="M130.5 160v4l3 2" stroke="#d93025" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="148" cy="143" r="11" fill="#d93025"/><text x="148" y="147" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="12" fill="#fff">1 h</text>'
+  +mano(131,186,s)
+  +'<path d="M74 124q26 18 52 0" stroke="#222" stroke-width="5" fill="none"/><circle cx="72" cy="124" r="8" fill="#222"/><circle cx="128" cy="124" r="8" fill="#222"/>'
+  +cabeza(s)+'<path d="M61 84l5-24 9 12 5-21 11 14 8-18 8 17 10-13 5 20 7-3-2 17q-34-15-66-1z" fill="#3b2a20"/>'
+  +`<path d="M81 92q6 3.5 12 0M107 92q6 3.5 12 0" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M82 98q5 2 10 0M108 98q5 2 10 0" stroke="#c98f6b" stroke-width="2" fill="none" stroke-linecap="round"/>`
+  +'<g class="b0"><path d="M97 111h10" stroke="#6b2a22" stroke-width="3" stroke-linecap="round"/></g><g class="b1"><ellipse cx="102" cy="112" rx="5.5" ry="5" fill="#6b2a22"/></g>';},
+ yolodije(k){const s='#d9a07a',c='#f2c230';return sombra+piernas('#c9b38a','#5b3a29')+torso(c,k)+cuello(s)
+  +`<path d="M89 128l11 17 11-17z" fill="${s}"/><path d="M86 128l14 17-8 4zM114 128l-14 17 8 4z" fill="#d9a91f"/>`
+  +brazo('M132 142L166 136',c)+mano(168,136,s)+'<rect x="172" y="132" width="13" height="5.5" rx="2.7" fill="'+s+'"/>'
+  +brazo('M68 142L50 132L50 112',c)
+  +'<rect x="36" y="68" width="27" height="43" rx="5" fill="#222"/><rect x="39" y="72" width="21" height="34" rx="2" fill="#e8f5e9"/><path d="M43 90l5 5 9-11" stroke="#1e8e3e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+  +mano(50,110,s)+cabeza(s)
+  +'<path d="M61 86q-3-36 35-42q31-4 43 18q4 11 0 24q-6-19-39-17q-27 2-39 17z" fill="#1e1a17"/>'
+  +'<rect x="75" y="56" width="21" height="11" rx="4" fill="#111"/><rect x="104" y="56" width="21" height="11" rx="4" fill="#111"/><path d="M96 60h8" stroke="#111" stroke-width="3"/><rect x="78" y="58" width="6" height="3" rx="1.5" fill="#fff" opacity=".4"/>'
+  +`<path d="M79 80q8-4 15 0M106 73q8-6 16-2" stroke="${D}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+  +`<circle cx="87" cy="90" r="4.3" fill="${D}"/><path d="M108 90q5-3 10 0" stroke="${D}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+  +'<ellipse cx="100" cy="113" rx="24" ry="12" fill="#000" opacity=".08"/><g class="b0"><path d="M89 108q12 8 23-5" stroke="#5a2b20" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="b1"><ellipse cx="101" cy="108" rx="9" ry="6.5" fill="#5a2b20"/></g>';}
+};
+
+// ── Personajes: nombres que se aceptan en el guion y cómo suena cada uno ──
+const PJ={
+ profe:{apodo:'El Profe',nombre:'Osvaldo',color:'#2f6fb5',alias:['profe','el profe','osvaldo'],pitch:.75,rate:.92},
+ tia:{apodo:'La Tía',nombre:'Marta',color:'#c2185b',alias:['tia','tía','la tia','la tía','marta'],pitch:1.45,rate:1.02},
+ fana:{apodo:'El Fanático',nombre:'Cacho',color:'#d9661a',alias:['fana','fanatico','fanático','el fanatico','el fanático','cacho'],pitch:.9,rate:1.18},
+ colgado:{apodo:'El Colgado',nombre:'Nico',color:'#55695b',alias:['colgado','el colgado','nico'],pitch:1.05,rate:.86},
+ yolodije:{apodo:'El "Yo lo dije"',nombre:'Gonza',color:'#c79a12',alias:['gonza','yolodije','yo lo dije','el yo lo dije','el "yo lo dije"'],pitch:1.0,rate:1.08}
+};
+const ORDEN=['profe','tia','fana','colgado','yolodije'];
+const porAlias={};ORDEN.forEach(id=>PJ[id].alias.forEach(a=>porAlias[a]=id));
+const LINK='senaldegol.netlify.app';
+
+const EJ={
+ 'Nico: "¿Hoy cerraba?"':{modo:'escena',g:`Título: Todos tenemos un Nico
+Nico: Che, ¿hoy cerraba la fecha?
+Profe: Nicolás, la fecha cerró hace diez minutos.
+Nico: Me olvidé de nuevo... pero la próxima la rompo.
+Pausa: 1
+Narrador: La semana siguiente...
+Aviso: ⏰ La fecha cierra en 1 hora. ¡Cargá tus pronósticos!
+Nico: Activé los avisos. Ahora sí no se me pasa.
+Gonza: Increíble. Nico cargó a tiempo.`},
+ 'Nochebuena en familia':{modo:'chat',g:`Título: La Familia 🎄
+Tía: ¡Feliz Nochebuena a todos! 🎄
+Tía: Les mando el link del prode que armé para la familia
+Aviso: Marta te invitó al grupo "La Familia" en Señal de Gol
+Cacho: Adentro. Mi equipo gana 3 a 0 todas
+Profe: Voy a necesitar una planilla para cada tío
+Nico: ¿Desde cuándo arranca?
+Tía: Desde la fecha 1, Nico. Te aviso yo 😘`},
+ 'La Tía va primera':{modo:'escena',g:`Título: La tabla en vivo
+Tía: Puse uno a uno porque las dos camisetas eran lindas.
+Aviso: 📈 Subiste al 1° puesto de "Los del prode"
+Tía: ¡Voy primera y no sé ni quién juega!
+Profe: La estadística no se equivoca. Se equivocaron los jugadores.`},
+ 'Salió el fixture':{modo:'escena',g:`Título: Salió el fixture del Apertura
+Cacho: Ya tengo los quince resultados.
+Profe: ¿Y cómo hiciste tan rápido?
+Cacho: Tres a cero, todos. Y no se habla más.
+Narrador: Armá tu grupo antes de la fecha 1`}
+};
+
+// ── Guion ──
+function leer(txt){
+  const out=[];
+  for(const crudo of txt.split('\n')){
+    const l=crudo.trim();if(!l)continue;
+    const m=l.match(/^([^:]{1,24}):\s*(.*)$/);
+    if(!m){out.push({tipo:'narrador',texto:l});continue;}
+    const k=m[1].trim().toLowerCase(),t=m[2].trim().replace(/^"(.*)"$/,'$1');
+    if(k==='aviso')out.push({tipo:'aviso',texto:t});
+    else if(k==='narrador')out.push({tipo:'narrador',texto:t});
+    else if(k==='título'||k==='titulo')out.push({tipo:'titulo',texto:t});
+    else if(k==='pausa')out.push({tipo:'pausa',seg:Math.min(10,parseFloat(t.replace(',','.'))||1)});
+    else if(porAlias[k])out.push({tipo:'dice',id:porAlias[k],texto:t});
+    else out.push({tipo:'error',texto:l});
+  }
+  return out;
+}
+
+// ── Voz ──
+let voces=[],vozElegida=null;
+function cargarVoces(){
+  voces=(speechSynthesis.getVoices()||[]).filter(v=>/^es/i.test(v.lang));
+  const pref=v=>/es[-_]AR/i.test(v.lang)?0:/es[-_](419|US|MX)/i.test(v.lang)?1:/es[-_]ES/i.test(v.lang)?3:2;
+  voces.sort((a,b)=>pref(a)-pref(b)||(/google/i.test(b.name)-/google/i.test(a.name)));
+  const sel=document.getElementById('voz');
+  sel.innerHTML=voces.length?voces.map((v,i)=>`<option value="${i}">${v.name} (${v.lang})</option>`).join(''):'<option>Sin voces en español en este navegador</option>';
+  vozElegida=voces[0]||null;
+  document.getElementById('vozinfo').textContent=voces.length?'Cada personaje usa la misma voz con otro tono y velocidad.':'Este navegador no tiene voces en español: se ve igual, sin sonido (la voz se agrega en CapCut).';
+}
+if('speechSynthesis' in window){cargarVoces();speechSynthesis.onvoiceschanged=cargarVoces;}
+document.getElementById('voz').onchange=e=>{vozElegida=voces[+e.target.value]||null;};
+
+function decir(texto,pj){
+  return new Promise(ok=>{
+    const conVoz=document.getElementById('convoz').checked&&vozElegida&&'speechSynthesis' in window;
+    const dur=Math.max(1200,500+texto.length*62/(pj?.rate||1));
+    if(!conVoz){setTimeout(()=>ok(dur),dur);return;}
+    const u=new SpeechSynthesisUtterance(texto.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,''));
+    u.voice=vozElegida;u.lang=vozElegida.lang;u.pitch=pj?.pitch??1;u.rate=pj?.rate??1;
+    let listo=false;const fin=()=>{if(!listo){listo=true;ok(dur);}};
+    u.onend=fin;u.onerror=fin;
+    setTimeout(fin,dur*2.5+2000); // por si el navegador no avisa el final
+    speechSynthesis.speak(u);
+  });
+}
+
+// ── Escenario ──
+const esc=document.getElementById('escenario'),marco=document.getElementById('marco');
+function escalar(){esc.style.transform=`scale(${marco.clientWidth/540})`;}
+new ResizeObserver(escalar).observe(marco);
+let modo='escena',corriendo=false,cancelar=false;
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+const svg=id=>`<svg viewBox="0 0 200 300">${DIB[id](++n)}</svg>`;
+const cara=id=>`<svg viewBox="52 40 96 96">${DIB[id](++n)}</svg>`;
+const h=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function armarEscena(ids){
+  const lista=ids.length?ids:ORDEN;
+  const w=[0,270,235,190,160,150][lista.length]||150;
+  const paso=(540-40-w)/Math.max(1,lista.length-1);
+  esc.innerHTML=`<div class="cancha"></div><div class="franjas"></div><div class="luces" style="left:40px"></div><div class="luces" style="right:40px"></div>
+   <div class="titulo" id="tit"></div>
+   <div class="globo" id="globo"><div class="quien" id="quien"></div><div class="dice" id="dice"></div></div>
+   <div class="narra" id="narra"></div>
+   <div class="elenco" id="elenco">${lista.map((id,i)=>`<div class="pj" id="pj-${id}" style="left:${lista.length===1?(540-w)/2:20+i*paso}px;width:${w}px">${svg(id)}</div>`).join('')}</div>
+   <div class="aviso" id="aviso"><div class="ic">⚽</div><div><b>Señal de Gol · ahora</b><span id="avtx"></span></div></div>
+   <div class="cierre" id="cierre"><div class="marca">Señal de Gol</div><div class="lema">El prode de tu grupo</div><div class="chico">Gratis y sin apuestas</div><div class="link">${LINK}</div></div>`;
+}
+function armarChat(titulo){
+  esc.innerHTML=`<div class="chat"><div class="cab"><div class="av">⚽</div><div><b id="gnom">${h(titulo||'Los del prode ⚽')}</b><small id="gsub">Osvaldo, Marta, Cacho, Nico, Gonza</small></div></div>
+   <div class="msgs" id="msgs"></div><div class="escribe" id="escribe"></div></div>
+   <div class="aviso" id="aviso"><div class="ic">⚽</div><div><b>Señal de Gol · ahora</b><span id="avtx"></span></div></div>
+   <div class="cierre" id="cierre"><div class="marca">Señal de Gol</div><div class="lema">El prode de tu grupo</div><div class="chico">Gratis y sin apuestas</div><div class="link">${LINK}</div></div>`;
+}
+let n=0;
+
+async function mostrarAviso(t){
+  document.getElementById('avtx').textContent=t;
+  const a=document.getElementById('aviso');a.classList.add('ver');
+  await decir(t,{pitch:1,rate:1.05});await espera(700);a.classList.remove('ver');await espera(350);
+}
+
+async function correrEscena(pasos){
+  const ids=[...new Set(pasos.filter(p=>p.tipo==='dice').map(p=>p.id))];
+  armarEscena(ids.sort((a,b)=>ORDEN.indexOf(a)-ORDEN.indexOf(b)));
+  const tit=document.getElementById('tit'),globo=document.getElementById('globo'),narra=document.getElementById('narra');
+  for(const p of pasos){
+    if(cancelar)return;
+    if(p.tipo==='titulo'){tit.textContent=p.texto;tit.style.opacity=1;continue;}
+    if(p.tipo==='pausa'){await espera(p.seg*1000);continue;}
+    if(p.tipo==='error')continue;
+    if(p.tipo==='aviso'){globo.classList.remove('ver');await mostrarAviso(p.texto);continue;}
+    if(p.tipo==='narrador'){globo.classList.remove('ver');document.querySelectorAll('.pj').forEach(e=>e.classList.add('calla'));
+      narra.textContent=p.texto;narra.classList.add('ver');await decir(p.texto,{pitch:.95,rate:1});await espera(500);narra.classList.remove('ver');await espera(300);continue;}
+    // Habla un personaje
+    const pj=PJ[p.id],el=document.getElementById('pj-'+p.id);
+    document.querySelectorAll('.pj').forEach(e=>{e.classList.toggle('calla',e!==el);e.classList.remove('habla');e.style.transform='';});
+    el.classList.add('habla');el.style.transform='scale(1.18)';
+    const r=el.getBoundingClientRect(),m=esc.getBoundingClientRect(),k=540/m.width;
+    globo.style.setProperty('--cola',Math.min(480,Math.max(60,((r.left+r.width/2)-m.left)*k-26))+'px');
+    document.getElementById('quien').textContent=pj.nombre;document.getElementById('quien').style.color=pj.color;
+    const palabras=p.texto.split(/\s+/),dice=document.getElementById('dice');
+    dice.innerHTML=palabras.map((w,i)=>`<span class="no" data-i="${i}">${h(w)}</span>`).join(' ');
+    globo.classList.add('ver');
+    // Boca y palabras mientras habla
+    const t0=performance.now(),durEst=Math.max(1200,500+p.texto.length*62/pj.rate);
+    let abre=false;const boca=setInterval(()=>{abre=!abre&&Math.random()>.15;el.classList.toggle('abre',abre);
+      const hasta=Math.floor((performance.now()-t0)/durEst*palabras.length);dice.querySelectorAll('.no').forEach(s=>{if(+s.dataset.i<=hasta)s.classList.remove('no');});},120);
+    await decir(p.texto,pj);
+    clearInterval(boca);el.classList.remove('abre');dice.querySelectorAll('.no').forEach(s=>s.classList.remove('no'));
+    await espera(450);el.classList.remove('habla');
+  }
+  globo.classList.remove('ver');document.querySelectorAll('.pj').forEach(e=>{e.classList.remove('calla','habla');e.style.transform='';});
+}
+
+async function correrChat(pasos){
+  const t=pasos.find(p=>p.tipo==='titulo');armarChat(t?.texto);
+  const msgs=document.getElementById('msgs'),escribe=document.getElementById('escribe');
+  let hora=21*60+4;const hhmm=()=>{hora+=1;return `${String(Math.floor(hora/60)%24).padStart(2,'0')}:${String(hora%60).padStart(2,'0')}`;};
+  for(const p of pasos){
+    if(cancelar)return;
+    if(p.tipo==='titulo'||p.tipo==='error')continue;
+    if(p.tipo==='pausa'){await espera(p.seg*1000);continue;}
+    if(p.tipo==='aviso'){await mostrarAviso(p.texto);continue;}
+    if(p.tipo==='narrador'){msgs.insertAdjacentHTML('beforeend',`<div class="msg sis"><div class="burb">${h(p.texto)}</div></div>`);await decir(p.texto,{pitch:.95,rate:1});await espera(400);continue;}
+    const pj=PJ[p.id];
+    escribe.textContent=`${pj.nombre} está escribiendo…`;
+    await espera(Math.min(1800,600+p.texto.length*22));
+    escribe.textContent='';
+    msgs.insertAdjacentHTML('beforeend',`<div class="msg"><div class="cara" style="background:${pj.color}">${cara(p.id)}</div><div class="burb"><b style="color:${pj.color==='#55695b'?'#8fb39a':pj.color}">${pj.nombre}</b>${h(p.texto)}<small>${hhmm()}</small></div></div>`);
+    await decir(p.texto,pj);await espera(350);
+  }
+}
+
+async function reproducir(){
+  if(corriendo)return;
+  const pasos=leer(document.getElementById('guion').value);
+  const malos=pasos.filter(p=>p.tipo==='error');
+  if(!pasos.some(p=>p.tipo!=='error')){estado('Escribí algo en el guion.');return;}
+  estado(malos.length?`⚠ No reconozco a: ${malos.map(m=>m.texto.split(':')[0]).join(', ')}. Esas líneas se saltean.`:'');
+  corriendo=true;cancelar=false;botones();
+  try{
+    if(modo==='escena')await correrEscena(pasos);else await correrChat(pasos);
+    if(!cancelar&&document.getElementById('concierre').checked){document.getElementById('cierre').classList.add('ver');await decir('Señal de Gol. El prode de tu grupo.',{pitch:1,rate:1});await espera(1600);}
+  }finally{corriendo=false;botones();}
+  return !cancelar;
+}
+function parar(){cancelar=true;if('speechSynthesis' in window)speechSynthesis.cancel();}
+function estado(t){document.getElementById('estado').textContent=t;}
+function botones(){document.getElementById('play').disabled=corriendo;document.getElementById('stop').disabled=!corriendo;}
+
+// ── Grabar el escenario (Chrome: captura de la pestaña recortada al escenario) ──
+async function grabar(){
+  if(corriendo)return;
+  if(!navigator.mediaDevices?.getDisplayMedia){estado('Este navegador no puede grabar: usá la grabación de pantalla del celular.');return;}
+  let stream;
+  try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true,preferCurrentTab:true,selfBrowserSurface:'include'});}
+  catch(e){estado('Grabación cancelada.');return;}
+  const [pista]=stream.getVideoTracks();
+  try{if(window.CropTarget&&pista.cropTo){await pista.cropTo(await CropTarget.fromElement(marco));}}catch(e){}
+  const tipo=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const rec=new MediaRecorder(stream,{mimeType:tipo,videoBitsPerSecond:6e6}),partes=[];
+  rec.ondataavailable=e=>e.data.size&&partes.push(e.data);
+  const listo=new Promise(r=>rec.onstop=r);
+  const conAudio=stream.getAudioTracks().length>0;
+  estado(conAudio?'⏺ Grabando con sonido…':'⏺ Grabando sin sonido (no se compartió el audio de la pestaña)…');
+  rec.start();await espera(400);
+  await reproducir();
+  await espera(300);rec.stop();stream.getTracks().forEach(t=>t.stop());await listo;
+  const b=new Blob(partes,{type:'video/webm'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=`senal-de-gol-${modo}-${Date.now()}.webm`;document.body.appendChild(a);a.click();a.remove();
+  estado(`✓ Video bajado (${(b.size/1048576).toFixed(1)} MB). Abrilo en CapCut para pasarlo a MP4.`);
+}
+
+// ── Controles ──
+document.querySelectorAll('.modo button').forEach(b=>b.onclick=()=>{if(corriendo)return;modo=b.dataset.modo;document.querySelectorAll('.modo button').forEach(x=>x.classList.toggle('on',x===b));vistaPrevia();});
+document.getElementById('play').onclick=reproducir;
+document.getElementById('stop').onclick=parar;
+document.getElementById('rec').onclick=grabar;
+document.getElementById('full').onclick=()=>{marco.requestFullscreen?.().catch(()=>{});};
+document.addEventListener('fullscreenchange',escalar);
+document.getElementById('ejemplos').innerHTML=Object.keys(EJ).map(k=>`<button class="sec" data-ej="${h(k)}">${h(k)}</button>`).join('');
+document.getElementById('ejemplos').onclick=e=>{const b=e.target.closest('button');if(!b||corriendo)return;const ej=EJ[b.dataset.ej];
+  document.getElementById('guion').value=ej.g;modo=ej.modo;document.querySelectorAll('.modo button').forEach(x=>x.classList.toggle('on',x.dataset.modo===modo));vistaPrevia();};
+function vistaPrevia(){
+  const pasos=leer(document.getElementById('guion').value);
+  if(modo==='escena'){const ids=[...new Set(pasos.filter(p=>p.tipo==='dice').map(p=>p.id))];armarEscena(ids.sort((a,b)=>ORDEN.indexOf(a)-ORDEN.indexOf(b)));
+    const t=pasos.find(p=>p.tipo==='titulo');if(t){const e=document.getElementById('tit');e.textContent=t.texto;e.style.opacity=1;}}
+  else armarChat(pasos.find(p=>p.tipo==='titulo')?.texto);
+  escalar();
+}
+let tvp;document.getElementById('guion').oninput=()=>{clearTimeout(tvp);tvp=setTimeout(()=>{if(!corriendo)vistaPrevia();},400);};
+document.getElementById('guion').value=EJ[Object.keys(EJ)[0]].g;
+vistaPrevia();
+}
+</script>
+</body>
+</html>
