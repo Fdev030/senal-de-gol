@@ -5,118 +5,229 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Señal de Gol · Animar a los personajes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0c2918;--oro:#e0a21e;--crema:#fbf8ef;--tinta:#1b1f1a}
+:root{color-scheme:dark;--bg:#0c2918;--oro:#e8a000;--crema:#fbf8ef;--tinta:#1b1f1a;--ac:#1a7a3c;--osc:#0a3d1a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:#f3efe2;font:15px/1.5 Barlow,system-ui,sans-serif}
 h1,h2{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.05}
-.app{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:24px;padding:20px max(3vw,14px);max-width:1300px;margin:0 auto}
+.app{display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:24px;padding:20px max(3vw,14px);max-width:1320px;margin:0 auto}
 @media (max-width:900px){.app{grid-template-columns:1fr}}
 .panel{background:var(--crema);color:var(--tinta);border-radius:14px;padding:16px}
 .panel h1{font-size:34px}
-.panel h2{font-size:20px;margin:14px 0 6px}
+.panel h2{font-size:20px;margin:16px 0 6px}
 label{font-weight:700;font-size:13px;display:block;margin:10px 0 4px}
-textarea{width:100%;min-height:230px;font:15px/1.5 Barlow,sans-serif;border:1px solid #d8d1bd;border-radius:10px;padding:10px;resize:vertical;background:#fff;color:var(--tinta)}
-select,input[type=text]{width:100%;font:15px Barlow;padding:7px 9px;border:1px solid #d8d1bd;border-radius:8px;background:#fff;color:var(--tinta)}
+textarea{width:100%;min-height:250px;font:15px/1.5 Barlow,sans-serif;border:1px solid #d8d1bd;border-radius:10px;padding:10px;resize:vertical;background:#fff;color:var(--tinta)}
+select,input[type=number]{font:14px Barlow;padding:5px 7px;border:1px solid #d8d1bd;border-radius:8px;background:#fff;color:var(--tinta);width:100%}
 .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .fila>*{flex:1}
-button{font:700 14px Barlow;border:0;border-radius:9px;padding:9px 12px;cursor:pointer;background:#1a7a3c;color:#fff}
+button{font:700 14px Barlow;border:0;border-radius:9px;padding:9px 12px;cursor:pointer;background:var(--ac);color:#fff}
 button.sec{background:#e6efe6;color:#14401f}
 button.rojo{background:#c62828}
 button:disabled{opacity:.5;cursor:default}
 .modo{display:flex;gap:6px}
 .modo button{flex:1;background:#e6efe6;color:#14401f}
-.modo button.on{background:#1b1f1a;color:#fff}
+.modo button.on{background:var(--tinta);color:#fff}
 .ayuda{font-size:13px;color:#5b625a}
-.ayuda code{background:#fff;border:1px solid #e0dac8;border-radius:5px;padding:0 4px}
+.ayuda code{background:#fff;border:1px solid #e0dac8;border-radius:5px;padding:0 4px;white-space:nowrap}
+details.ayuda{margin-top:6px}
+details.ayuda summary{cursor:pointer;font-weight:700;color:#14401f}
+details.ayuda ul{margin:4px 0 0;padding-left:18px}
 .estado{font-size:13px;color:#5b625a;margin-top:8px;min-height:20px}
 .ejemplos{display:flex;gap:6px;flex-wrap:wrap}
 .ejemplos button{font-size:12px;padding:5px 9px}
-/* Escenario 9:16. Se dibuja a 540x960 y se escala. */
-.lado{display:flex;justify-content:center;align-items:flex-start}
+.vozok{font-size:13px;border-radius:8px;padding:7px 10px;background:#e3f1e3;color:#14401f}
+.vozok.mal{background:#fdecea;color:#7a1c12}
+.vozok code{background:#fff;border-radius:4px;padding:0 4px;font-size:12px;word-break:break-all}
+table.voces{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+table.voces td{padding:3px 3px}
+table.voces td:first-child{font-weight:700;white-space:nowrap}
+table.voces input{width:58px}
+table.voces button{padding:4px 8px;font-size:12px}
+
+.lado{display:flex;justify-content:center;align-items:flex-start;position:sticky;top:20px;align-self:start}
 #marco{width:min(100%,calc((100vh - 40px)*.5625));aspect-ratio:9/16;position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4);background:#000}
 #escenario{position:absolute;left:0;top:0;width:540px;height:960px;transform-origin:0 0;overflow:hidden;font-family:Barlow,sans-serif}
 #marco:fullscreen{border-radius:0;width:auto;height:100vh;margin:auto}
-/* Modo escena */
+
+/* ── Escena ── */
 .cancha{position:absolute;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 0%,#2a7a46 0%,transparent 70%),linear-gradient(#0a2215 0%,#0f3520 46%,#1d6b38 46%,#22773f 100%)}
 .cancha:after{content:"";position:absolute;left:0;right:0;top:46%;height:6px;background:#f3f3ee;opacity:.85}
 .franjas{position:absolute;left:0;right:0;top:46%;bottom:0;background:repeating-linear-gradient(90deg,transparent 0 54px,rgba(0,0,0,.07) 54px 108px)}
 .luces{position:absolute;top:-40px;width:110px;height:40px;border-radius:50%;background:#fffbe8;box-shadow:0 0 70px 40px rgba(255,251,232,.28)}
-.titulo{position:absolute;left:24px;right:24px;top:34px;text-align:center;font:700 34px/1.05 "Barlow Condensed";color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .3s}
-.globo{position:absolute;left:26px;right:26px;top:120px;background:#fff;color:#1b1f1a;border-radius:24px;padding:18px 22px 20px;box-shadow:0 6px 0 rgba(0,0,0,.25);opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s}
+.titulo{position:absolute;left:24px;right:24px;top:34px;text-align:center;font:700 36px/1.05 "Barlow Condensed";color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);transition:opacity .3s}
+.globo{position:absolute;left:24px;right:24px;top:118px;background:#fff;color:#1b1f1a;border-radius:24px;padding:16px 22px 18px;box-shadow:0 6px 0 rgba(0,0,0,.25);opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s,top .35s;z-index:6}
 .globo.ver{opacity:1;transform:none}
 .globo .quien{font:700 20px "Barlow Condensed";text-transform:uppercase;letter-spacing:.04em}
 .globo .dice{font:700 30px/1.22 Barlow;margin-top:2px}
 .globo .dice .no{opacity:.15}
 .globo:after{content:"";position:absolute;bottom:-18px;left:var(--cola,50%);border:12px solid transparent;border-top:12px solid #fff;transform:translateX(-50%)}
-.aviso{position:absolute;left:22px;right:22px;top:24px;background:rgba(250,250,250,.97);color:#1b1f1a;border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:translateY(-140%);transition:transform .35s}
-.aviso.ver{transform:none}
-.aviso .ic{width:46px;height:46px;border-radius:12px;background:#0c2918;display:grid;place-items:center;font-size:26px;flex:none}
-.aviso b{display:block;font-size:16px}
-.aviso span{font-size:19px;font-weight:600}
-.narra{position:absolute;left:30px;right:30px;top:38%;text-align:center;font:700 40px/1.12 "Barlow Condensed";color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .3s}
+.narra{position:absolute;left:30px;right:30px;top:36%;text-align:center;font:700 42px/1.12 "Barlow Condensed";color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .3s;z-index:6}
 .narra.ver{opacity:1}
-.elenco{position:absolute;left:0;right:0;bottom:40px;height:430px}
-.pj{position:absolute;bottom:0;width:150px;transition:transform .35s,filter .35s,opacity .35s,left .35s;transform-origin:50% 100%}
+.elenco{position:absolute;left:0;right:0;bottom:40px;height:430px;transform-origin:50% 100%;transition:transform .45s}
+.pj{position:absolute;bottom:0;transition:transform .35s,filter .35s;transform-origin:50% 100%}
 .pj svg{width:100%;height:auto;display:block;overflow:visible}
-.pj .b1{display:none}
-.pj.abre .b0{display:none}.pj.abre .b1{display:inline}
-.pj.calla{filter:brightness(.55) saturate(.7)}
-.pj.habla{z-index:5}
-.pj.habla svg{animation:salta .5s ease-in-out infinite alternate}
-@keyframes salta{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-7px) rotate(1.2deg)}}
-.cierre{position:absolute;inset:0;background:linear-gradient(#0a2215,#0f3520);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;opacity:0;transition:opacity .5s;pointer-events:none;text-align:center;padding:30px}
+.pj.calla{filter:brightness(.6) saturate(.75)}
+.pj.foco{z-index:5;transform:scale(1.15)}
+/* Con el celular en pantalla: el celu arriba, el texto al medio y los personajes más chicos */
+.esc-escena.con-tel .elenco{transform:scale(.64)}
+.esc-escena.con-tel .titulo{opacity:0}
+.esc-escena.con-tel .globo{top:548px;padding:10px 18px 12px}
+.esc-escena.con-tel .globo .dice{font-size:24px}
+.esc-escena.con-tel .globo .quien{font-size:17px}
+#telEsc{position:absolute;left:140px;top:22px;opacity:0;transform:translateY(60px) scale(.6);transition:opacity .35s,transform .45s cubic-bezier(.2,1.3,.4,1);z-index:4}
+#telEsc.ver{opacity:1;transform:none}
+.cierre{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#1d6b38,#0a2215 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;transition:opacity .5s;pointer-events:none;text-align:center;padding:30px;z-index:20}
 .cierre.ver{opacity:1}
-.cierre .marca{font:700 64px/1 "Barlow Condensed";color:#fff}
-.cierre .lema{font:700 28px "Barlow Condensed";color:var(--oro)}
-.cierre .link{font:700 24px Barlow;color:#fff;background:#1a7a3c;border-radius:999px;padding:8px 20px;margin-top:10px}
-.cierre .chico{font-size:18px;color:#cfe0cc}
-/* Modo chat */
+.cierre .marca{font:76px/1 "Bebas Neue";letter-spacing:4px;color:#fff}
+.cierre .lema{font:700 28px "Barlow Condensed";color:var(--oro);letter-spacing:.06em;text-transform:uppercase}
+.cierre .caras{display:flex;gap:6px;margin:10px 0}
+.cierre .caras span{width:64px;height:64px;border-radius:50%;overflow:hidden;border:3px solid #fff;display:block}
+.cierre .caras svg{width:100%;height:100%;display:block}
+.cierre .link{font:700 25px Barlow;color:#fff;background:var(--ac);border-radius:999px;padding:8px 22px;margin-top:6px}
+.cierre .chico{font-size:19px;color:#cfe0cc}
+/* Aviso del celular */
+.aviso{position:absolute;left:22px;right:22px;top:24px;background:rgba(250,250,250,.97);color:#1b1f1a;border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:translateY(-160%);transition:transform .35s;z-index:10}
+.aviso.ver{transform:none}
+.aviso .ic{width:46px;height:46px;border-radius:12px;background:var(--osc);display:grid;place-items:center;font-size:26px;flex:none}
+.aviso b{display:block;font-size:15px;letter-spacing:.03em}
+.aviso span{font-size:19px;font-weight:600;line-height:1.25}
+
+/* ── Chat ── */
 .chat{position:absolute;inset:0;background:#0b141a;display:flex;flex-direction:column}
 .chat .cab{background:#1f2c34;padding:16px 16px 14px 18px;display:flex;align-items:center;gap:12px;color:#e9edef}
-.chat .cab .av{width:48px;height:48px;border-radius:50%;background:#e0a21e;display:grid;place-items:center;font-size:24px}
+.chat .cab .av{width:48px;height:48px;border-radius:50%;background:var(--oro);display:grid;place-items:center;font-size:24px}
 .chat .cab b{font-size:21px;display:block}
 .chat .cab small{font-size:14px;color:#8696a0}
 .chat .msgs{flex:1;overflow:hidden;padding:16px 14px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;background:#0b141a radial-gradient(circle at 20% 30%,rgba(255,255,255,.025) 0 2px,transparent 3px) 0 0/34px 34px}
-.msg{display:flex;gap:8px;align-items:flex-end;animation:entra .25s ease-out}
+.msg{display:flex;gap:8px;align-items:flex-end;animation:entra .25s ease-out;flex:none}
 @keyframes entra{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-.msg .cara{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none;background:#123}
+.msg .cara{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none}
 .msg .cara svg{width:100%;height:100%;display:block}
 .msg .burb{background:#202c33;color:#e9edef;border-radius:0 14px 14px 14px;padding:8px 12px 6px;max-width:82%;font-size:22px;line-height:1.3}
 .msg .burb b{display:block;font-size:16px;margin-bottom:2px}
 .msg .burb small{display:block;text-align:right;font-size:12px;color:#8696a0;margin-top:2px}
 .msg.sis{justify-content:center}
 .msg.sis .burb{background:#182229;color:#ffd279;border-radius:10px;font-size:17px;text-align:center;max-width:90%}
+.mini{width:162px;height:324px;position:relative;margin:4px 0 2px;border-radius:20px;overflow:hidden}
+.mini .tel{position:absolute;left:0;top:0;transform:scale(.623);transform-origin:0 0}
 .escribe{color:#8696a0;font-size:16px;padding:0 6px;height:22px}
+
+/* ── Celular con la página (imitación de Señal de Gol) ── */
+.tel{width:260px;height:520px;border-radius:36px;background:#111;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 2px #333}
+.scr{width:100%;height:100%;border-radius:29px;overflow:hidden;background:#f5f8f5;position:relative;color:#1a2510;font:12px/1.35 Barlow,sans-serif}
+.ap-hdr{background:linear-gradient(135deg,#0a3d1a,#1a7a3c);color:#fff;padding:22px 12px 8px;display:flex;align-items:center;justify-content:space-between}
+.ap-logo{font:22px/1 "Bebas Neue";letter-spacing:2px}
+.ap-logo i{font-style:normal;color:var(--oro)}
+.ap-av{width:24px;height:24px;border-radius:50%;background:var(--oro);display:grid;place-items:center;font-weight:700;color:#0a3d1a;font-size:12px}
+.ap-tabs{display:flex;background:#0a3d1a;color:#b8d0b8;font:700 10px "Barlow Condensed";letter-spacing:.06em;text-transform:uppercase}
+.ap-tabs span{flex:1;text-align:center;padding:6px 0 5px;border-bottom:3px solid transparent}
+.ap-tabs span.on{color:#fff;border-color:var(--oro)}
+.ap-body{padding:10px}
+.ap-tit{font:700 17px "Barlow Condensed";display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ap-tit span{color:#4d6238;font-weight:600}
+.ap-tit .vivo{background:#c0392b;color:#fff;border-radius:99px;padding:1px 7px;font-size:10px;letter-spacing:.06em;animation:late 1s infinite}
+@keyframes late{50%{opacity:.55}}
+.ap-cierra{font-size:11px;font-weight:700;color:#c0392b;margin:2px 0 8px}
+.pc{background:#fff;border:1px solid #c8d8c0;border-radius:10px;padding:8px 6px;margin-bottom:7px;display:grid;grid-template-columns:1fr 28px 8px 28px 1fr;align-items:center;gap:4px}
+.pc .eq{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-weight:700;font-size:10.5px;line-height:1.1}
+.pc b{text-align:center;color:#4d6238}
+.gol{height:30px;border:2px solid #c8d8c0;border-radius:7px;display:grid;place-items:center;font:700 18px Barlow;background:#f5f8f5}
+.pc.main{border-color:var(--ac);box-shadow:0 0 0 2px rgba(26,122,60,.15)}
+.pc.main .gol{border-color:var(--ac);background:#fff}
+.gol.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.35)}}
+.esc{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 9px Barlow;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.ap-btn{width:100%;margin-top:4px;background:var(--ac);color:#fff;font:700 13px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;border-radius:9px;padding:9px;transition:transform .15s,background .2s}
+.ap-btn.apreta{transform:scale(.94);background:#0a3d1a}
+.ap-btn.sec{background:#eaf0ea;color:#1a7a3c}
+.ap-toast{position:absolute;left:14px;right:14px;bottom:18px;background:#1a2510;color:#fff;border-radius:10px;padding:10px;font-weight:700;text-align:center;opacity:0;transform:translateY(10px);transition:.3s}
+.ap-toast.ver{opacity:1;transform:none}
+.tb{position:relative;height:230px;margin-top:8px}
+.tf{position:absolute;left:0;right:0;height:40px;background:#fff;border:1px solid #c8d8c0;border-radius:10px;display:flex;align-items:center;gap:7px;padding:0 9px;transition:top .9s cubic-bezier(.5,0,.3,1.2),background .4s,border-color .4s}
+.tf .ps{width:20px;height:20px;border-radius:50%;background:#eaf0ea;display:grid;place-items:center;font-weight:700;font-size:11px}
+.tf:first-child .ps,.tf.uno .ps{background:var(--oro);color:#fff}
+.tf .cf{width:28px;height:28px;border-radius:50%;overflow:hidden}
+.tf .cf svg{width:100%;height:100%;display:block}
+.tf .nm{flex:1;font-weight:700;font-size:13px}
+.tf .pt{font:700 18px "Barlow Condensed";color:#1a7a3c}
+.tf.sube{background:#fff6dc;border-color:var(--oro);z-index:2;box-shadow:0 4px 12px rgba(232,160,0,.35)}
+.ap-nota{font-size:10.5px;color:#4d6238;text-align:center;margin-top:6px}
+.card{background:#fff;border:1px solid #c8d8c0;border-radius:10px;padding:9px;margin-bottom:8px}
+.card .lbl{font-size:10px;font-weight:700;color:#4d6238;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.inp{border:2px solid var(--ac);border-radius:7px;padding:5px 8px;font-weight:700;font-size:14px;min-height:30px}
+.inp .cur{font-style:normal;animation:late .8s infinite;color:var(--ac)}
+.inv{opacity:0;transform:translateY(8px);transition:.35s}
+.inv.ver{opacity:1;transform:none}
+.inv .link{background:#eaf0ea;border-radius:7px;padding:6px 8px;font-weight:700;color:#1a5c9a;font-size:11.5px}
+.mb{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #c8d8c0;border-radius:10px;padding:4px 8px;margin-bottom:5px;animation:entra .3s ease-out;font-size:12px}
+.mb span:first-child{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:none}
+.mb svg{width:100%;height:100%;display:block}
+.fin{background:linear-gradient(135deg,#0a3d1a,#1a7a3c);color:#fff;border-radius:12px;padding:10px;text-align:center;margin-bottom:8px}
+.fin small{display:inline-block;background:#c0392b;border-radius:99px;padding:0 8px;font-weight:700;font-size:10px;letter-spacing:.08em}
+.fin .mr{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.fin .mr .eq{display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:700;width:70px;line-height:1.1;gap:2px}
+.fin .mr b{font:34px/1 "Bebas Neue";letter-spacing:2px}
+.pr-f{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #c8d8c0;border-radius:10px;padding:4px 8px;margin-bottom:5px;opacity:0;transform:translateX(-10px);transition:.3s}
+.pr-f.ver{opacity:1;transform:none}
+.pr-f .cf{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:none}
+.pr-f .cf svg{width:100%;height:100%;display:block}
+.pr-f .nm{flex:1;font-weight:700}
+.pr-f .pg{font:700 14px "Barlow Condensed";color:#4d6238;width:30px;text-align:center}
+.chip{font:700 10px "Barlow Condensed";letter-spacing:.05em;border-radius:99px;padding:2px 7px;background:#eaf0ea;color:#4d6238;white-space:nowrap}
+.chip.oro{background:var(--oro);color:#fff}
+.chip.verde{background:#1a7a3c;color:#fff}
+.pr-f.brilla{border-color:var(--oro);background:#fff6dc;animation:brilla 1s 2}
+@keyframes brilla{50%{box-shadow:0 0 0 4px rgba(232,160,0,.4)}}
+.lock{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#2a7a46,#0a2215 70%);color:#fff;text-align:center;padding-top:60px}
+.lock .hora{font:300 64px/1 Barlow;letter-spacing:-1px}
+.lock .dia{font-size:14px;opacity:.85;margin-top:4px}
+.lock .noti{margin:40px 10px 0;background:rgba(255,255,255,.92);color:#1b1f1a;border-radius:16px;padding:10px;display:flex;gap:9px;text-align:left;opacity:0;transform:translateY(-30px);transition:.4s cubic-bezier(.2,1.3,.4,1)}
+.lock .noti.ver{opacity:1;transform:none}
+.lock .noti .ic{width:34px;height:34px;border-radius:9px;background:#0a3d1a;display:grid;place-items:center;font-size:19px;flex:none}
+.lock .noti b{font-size:10px;letter-spacing:.06em;color:#4d6238}
+.lock .noti p{margin:2px 0 0;font-weight:600;font-size:13px}
+.fx{position:absolute;inset:0;background:linear-gradient(#0a3d1a,#0f5a2a);color:#fff;padding:26px 12px 10px;text-align:center}
+.fx-t{font:44px/1 "Bebas Neue";letter-spacing:3px}
+.fx-s{font:700 13px "Barlow Condensed";letter-spacing:.2em;color:var(--oro);margin-bottom:10px}
+.fx-p{display:grid;grid-template-columns:38px 22px 1fr 16px 1fr 22px;align-items:center;gap:4px;background:rgba(255,255,255,.1);border-radius:8px;padding:5px;margin-bottom:5px;font-size:10px;font-weight:700;line-height:1.1;opacity:0;transform:translateX(20px);transition:.3s}
+.fx-p.ver{opacity:1;transform:none}
+.fx-p .d{color:var(--oro);font-size:9.5px}
+.fx-p .n{text-align:left}.fx-p .n.v{text-align:right}
+.fx-p .esc{width:22px;height:22px;font-size:8px}
+.fx-pie{margin-top:10px;font-weight:700;font-size:12px}
+.fx-link{display:inline-block;margin-top:4px;background:#fff;color:#0a3d1a;border-radius:99px;padding:3px 10px;font-weight:700;font-size:11px}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="panel">
     <h1>Animar a los personajes</h1>
-    <p class="ayuda">Escribí el guion, tocá ▶ y los personajes lo actúan. Para el reel: pantalla completa y grabás la pantalla del celular, o usá ⏺ Grabar video desde la compu.</p>
+    <p class="ayuda">Escribí el guion, tocá ▶ y los personajes lo actúan: gesticulan, parpadean, se mueven y muestran la página en el celular.</p>
 
     <h2>Formato</h2>
     <div class="modo"><button data-modo="escena" class="on">🎬 Escena</button><button data-modo="chat">💬 Chat del grupo</button></div>
 
     <label for="guion">Guion (una línea por mensaje)</label>
     <textarea id="guion" spellcheck="true"></textarea>
-    <div class="ayuda" style="margin-top:6px">
-      <code>Tía: texto</code> habla un personaje (Profe, Tía, Fanático, Colgado, Gonza, o sus nombres: Osvaldo, Marta, Cacho, Nico).<br>
-      <code>Aviso: texto</code> notificación de Señal de Gol en el celular. <code>Narrador: texto</code> un cartel grande.<br>
-      <code>Título: texto</code> arriba de todo en la escena, o el nombre del grupo en el chat. <code>Pausa: 2</code> espera 2 segundos.
-    </div>
-    <label>Ejemplos del calendario</label>
+    <details class="ayuda" open>
+      <summary>Cómo se escribe</summary>
+      <ul>
+        <li><code>Marta: texto</code> habla un personaje: Osvaldo (Profe), Marta (Tía), Cacho, Nico o Gonza.</li>
+        <li><code>Cacho (festeja): texto</code> habla con un gesto. Sin texto, solo hace el gesto: <code>Nico (duerme):</code> (se queda así hasta que vuelve a hablar). <code>Todos (festeja):</code> lo hacen todos.</li>
+        <li>Gestos: festeja, grita, enojado, triste, sorpresa, risa, niega, asiente, piensa, señala, saluda, celular, baila, duerme.</li>
+        <li><code>Pantalla: tabla Marta</code> aparece el celular con la página. Pantallas: <code>tabla Nombre</code> (sube a la punta), <code>pronostico Atlético Fernet 2-1 Sportivo Mate</code>, <code>puntos Nombre</code> (el que la clavó), <code>grupo Nombre del grupo</code>, <code>aviso texto</code>, <code>fixture</code>. <code>Pantalla: no</code> la saca.</li>
+        <li><code>Aviso: texto</code> notificación arriba. <code>Narrador: texto</code> cartel grande. <code>Título: texto</code> arriba (en el chat, el nombre del grupo). <code>Pausa: 2</code> espera 2 segundos.</li>
+      </ul>
+    </details>
+    <label>Guiones de ejemplo</label>
     <div class="ejemplos" id="ejemplos"></div>
 
-    <h2>Voz</h2>
-    <div class="fila">
-      <select id="voz" aria-label="Voz"></select>
-      <label style="flex:none;display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="convoz" checked> Con voz</label>
-    </div>
-    <div class="ayuda" id="vozinfo"></div>
-    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="concierre" checked> Cerrar con el cartel de Señal de Gol</label>
+    <h2>Voces</h2>
+    <div id="vozestado" class="vozok mal">Buscando las voces…</div>
+    <div id="vozconfig"></div>
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="convoz" checked> Con voz</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-top:0"><input type="checkbox" id="concierre" checked> Cerrar con el cartel de Señal de Gol</label>
 
     <div class="fila" style="margin-top:12px">
       <button id="play">▶ Reproducir</button>
@@ -127,7 +238,7 @@ button:disabled{opacity:.5;cursor:default}
       <button id="rec" class="rojo">⏺ Grabar video</button>
     </div>
     <div class="estado" id="estado"></div>
-    <p class="ayuda">⏺ Grabar video (en Chrome de la compu): elegí <b>esta pestaña</b> y prendé <b>"Compartir audio de la pestaña"</b>. Al terminar se baja un video .webm; CapCut lo abre y lo exporta en MP4. Si la voz no queda grabada, el video sale igual y la voz se le pone en CapCut con "Texto a voz".</p>
+    <p class="ayuda">⏺ Grabar video: Chrome te pide qué compartir; elegí <b>esta pestaña</b>. Se graba solo el video vertical, con las voces, y se baja un .webm que CapCut abre y exporta en MP4.</p>
   </div>
 
   <div class="lado"><div id="marco"><div id="escenario"></div></div></div>
@@ -135,10 +246,11 @@ button:disabled{opacity:.5;cursor:default}
 
 <script>
 {
-// Dibujos copiados de personajes.html, con la boca en dos versiones (b0 cerrada, b1 abierta).
+// ═════════════ Dibujos articulados (mismas formas que personajes.html, separadas en partes) ═════════════
 const D='#1d1b1a';
 const sombra='<ellipse cx="100" cy="290" rx="52" ry="7" fill="#000" opacity=".28"/>';
-const piernas=(c,z)=>`<rect x="80" y="205" width="17" height="78" rx="8" fill="${c}"/><rect x="103" y="205" width="17" height="78" rx="8" fill="${c}"/><ellipse cx="86" cy="284" rx="15" ry="7" fill="${z}"/><ellipse cx="114" cy="284" rx="15" ry="7" fill="${z}"/>`;
+const pierna=(x,c,z,dx)=>`<rect x="${x}" y="205" width="17" height="78" rx="8" fill="${c}"/><ellipse cx="${x+dx}" cy="284" rx="15" ry="7" fill="${z}"/>`;
+const piernas=(c,z)=>({pi:[pierna(80,c,z,6),[88,210]],pd:[pierna(103,c,z,11),[111,210]]});
 const torso=(c,k,x=62,w=76,r=28)=>`<clipPath id="t${k}"><rect x="${x}" y="128" width="${w}" height="94" rx="${r}"/></clipPath><rect x="${x}" y="128" width="${w}" height="94" rx="${r}" fill="${c}"/><rect x="104" y="120" width="60" height="110" fill="#000" opacity=".12" clip-path="url(#t${k})"/>`;
 const cuello=s=>`<rect x="91" y="116" width="18" height="18" rx="6" fill="${s}"/><rect x="91" y="116" width="18" height="18" rx="6" fill="#000" opacity=".12"/>`;
 const cabeza=s=>`<circle cx="62" cy="92" r="7" fill="${s}"/><circle cx="138" cy="92" r="7" fill="${s}"/><circle cx="100" cy="88" r="38" fill="${s}"/><path d="M100 50a38 38 0 0 1 0 76a26 38 0 0 0 0-76z" fill="#000" opacity=".07"/>`;
@@ -146,299 +258,617 @@ const ojos=(y=90)=>`<circle cx="87" cy="${y}" r="4.3" fill="${D}"/><circle cx="1
 const brazo=(d,c,w=17)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
 const mano=(x,y,s,r=8)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${s}"/>`;
 
-const DIB={
- profe(k){const s='#f0c29a',c='#2f6fb5';return sombra+piernas('#3a3f4b','#2a1f1a')+torso(c,k)+cuello(s)
-  +'<path d="M88 128l12 14 12-14z" fill="#fff"/>'
-  +brazo('M70 142L56 198',c)+mano(56,202,s)
-  +brazo('M130 142L148 176L130 186',c)
-  +'<g transform="rotate(-8 138 182)"><rect x="112" y="150" width="50" height="62" rx="5" fill="#8a5a3b"/><rect x="117" y="157" width="40" height="50" rx="2" fill="#fbf7ec"/><rect x="128" y="146" width="18" height="9" rx="3" fill="#b9b9b9"/><polyline points="121,174 130,167 139,171 152,160" stroke="#2f6fb5" stroke-width="2.5" fill="none"/><rect x="122" y="190" width="7" height="13" fill="#2f6fb5"/><rect x="132" y="184" width="7" height="19" fill="#2f6fb5"/><rect x="142" y="178" width="7" height="25" fill="#c8371e"/></g>'
-  +mano(128,187,s)+cabeza(s)
-  +'<path d="M63 78q-7 16 2 32q7-4 8-15z" fill="#d2d2d2"/><path d="M137 78q7 16-2 32q-7-4-8-15z" fill="#d2d2d2"/><ellipse cx="90" cy="62" rx="11" ry="5" fill="#fff" opacity=".35"/>'
-  +'<path d="M77 75q10-5 19 0M104 75q10-5 19 0" stroke="#9a9a9a" stroke-width="3" fill="none" stroke-linecap="round"/>'
-  +ojos()+'<g fill="#fff" fill-opacity=".18" stroke="#1f1f1f" stroke-width="3"><circle cx="87" cy="90" r="11"/><circle cx="113" cy="90" r="11"/></g><path d="M98 90h4" stroke="#1f1f1f" stroke-width="3"/>'
-  +'<g class="b0"><path d="M93 114q7 2.5 14 0" stroke="#7a3b2e" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g class="b1"><ellipse cx="100" cy="114" rx="7" ry="5.5" fill="#5a1e1e"/></g><path d="M85 106q15-9 30 0q-15 7-30 0z" fill="#c4c4c4"/>';},
- tia(k){const s='#f3c6a5',c='#c2185b';return sombra
-  +'<rect x="84" y="228" width="12" height="56" rx="6" fill="'+s+'"/><rect x="104" y="228" width="12" height="56" rx="6" fill="'+s+'"/><ellipse cx="88" cy="285" rx="13" ry="6" fill="#6a1b3a"/><ellipse cx="112" cy="285" rx="13" ry="6" fill="#6a1b3a"/>'
-  +`<clipPath id="t${k}"><path d="M66 130Q100 118 134 130L148 236Q100 246 52 236Z"/></clipPath><path d="M66 130Q100 118 134 130L148 236Q100 246 52 236Z" fill="${c}"/><rect x="104" y="110" width="60" height="140" fill="#000" opacity=".12" clip-path="url(#t${k})"/>`
-  +cuello(s)+[86,93,100,107,114].map(x=>`<circle cx="${x}" cy="${x===100?134:132}" r="2.8" fill="#fff"/>`).join('')
-  +brazo('M72 140L58 190',c,15)+'<path d="M47 198q11-18 22 0" stroke="#5b3a29" stroke-width="3" fill="none"/><rect x="43" y="197" width="30" height="23" rx="5" fill="#7b4a32"/>'+mano(58,194,s)
-  +brazo('M128 140L150 114L150 98',c,15)
-  +'<rect x="137" y="56" width="27" height="45" rx="5" fill="#222"/><rect x="140" y="60" width="21" height="35" rx="2" fill="#ffd76a"/><text x="150.5" y="84" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="16" fill="#1d1d1d">1°</text>'
-  +mano(150,99,s)+cabeza(s)
-  +'<g fill="#a58bc4">'+[[70,68,16],[84,55,17],[100,50,18],[116,55,17],[130,68,16],[63,84,10],[137,84,10]].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}"/>`).join('')+'</g><g fill="#fff" opacity=".18"><circle cx="92" cy="46" r="6"/><circle cx="76" cy="60" r="5"/></g>'
-  +'<circle cx="63" cy="104" r="4" fill="#e0a21e"/><circle cx="137" cy="104" r="4" fill="#e0a21e"/>'
-  +'<ellipse cx="79" cy="102" rx="6.5" ry="4" fill="#f28b9b" opacity=".75"/><ellipse cx="121" cy="102" rx="6.5" ry="4" fill="#f28b9b" opacity=".75"/>'
-  +`<path d="M81 92q6-6 12 0M107 92q6-6 12 0" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`
-  +'<g class="b0"><path d="M89 107q11 7 22 0" stroke="#8c2f39" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="b1"><path d="M88 105q12 18 24 0z" fill="#8c2f39"/></g>';},
- fana(k){const s='#e3a77f',o='#ef7d1f',b='#1f1f1f';return sombra+piernas('#2f4a7a','#f2f2f2')
-  +`<clipPath id="t${k}"><rect x="56" y="128" width="88" height="96" rx="34"/></clipPath><rect x="56" y="128" width="88" height="96" rx="34" fill="${o}"/><g clip-path="url(#t${k})">${[67,89,111,133].map(x=>`<rect x="${x}" y="120" width="11" height="110" fill="${b}"/>`).join('')}<rect x="104" y="120" width="60" height="110" fill="#000" opacity=".12"/></g>`
-  +cuello(s)
-  +brazo('M64 142L44 112L40 88',o)+mano(40,82,s,10)+brazo('M136 142L156 112L160 88',o)+mano(160,82,s,10)
-  +`<rect x="72" y="121" width="56" height="13" rx="6" fill="${o}"/><rect x="86" y="121" width="7" height="13" fill="${b}"/><rect x="107" y="121" width="7" height="13" fill="${b}"/><rect x="111" y="128" width="13" height="42" rx="3" fill="${o}"/><rect x="111" y="142" width="13" height="6" fill="${b}"/><rect x="111" y="156" width="13" height="6" fill="${b}"/>`
-  +cabeza(s)+'<path d="M63 80q37-48 74 0q-8-12-37-14q-29 2-37 14z" fill="#2b2018"/>'
-  +`<path d="M78 77l16 6M122 77l-16 6" stroke="${D}" stroke-width="4" stroke-linecap="round"/>`+ojos(91)
-  +`<rect x="72" y="98" width="5" height="13" rx="1" fill="${o}"/><rect x="78" y="98" width="5" height="13" rx="1" fill="${b}"/><rect x="117" y="98" width="5" height="13" rx="1" fill="${b}"/><rect x="123" y="98" width="5" height="13" rx="1" fill="${o}"/>`
-  +'<g class="b0"><ellipse cx="100" cy="111" rx="9" ry="3.5" fill="#5a1e1e"/></g><g class="b1"><ellipse cx="100" cy="111" rx="11" ry="9.5" fill="#5a1e1e"/><ellipse cx="100" cy="116" rx="7" ry="3.5" fill="#e46b6b"/></g>';},
- colgado(k){const s='#edc09a',c='#5f7466';return sombra+piernas('#34507e','#e9e9e9')+torso(c,k)
-  +'<path d="M56 112Q56 50 100 48Q144 50 144 112Z" fill="#4c5e52"/>'+cuello(s)
-  +'<path d="M92 134l-2 28M108 134l2 28" stroke="#e2e2e2" stroke-width="2.5" stroke-linecap="round"/><rect x="76" y="186" width="48" height="18" rx="8" fill="#000" opacity=".12"/>'
-  +brazo('M68 142L60 198',c)+mano(60,202,s)
-  +brazo('M132 142L146 178L132 184',c)
-  +'<rect x="118" y="146" width="25" height="41" rx="4" fill="#1d1d1d"/><rect x="121" y="150" width="19" height="33" rx="2" fill="#fdecea"/><circle cx="130.5" cy="164" r="7" stroke="#d93025" stroke-width="2.2" fill="none"/><path d="M130.5 160v4l3 2" stroke="#d93025" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="148" cy="143" r="11" fill="#d93025"/><text x="148" y="147" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="12" fill="#fff">1 h</text>'
-  +mano(131,186,s)
-  +'<path d="M74 124q26 18 52 0" stroke="#222" stroke-width="5" fill="none"/><circle cx="72" cy="124" r="8" fill="#222"/><circle cx="128" cy="124" r="8" fill="#222"/>'
-  +cabeza(s)+'<path d="M61 84l5-24 9 12 5-21 11 14 8-18 8 17 10-13 5 20 7-3-2 17q-34-15-66-1z" fill="#3b2a20"/>'
-  +`<path d="M81 92q6 3.5 12 0M107 92q6 3.5 12 0" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M82 98q5 2 10 0M108 98q5 2 10 0" stroke="#c98f6b" stroke-width="2" fill="none" stroke-linecap="round"/>`
-  +'<g class="b0"><path d="M97 111h10" stroke="#6b2a22" stroke-width="3" stroke-linecap="round"/></g><g class="b1"><ellipse cx="102" cy="112" rx="5.5" ry="5" fill="#6b2a22"/></g>';},
- yolodije(k){const s='#d9a07a',c='#f2c230';return sombra+piernas('#c9b38a','#5b3a29')+torso(c,k)+cuello(s)
-  +`<path d="M89 128l11 17 11-17z" fill="${s}"/><path d="M86 128l14 17-8 4zM114 128l-14 17 8 4z" fill="#d9a91f"/>`
-  +brazo('M132 142L166 136',c)+mano(168,136,s)+'<rect x="172" y="132" width="13" height="5.5" rx="2.7" fill="'+s+'"/>'
-  +brazo('M68 142L50 132L50 112',c)
-  +'<rect x="36" y="68" width="27" height="43" rx="5" fill="#222"/><rect x="39" y="72" width="21" height="34" rx="2" fill="#e8f5e9"/><path d="M43 90l5 5 9-11" stroke="#1e8e3e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-  +mano(50,110,s)+cabeza(s)
-  +'<path d="M61 86q-3-36 35-42q31-4 43 18q4 11 0 24q-6-19-39-17q-27 2-39 17z" fill="#1e1a17"/>'
-  +'<rect x="75" y="56" width="21" height="11" rx="4" fill="#111"/><rect x="104" y="56" width="21" height="11" rx="4" fill="#111"/><path d="M96 60h8" stroke="#111" stroke-width="3"/><rect x="78" y="58" width="6" height="3" rx="1.5" fill="#fff" opacity=".4"/>'
-  +`<path d="M79 80q8-4 15 0M106 73q8-6 16-2" stroke="${D}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
-  +`<circle cx="87" cy="90" r="4.3" fill="${D}"/><path d="M108 90q5-3 10 0" stroke="${D}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
-  +'<ellipse cx="100" cy="113" rx="24" ry="12" fill="#000" opacity=".08"/><g class="b0"><path d="M89 108q12 8 23-5" stroke="#5a2b20" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="b1"><ellipse cx="101" cy="108" rx="9" ry="6.5" fill="#5a2b20"/></g>';}
+// Cada personaje: piernas, cuerpo, brazo izquierdo/derecho (con hombro h, mano m y lo que sostiene), cabeza por capas.
+// reposo: ángulo del brazo cuando está quieto (si no, queda como en el dibujo). ey: altura de los ojos.
+const RIG={
+ profe(k){const s='#f0c29a',c='#2f6fb5';return{...piernas('#3a3f4b','#2a1f1a'),
+  cu:torso(c,k)+cuello(s)+'<path d="M88 128l12 14 12-14z" fill="#fff"/>',
+  bi:{arm:brazo('M70 142L56 198',c),mano:mano(56,202,s),h:[70,142],m:[56,202]},
+  bd:{arm:brazo('M130 142L148 176L130 186',c),prop:'<g transform="rotate(-8 138 182)"><rect x="112" y="150" width="50" height="62" rx="5" fill="#8a5a3b"/><rect x="117" y="157" width="40" height="50" rx="2" fill="#fbf7ec"/><rect x="128" y="146" width="18" height="9" rx="3" fill="#b9b9b9"/><polyline points="121,174 130,167 139,171 152,160" stroke="#2f6fb5" stroke-width="2.5" fill="none"/><rect x="122" y="190" width="7" height="13" fill="#2f6fb5"/><rect x="132" y="184" width="7" height="19" fill="#2f6fb5"/><rect x="142" y="178" width="7" height="25" fill="#c8371e"/></g>',mano:mano(128,187,s),h:[130,142],m:[128,187]},
+  ca:{base:cabeza(s)+'<path d="M63 78q-7 16 2 32q7-4 8-15z" fill="#d2d2d2"/><path d="M137 78q7 16-2 32q-7-4-8-15z" fill="#d2d2d2"/><ellipse cx="90" cy="62" rx="11" ry="5" fill="#fff" opacity=".35"/>',
+   ce:'<path d="M77 75q10-5 19 0M104 75q10-5 19 0" stroke="#9a9a9a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+   oj:ojos(),ey:90,
+   medio:'<g fill="#fff" fill-opacity=".18" stroke="#1f1f1f" stroke-width="3"><circle cx="87" cy="90" r="11"/><circle cx="113" cy="90" r="11"/></g><path d="M98 90h4" stroke="#1f1f1f" stroke-width="3"/>',
+   b0:'<path d="M93 114q7 2.5 14 0" stroke="#7a3b2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+   b1:'<ellipse cx="100" cy="114" rx="7" ry="5.5" fill="#5a1e1e"/>',
+   arriba:'<path d="M85 106q15-9 30 0q-15 7-30 0z" fill="#c4c4c4"/>'}};},
+ tia(k){const s='#f3c6a5',c='#c2185b';return{
+  pi:[`<rect x="84" y="228" width="12" height="56" rx="6" fill="${s}"/><ellipse cx="88" cy="285" rx="13" ry="6" fill="#6a1b3a"/>`,[90,230]],
+  pd:[`<rect x="104" y="228" width="12" height="56" rx="6" fill="${s}"/><ellipse cx="112" cy="285" rx="13" ry="6" fill="#6a1b3a"/>`,[110,230]],
+  cu:`<clipPath id="t${k}"><path d="M66 130Q100 118 134 130L148 236Q100 246 52 236Z"/></clipPath><path d="M66 130Q100 118 134 130L148 236Q100 246 52 236Z" fill="${c}"/><rect x="104" y="110" width="60" height="140" fill="#000" opacity=".12" clip-path="url(#t${k})"/>`
+   +cuello(s)+[86,93,100,107,114].map(x=>`<circle cx="${x}" cy="${x===100?134:132}" r="2.8" fill="#fff"/>`).join(''),
+  bi:{arm:brazo('M72 140L58 190',c,15),prop:'<path d="M47 198q11-18 22 0" stroke="#5b3a29" stroke-width="3" fill="none"/><rect x="43" y="197" width="30" height="23" rx="5" fill="#7b4a32"/>',mano:mano(58,194,s),h:[72,140],m:[58,194]},
+  bd:{arm:brazo('M128 140L150 114L150 98',c,15),prop:'<rect x="137" y="56" width="27" height="45" rx="5" fill="#222"/><rect x="140" y="60" width="21" height="35" rx="2" fill="#ffd76a"/><text x="150.5" y="84" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="16" fill="#1d1d1d">1°</text>',mano:mano(150,99,s),h:[128,140],m:[150,99]},
+  reposo:{d:-35},
+  ca:{base:cabeza(s)+'<g fill="#a58bc4">'+[[70,68,16],[84,55,17],[100,50,18],[116,55,17],[130,68,16],[63,84,10],[137,84,10]].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}"/>`).join('')+'</g><g fill="#fff" opacity=".18"><circle cx="92" cy="46" r="6"/><circle cx="76" cy="60" r="5"/></g>'
+    +'<circle cx="63" cy="104" r="4" fill="#e0a21e"/><circle cx="137" cy="104" r="4" fill="#e0a21e"/><ellipse cx="79" cy="102" rx="6.5" ry="4" fill="#f28b9b" opacity=".75"/><ellipse cx="121" cy="102" rx="6.5" ry="4" fill="#f28b9b" opacity=".75"/>',
+   oj:`<path d="M81 92q6-6 12 0M107 92q6-6 12 0" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`,ey:90,
+   b0:'<path d="M89 107q11 7 22 0" stroke="#8c2f39" stroke-width="3" fill="none" stroke-linecap="round"/>',
+   b1:'<path d="M88 105q12 18 24 0z" fill="#8c2f39"/>'}};},
+ fana(k){const s='#e3a77f',o='#ef7d1f',b='#1f1f1f';return{...piernas('#2f4a7a','#f2f2f2'),
+  cu:`<clipPath id="t${k}"><rect x="56" y="128" width="88" height="96" rx="34"/></clipPath><rect x="56" y="128" width="88" height="96" rx="34" fill="${o}"/><g clip-path="url(#t${k})">${[67,89,111,133].map(x=>`<rect x="${x}" y="120" width="11" height="110" fill="${b}"/>`).join('')}<rect x="104" y="120" width="60" height="110" fill="#000" opacity=".12"/></g>`+cuello(s),
+  bi:{arm:brazo('M64 142L44 112L40 88',o),mano:mano(40,82,s,10),h:[64,142],m:[40,82]},
+  bd:{arm:brazo('M136 142L156 112L160 88',o),mano:mano(160,82,s,10),h:[136,142],m:[160,82]},
+  reposo:{i:112,d:68},
+  fr:`<rect x="72" y="121" width="56" height="13" rx="6" fill="${o}"/><rect x="86" y="121" width="7" height="13" fill="${b}"/><rect x="107" y="121" width="7" height="13" fill="${b}"/><rect x="111" y="128" width="13" height="42" rx="3" fill="${o}"/><rect x="111" y="142" width="13" height="6" fill="${b}"/><rect x="111" y="156" width="13" height="6" fill="${b}"/>`,
+  ca:{base:cabeza(s)+'<path d="M63 80q37-48 74 0q-8-12-37-14q-29 2-37 14z" fill="#2b2018"/>',
+   ce:`<path d="M78 77l16 6M122 77l-16 6" stroke="${D}" stroke-width="4" stroke-linecap="round"/>`,
+   oj:ojos(91),ey:91,
+   medio:`<rect x="72" y="98" width="5" height="13" rx="1" fill="${o}"/><rect x="78" y="98" width="5" height="13" rx="1" fill="${b}"/><rect x="117" y="98" width="5" height="13" rx="1" fill="${b}"/><rect x="123" y="98" width="5" height="13" rx="1" fill="${o}"/>`,
+   b0:'<ellipse cx="100" cy="111" rx="9" ry="3.5" fill="#5a1e1e"/>',
+   b1:'<ellipse cx="100" cy="111" rx="11" ry="9.5" fill="#5a1e1e"/><ellipse cx="100" cy="116" rx="7" ry="3.5" fill="#e46b6b"/>'}};},
+ colgado(k){const s='#edc09a',c='#5f7466';return{...piernas('#34507e','#e9e9e9'),
+  cu:torso(c,k)+'<path d="M56 112Q56 50 100 48Q144 50 144 112Z" fill="#4c5e52"/>'+cuello(s)+'<path d="M92 134l-2 28M108 134l2 28" stroke="#e2e2e2" stroke-width="2.5" stroke-linecap="round"/><rect x="76" y="186" width="48" height="18" rx="8" fill="#000" opacity=".12"/>',
+  bi:{arm:brazo('M68 142L60 198',c),mano:mano(60,202,s),h:[68,142],m:[60,202]},
+  bd:{arm:brazo('M132 142L146 178L132 184',c),prop:'<rect x="118" y="146" width="25" height="41" rx="4" fill="#1d1d1d"/><rect x="121" y="150" width="19" height="33" rx="2" fill="#fdecea"/><circle cx="130.5" cy="164" r="7" stroke="#d93025" stroke-width="2.2" fill="none"/><path d="M130.5 160v4l3 2" stroke="#d93025" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="148" cy="143" r="11" fill="#d93025"/><text x="148" y="147" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="12" fill="#fff">1 h</text>',mano:mano(131,186,s),h:[132,142],m:[131,186]},
+  fr:'<path d="M74 124q26 18 52 0" stroke="#222" stroke-width="5" fill="none"/><circle cx="72" cy="124" r="8" fill="#222"/><circle cx="128" cy="124" r="8" fill="#222"/>',
+  ca:{base:cabeza(s)+'<path d="M61 84l5-24 9 12 5-21 11 14 8-18 8 17 10-13 5 20 7-3-2 17q-34-15-66-1z" fill="#3b2a20"/>',
+   oj:`<path d="M81 92q6 3.5 12 0M107 92q6 3.5 12 0" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`,ey:93,
+   medio:'<path d="M82 98q5 2 10 0M108 98q5 2 10 0" stroke="#c98f6b" stroke-width="2" fill="none" stroke-linecap="round"/>',
+   b0:'<path d="M97 111h10" stroke="#6b2a22" stroke-width="3" stroke-linecap="round"/>',
+   b1:'<ellipse cx="102" cy="112" rx="5.5" ry="5" fill="#6b2a22"/>'}};},
+ yolodije(k){const s='#d9a07a',c='#f2c230';return{...piernas('#c9b38a','#5b3a29'),
+  cu:torso(c,k)+cuello(s)+`<path d="M89 128l11 17 11-17z" fill="${s}"/><path d="M86 128l14 17-8 4zM114 128l-14 17 8 4z" fill="#d9a91f"/>`,
+  bi:{arm:brazo('M68 142L50 132L50 112',c),prop:'<rect x="36" y="68" width="27" height="43" rx="5" fill="#222"/><rect x="39" y="72" width="21" height="34" rx="2" fill="#e8f5e9"/><path d="M43 90l5 5 9-11" stroke="#1e8e3e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',mano:mano(50,110,s),h:[68,142],m:[50,110]},
+  bd:{arm:brazo('M132 142L166 136',c),mano:mano(168,136,s)+`<rect x="172" y="132" width="13" height="5.5" rx="2.7" fill="${s}"/>`,h:[132,142],m:[168,136]},
+  reposo:{d:72},
+  ca:{base:cabeza(s)+'<path d="M61 86q-3-36 35-42q31-4 43 18q4 11 0 24q-6-19-39-17q-27 2-39 17z" fill="#1e1a17"/><rect x="75" y="56" width="21" height="11" rx="4" fill="#111"/><rect x="104" y="56" width="21" height="11" rx="4" fill="#111"/><path d="M96 60h8" stroke="#111" stroke-width="3"/><rect x="78" y="58" width="6" height="3" rx="1.5" fill="#fff" opacity=".4"/>',
+   ce:`<path d="M79 80q8-4 15 0M106 73q8-6 16-2" stroke="${D}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+   oj:`<circle cx="87" cy="90" r="4.3" fill="${D}"/><circle cx="88.4" cy="88.6" r="1.3" fill="#fff"/><path d="M108 90q5-3 10 0" stroke="${D}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,ey:90,
+   medio:'<ellipse cx="100" cy="113" rx="24" ry="12" fill="#000" opacity=".08"/>',
+   b0:'<path d="M89 108q12 8 23-5" stroke="#5a2b20" stroke-width="3" fill="none" stroke-linecap="round"/>',
+   b1:'<ellipse cx="101" cy="108" rx="9" ry="6.5" fill="#5a2b20"/>'}};}
 };
+let K=0;
+function dibujo(id,vb='0 0 200 300'){
+  const R=RIG[id](++K);
+  const br=(cl,b)=>`<g class="${cl}">${b.arm}<g class="pr">${b.prop||''}</g>${b.mano}</g>`;
+  const svg=`<svg viewBox="${vb}" overflow="visible" aria-hidden="true"><g class="so">${sombra}</g><g class="to">`
+   +`<g class="pi">${R.pi[0]}</g><g class="pd">${R.pd[0]}</g>${R.cu}${br('bi',R.bi)}${br('bd',R.bd)}${R.fr||''}`
+   +`<g class="ca">${R.ca.base}<g class="ce">${R.ca.ce||''}</g><g class="oj">${R.ca.oj}</g>${R.ca.medio||''}<g class="b0">${R.ca.b0}</g><g class="b1" style="display:none">${R.ca.b1}</g>${R.ca.arriba||''}`
+   +`<g class="zz" opacity="0"><text x="134" y="58" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="18" fill="#fff">z</text><text x="146" y="42" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="26" fill="#fff">Z</text></g></g></g></svg>`;
+  return {svg,R};
+}
+const cara=id=>dibujo(id,'52 40 96 96').svg;
 
-// ── Personajes: nombres que se aceptan en el guion y cómo suena cada uno ──
+// ═════════════ Personajes y nombres ═════════════
 const PJ={
- profe:{apodo:'El Profe',nombre:'Osvaldo',color:'#2f6fb5',alias:['profe','el profe','osvaldo'],pitch:.75,rate:.92},
- tia:{apodo:'La Tía',nombre:'Marta',color:'#c2185b',alias:['tia','tía','la tia','la tía','marta'],pitch:1.45,rate:1.02},
- fana:{apodo:'El Fanático',nombre:'Cacho',color:'#d9661a',alias:['fana','fanatico','fanático','el fanatico','el fanático','cacho'],pitch:.9,rate:1.18},
- colgado:{apodo:'El Colgado',nombre:'Nico',color:'#55695b',alias:['colgado','el colgado','nico'],pitch:1.05,rate:.86},
- yolodije:{apodo:'El "Yo lo dije"',nombre:'Gonza',color:'#c79a12',alias:['gonza','yolodije','yo lo dije','el yo lo dije','el "yo lo dije"'],pitch:1.0,rate:1.08}
+ profe:{nombre:'Osvaldo',color:'#2f6fb5',alias:['profe','el profe','osvaldo']},
+ tia:{nombre:'Marta',color:'#c2185b',alias:['tia','la tia','marta']},
+ fana:{nombre:'Cacho',color:'#d9661a',alias:['fana','fanatico','el fanatico','cacho']},
+ colgado:{nombre:'Nico',color:'#55695b',alias:['colgado','el colgado','nico','nicolas']},
+ yolodije:{nombre:'Gonza',color:'#c79a12',alias:['gonza','yolodije','yo lo dije','el yo lo dije','gonzalo']}
 };
 const ORDEN=['profe','tia','fana','colgado','yolodije'];
+const sinTilde=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 const porAlias={};ORDEN.forEach(id=>PJ[id].alias.forEach(a=>porAlias[a]=id));
+const idDe=t=>{const n=sinTilde(t||'');return porAlias[n]||ORDEN.find(id=>n.includes(sinTilde(PJ[id].nombre)))||null;};
 const LINK='senaldegol.netlify.app';
+const GESTOS={festeja:'festeja',festejo:'festeja',festejan:'festeja',grita:'grita',gritando:'grita',enojado:'enojado',enojada:'enojado',enojo:'enojado',triste:'triste',sorpresa:'sorpresa',sorprendido:'sorpresa',sorprendida:'sorpresa',risa:'risa',rie:'risa','se rie':'risa',riendo:'risa',niega:'niega',no:'niega',asiente:'asiente',si:'asiente',piensa:'piensa',pensando:'piensa',senala:'senala',saluda:'saluda',hola:'saluda',celular:'celular',muestra:'celular','muestra el celular':'celular',baila:'baila',bailan:'baila',duerme:'duerme',dormido:'duerme',dormida:'duerme'};
 
+// ═════════════ Guiones de ejemplo ═════════════
 const EJ={
- 'Nico: "¿Hoy cerraba?"':{modo:'escena',g:`Título: Todos tenemos un Nico
-Nico: Che, ¿hoy cerraba la fecha?
-Profe: Nicolás, la fecha cerró hace diez minutos.
-Nico: Me olvidé de nuevo... pero la próxima la rompo.
-Pausa: 1
-Narrador: La semana siguiente...
-Aviso: ⏰ La fecha cierra en 1 hora. ¡Cargá tus pronósticos!
-Nico: Activé los avisos. Ahora sí no se me pasa.
-Gonza: Increíble. Nico cargó a tiempo.`},
- 'Nochebuena en familia':{modo:'chat',g:`Título: La Familia 🎄
-Tía: ¡Feliz Nochebuena a todos! 🎄
-Tía: Les mando el link del prode que armé para la familia
-Aviso: Marta te invitó al grupo "La Familia" en Señal de Gol
-Cacho: Adentro. Mi equipo gana 3 a 0 todas
-Profe: Voy a necesitar una planilla para cada tío
-Nico: ¿Desde cuándo arranca?
-Tía: Desde la fecha 1, Nico. Te aviso yo 😘`},
- 'La Tía va primera':{modo:'escena',g:`Título: La tabla en vivo
-Tía: Puse uno a uno porque las dos camisetas eran lindas.
-Aviso: 📈 Subiste al 1° puesto de "Los del prode"
-Tía: ¡Voy primera y no sé ni quién juega!
-Profe: La estadística no se equivoca. Se equivocaron los jugadores.`},
- 'Salió el fixture':{modo:'escena',g:`Título: Salió el fixture del Apertura
-Cacho: Ya tengo los quince resultados.
-Profe: ¿Y cómo hiciste tan rápido?
-Cacho: Tres a cero, todos. Y no se habla más.
-Narrador: Armá tu grupo antes de la fecha 1`}
+ 'El último paga el asado':{modo:'escena',g:`Título: El último de la tabla pone el asado
+Gonza (señala): Muchachos, se acuerdan: el último de la tabla pone el asado.
+Osvaldo (piensa): Armé una planilla con cuarenta columnas. Es imposible que pierda.
+Marta: Yo puse dos a uno en todos. Es el día de mi cumpleaños.
+Pantalla: tabla Marta
+Marta (festeja): ¡Voy primera! ¿Y esto qué gana?
+Gonza (risa): Gana que no pone el asado, Marta.
+Osvaldo (triste): Según mis cálculos... el asado lo pongo yo.
+Cacho: Tranquilo, Osvaldo. Yo llevo el carbón y el fernet.`},
+ 'Nico y el aviso':{modo:'escena',g:`Título: Todos tenemos un Nico
+Nico (duerme):
+Osvaldo: Nicolás. Nicolás. La fecha cierra en una hora.
+Nico (sorpresa): ¿Cómo que cierra? Si recién era lunes.
+Gonza (risa): Es domingo, Nico. Ya jugaron tres partidos.
+Pantalla: aviso ⏰ Falta 1 hora para que cierre la Fecha 3. ¡Cargá tus pronósticos!
+Nico (celular): Para esto activé los avisos. Ahora no se me pasa más.
+Pantalla: pronostico Atlético Fernet 2-1 Sportivo Mate
+Nico (festeja): ¡Cargado! Y me sobraron cincuenta minutos.
+Marta: Ay, qué orgullo. Le voy a contar a tu mamá.`},
+ 'El método de la Tía':{modo:'escena',g:`Cacho: Marta, ¿cómo hacés para ir primera?
+Marta: Fácil, querido. Si la camiseta es linda, gana.
+Osvaldo (niega): Eso no tiene ningún fundamento estadístico.
+Marta: ¿Y vos en qué puesto vas, Osvaldo?
+Pantalla: tabla Marta
+Osvaldo (triste): Quinto.
+Marta (risa): Y bueno, querido. El fútbol es así.
+Gonza (señala): Osvaldo, pasame la planilla que la uso para el mate.`},
+ 'Yo lo dije':{modo:'escena',g:`Gonza: Atlético Fernet dos, Sportivo Mate uno. ¿Quién lo dijo?
+Cacho (enojado): Nadie lo dijo. Era imposible.
+Pantalla: puntos Gonza
+Gonza (celular): Yo lo dije. Resultado exacto. Tres puntos. Tengo captura.
+Osvaldo: La probabilidad era del cuatro por ciento.
+Gonza (baila): Y bueno, Osvaldo. Salió el cuatro por ciento.
+Pantalla: no
+Todos (niega):`},
+ 'La cábala de Cacho':{modo:'escena',g:`Título: Todos tenemos un Cacho
+Cacho (grita): Mi equipo gana tres a cero. Siempre.
+Osvaldo: Cacho, juegan contra el puntero. De visitante.
+Cacho (grita): ¡Tres a cero y no se habla más!
+Pantalla: pronostico Defensores del Choripán 3-0 Club Asado Juniors
+Marta (sorpresa): ¿Y si pierden?
+Cacho (enojado): Me pongo la misma media hasta que ganemos. No se lava.
+Marta (niega): Cacho, por favor.`},
+ 'Salió el fixture':{modo:'escena',g:`Narrador: Salió el fixture del Apertura...
+Pantalla: fixture
+Cacho (festeja): ¡Ya cargué todas las fechas!
+Osvaldo: Cacho, son las tres de la mañana.
+Cacho: Tres a cero. Todas. No había mucho que pensar.
+Pantalla: grupo Los del asado
+Gonza (señala): Armá tu grupo antes de la fecha uno. Después no llores.`},
+ 'Nochebuena en familia':{modo:'chat',g:`Título: Familia 🎄
+Marta: ¡Feliz Nochebuena, familia! 🎄
+Marta: Armé un prode para todos, así en la mesa hablamos de algo que no sea política
+Pantalla: grupo Familia
+Cacho: Adentro. El que sale último lava los platos
+Osvaldo: Acepto. Pero quiero ver la tabla en vivo
+Nico: ¿Hay que pagar algo?
+Marta: Nada, Nico. Es gratis. Lo único que pagás es el papelón si salís último 😘`},
+ 'Sin apuestas':{modo:'chat',g:`Título: Los del laburo ⚽
+Cacho: ¿Cuánto ponemos cada uno?
+Osvaldo: Nada. Es sin apuestas
+Cacho: ¿Y entonces para qué juego?
+Gonza: Por la gloria, Cacho. Y para cargarte el lunes en la oficina
+Marta: El último trae las facturas
+Cacho: Ah, eso sí me motiva 🥐
+Pantalla: tabla Cacho`}
 };
 
-// ── Guion ──
+// ═════════════ Guion ═════════════
 function leer(txt){
   const out=[];
   for(const crudo of txt.split('\n')){
     const l=crudo.trim();if(!l)continue;
-    const m=l.match(/^([^:]{1,24}):\s*(.*)$/);
+    const m=l.match(/^([^:()]{1,30}?)\s*(?:\(([^)]*)\))?\s*:\s*(.*)$/);
     if(!m){out.push({tipo:'narrador',texto:l});continue;}
-    const k=m[1].trim().toLowerCase(),t=m[2].trim().replace(/^"(.*)"$/,'$1');
+    const k=sinTilde(m[1]),t=m[3].trim().replace(/^"(.*)"$/,'$1'),gesto=m[2]?GESTOS[sinTilde(m[2])]||null:null;
+    if(m[2]&&!gesto)out.push({tipo:'aviso-error',texto:`gesto "${m[2]}"`});
     if(k==='aviso')out.push({tipo:'aviso',texto:t});
     else if(k==='narrador')out.push({tipo:'narrador',texto:t});
-    else if(k==='título'||k==='titulo')out.push({tipo:'titulo',texto:t});
+    else if(k==='titulo')out.push({tipo:'titulo',texto:t});
     else if(k==='pausa')out.push({tipo:'pausa',seg:Math.min(10,parseFloat(t.replace(',','.'))||1)});
-    else if(porAlias[k])out.push({tipo:'dice',id:porAlias[k],texto:t});
-    else out.push({tipo:'error',texto:l});
+    else if(k==='pantalla'){const [tp,...r]=t.split(/\s+/);out.push({tipo:'pantalla',pant:sinTilde(tp||''),arg:r.join(' ')});}
+    else if(k==='todos')out.push({tipo:'todos',gesto:gesto||'festeja'});
+    else if(porAlias[k])out.push({tipo:'dice',id:porAlias[k],texto:t,gesto});
+    else out.push({tipo:'error',texto:m[1]});
   }
   return out;
 }
 
-// ── Voz ──
-let voces=[],vozElegida=null;
-function cargarVoces(){
-  voces=(speechSynthesis.getVoices()||[]).filter(v=>/^es/i.test(v.lang));
-  const pref=v=>/es[-_]AR/i.test(v.lang)?0:/es[-_](419|US|MX)/i.test(v.lang)?1:/es[-_]ES/i.test(v.lang)?3:2;
-  voces.sort((a,b)=>pref(a)-pref(b)||(/google/i.test(b.name)-/google/i.test(a.name)));
-  const sel=document.getElementById('voz');
-  sel.innerHTML=voces.length?voces.map((v,i)=>`<option value="${i}">${v.name} (${v.lang})</option>`).join(''):'<option>Sin voces en español en este navegador</option>';
-  vozElegida=voces[0]||null;
-  document.getElementById('vozinfo').textContent=voces.length?'Cada personaje usa la misma voz con otro tono y velocidad.':'Este navegador no tiene voces en español: se ve igual, sin sonido (la voz se agrega en CapCut).';
-}
-if('speechSynthesis' in window){cargarVoces();speechSynthesis.onvoiceschanged=cargarVoces;}
-document.getElementById('voz').onchange=e=>{vozElegida=voces[+e.target.value]||null;};
+// ═════════════ Audio: Piper (servidor local) o voz del navegador ═════════════
+const VOZ_DEF={
+ tia:{voz:'es_AR-daniela-high',tono:0,vel:1},
+ profe:{voz:'es_MX-claude-high',tono:-2,vel:.9},
+ fana:{voz:'es_MX-ald-medium',tono:-1,vel:1.12},
+ colgado:{voz:'es_MX-claude-high',tono:2,vel:.88},
+ yolodije:{voz:'es_MX-ald-medium',tono:1,vel:1.08},
+ narrador:{voz:'es_AR-daniela-high',tono:0,vel:1}
+};
+let VOZ=JSON.parse(localStorage.getItem('sdg-voces')||'null')||structuredClone(VOZ_DEF);
+let piper=null; // lista de voces si el servidor anda
+let ctx=null,analizador=null,destino=null,fuente=null,nivel=0;
+const buffers=new Map();
+const paraVoz=t=>t.normalize('NFC').replace(/[\u{1F000}-\u{1FFFF}☀-➿️‍]/gu,'').replace(/(\d)\s*[-–]\s*(\d)/g,'$1 a $2')
+  .replace(/\b1°/g,'primer').replace(/\b2°/g,'segundo').replace(/\b3°/g,'tercer').replace(/@/g,'').replace(/\bvs\.?(?=\s)/gi,'contra').replace(/\.{3}/g,'…').replace(/\s+/g,' ').trim();
+const cfgDe=q=>VOZ[q]||VOZ.narrador;
+const claveDe=(texto,q)=>{const c=cfgDe(q);return [c.voz,c.tono,c.vel,paraVoz(texto)].join('|');};
 
-function decir(texto,pj){
-  return new Promise(ok=>{
-    const conVoz=document.getElementById('convoz').checked&&vozElegida&&'speechSynthesis' in window;
-    const dur=Math.max(1200,500+texto.length*62/(pj?.rate||1));
-    if(!conVoz){setTimeout(()=>ok(dur),dur);return;}
-    const u=new SpeechSynthesisUtterance(texto.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,''));
-    u.voice=vozElegida;u.lang=vozElegida.lang;u.pitch=pj?.pitch??1;u.rate=pj?.rate??1;
-    let listo=false;const fin=()=>{if(!listo){listo=true;ok(dur);}};
-    u.onend=fin;u.onerror=fin;
-    setTimeout(fin,dur*2.5+2000); // por si el navegador no avisa el final
+function audio(){
+  if(ctx)return ctx;
+  ctx=new AudioContext();analizador=ctx.createAnalyser();analizador.fftSize=1024;
+  destino=ctx.createMediaStreamDestination();analizador.connect(ctx.destination);analizador.connect(destino);
+  return ctx;
+}
+async function conocerServidor(){
+  const est=document.getElementById('vozestado');
+  try{
+    if(location.protocol==='file:')throw 0;
+    const r=await fetch('/voces',{cache:'no-store'});const d=await r.json();
+    if(!d.piper||!d.voces.length)throw 0;
+    piper=d.voces;est.className='vozok';
+    est.innerHTML=`🎙️ Voces Piper conectadas (${piper.length}). Daniela es la voz argentina.`;
+    armarConfigVoces();
+  }catch(e){
+    piper=null;est.className='vozok mal';
+    est.innerHTML='Usando la voz del navegador (robótica y no se graba). Para las voces buenas, corré en la terminal <code>python3 ~/Proyectos/senal-de-gol/docs/difusion/servidor-voces.py</code> y abrí <code>http://localhost:8090/animar.html</code>';
+  }
+}
+function armarConfigVoces(){
+  const filas=[...ORDEN,'narrador'].map(q=>`<tr><td>${q==='narrador'?'Narrador y avisos':PJ[q].nombre}</td>
+   <td><select data-q="${q}" data-k="voz">${piper.map(v=>`<option ${cfgDe(q).voz===v?'selected':''}>${v}</option>`).join('')}</select></td>
+   <td><input type="number" data-q="${q}" data-k="tono" min="-8" max="8" step="1" value="${cfgDe(q).tono}" title="Tono (semitonos)"></td>
+   <td><input type="number" data-q="${q}" data-k="vel" min=".6" max="1.6" step=".05" value="${cfgDe(q).vel}" title="Velocidad"></td>
+   <td><button class="sec" data-probar="${q}">▶</button></td></tr>`).join('');
+  const cont=document.getElementById('vozconfig');
+  cont.innerHTML=`<table class="voces"><tr class="ayuda"><td></td><td>Voz</td><td>Tono</td><td>Veloc.</td><td></td></tr>${filas}</table><button class="sec" id="vozdef" style="margin-top:6px;font-size:12px;padding:5px 9px">Volver a las voces de fábrica</button>`;
+  cont.onchange=e=>{const el=e.target;if(!el.dataset.q)return;const c={...cfgDe(el.dataset.q)};c[el.dataset.k]=el.dataset.k==='voz'?el.value:parseFloat(el.value)||0;VOZ[el.dataset.q]=c;localStorage.setItem('sdg-voces',JSON.stringify(VOZ));};
+  cont.onclick=async e=>{
+    if(e.target.id==='vozdef'){VOZ=structuredClone(VOZ_DEF);localStorage.removeItem('sdg-voces');armarConfigVoces();return;}
+    const q=e.target.dataset.probar;if(!q||corriendo)return;
+    const frase=q==='narrador'?'Falta una hora para que cierre la fecha.':`Hola, soy ${PJ[q].nombre}. ¿Ya cargaste los pronósticos?`;
+    audio().resume();estado('Generando la voz…');await prepararAudios([{texto:frase,q}]);estado('');await hablar(frase,q);
+  };
+}
+async function prepararAudios(lista){
+  if(!piper)return;
+  const falta=lista.filter(x=>!buffers.has(claveDe(x.texto,x.q)));
+  let hechos=0;
+  const uno=async x=>{
+    const c=cfgDe(x.q),voz=piper.includes(c.voz)?c.voz:(piper.find(v=>v.includes('daniela'))||piper[0]);
+    const url=`/tts?voz=${encodeURIComponent(voz)}&tono=${c.tono}&vel=${c.vel}&texto=${encodeURIComponent(paraVoz(x.texto))}`;
+    try{const r=await fetch(url);if(!r.ok)throw new Error(await r.text());buffers.set(claveDe(x.texto,x.q),await audio().decodeAudioData(await r.arrayBuffer()));}
+    catch(e){console.warn('Voz',e);}
+    hechos++;if(falta.length>1)estado(`🎙️ Generando voces… ${hechos}/${falta.length}`);
+  };
+  const cola=[...falta];await Promise.all([0,1,2].map(async()=>{while(cola.length&&!cancelar)await uno(cola.shift());}));
+}
+// Habla: devuelve cuando termina. avanza(fracción) sirve para ir marcando las palabras.
+async function hablar(texto,q,avanza){
+  const conVoz=document.getElementById('convoz').checked;
+  const buf=conVoz&&buffers.get(claveDe(texto,q));
+  if(buf){
+    const c=audio(),src=c.createBufferSource();src.buffer=buf;src.connect(analizador);fuente=src;
+    const t0=c.currentTime;src.start();
+    await new Promise(ok=>{let listo=false;src.onended=()=>{listo=true;ok();};
+      const tic=()=>{if(listo)return;avanza?.((c.currentTime-t0)/buf.duration);requestAnimationFrame(tic);};tic();});
+    fuente=null;return;
+  }
+  const dur=Math.max(1100,450+texto.length*60);
+  const t0=performance.now();let fin=false;
+  const tic=()=>{if(fin)return;avanza?.((performance.now()-t0)/dur);requestAnimationFrame(tic);};tic();
+  const sv=conVoz&&'speechSynthesis' in window&&vozNavegador();
+  if(!sv){await espera(dur);fin=true;return;}
+  await new Promise(ok=>{
+    const u=new SpeechSynthesisUtterance(paraVoz(texto));u.voice=sv;u.lang=sv.lang;
+    const p={profe:.8,tia:1.4,fana:.9,colgado:1.05,yolodije:1}[q]??1;u.pitch=p;u.rate={profe:.92,fana:1.15,colgado:.88}[q]??1;
+    let listo=false;const f=()=>{if(!listo){listo=true;ok();}};u.onend=f;u.onerror=f;setTimeout(f,dur*2.5+2000);
     speechSynthesis.speak(u);
   });
+  fin=true;
+}
+function vozNavegador(){
+  const v=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+  return v.find(x=>/google/i.test(x.name)&&/es[-_](US|419|AR|MX)/i.test(x.lang))||v.find(x=>/google/i.test(x.name))||v[0]||null;
+}
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+function medirNivel(){
+  if(!analizador||!fuente){nivel*=.6;return;}
+  const a=new Float32Array(analizador.fftSize);analizador.getFloatTimeDomainData(a);
+  let s=0;for(const x of a)s+=x*x;nivel=Math.sqrt(s/a.length);
 }
 
-// ── Escenario ──
+// ═════════════ Motor de animación ═════════════
 const esc=document.getElementById('escenario'),marco=document.getElementById('marco');
 function escalar(){esc.style.transform=`scale(${marco.clientWidth/540})`;}
 new ResizeObserver(escalar).observe(marco);
-let modo='escena',corriendo=false,cancelar=false;
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
-const svg=id=>`<svg viewBox="0 0 200 300">${DIB[id](++n)}</svg>`;
-const cara=id=>`<svg viewBox="52 40 96 96">${DIB[id](++n)}</svg>`;
-const h=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ahora=()=>performance.now()/1000;
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=a=>((a+540)%360)-180;
+let actores=[],hablante=null,mirar=null; // mirar: 'arriba' | 'tel' | null
 
-function armarEscena(ids){
-  const lista=ids.length?ids:ORDEN;
-  const w=[0,270,235,190,160,150][lista.length]||150;
-  const paso=(540-40-w)/Math.max(1,lista.length-1);
-  esc.innerHTML=`<div class="cancha"></div><div class="franjas"></div><div class="luces" style="left:40px"></div><div class="luces" style="right:40px"></div>
-   <div class="titulo" id="tit"></div>
-   <div class="globo" id="globo"><div class="quien" id="quien"></div><div class="dice" id="dice"></div></div>
-   <div class="narra" id="narra"></div>
-   <div class="elenco" id="elenco">${lista.map((id,i)=>`<div class="pj" id="pj-${id}" style="left:${lista.length===1?(540-w)/2:20+i*paso}px;width:${w}px">${svg(id)}</div>`).join('')}</div>
-   <div class="aviso" id="aviso"><div class="ic">⚽</div><div><b>Señal de Gol · ahora</b><span id="avtx"></span></div></div>
-   <div class="cierre" id="cierre"><div class="marca">Señal de Gol</div><div class="lema">El prode de tu grupo</div><div class="chico">Gratis y sin apuestas</div><div class="link">${LINK}</div></div>`;
+function nuevoActor(id,el,x,w){
+  const {svg,R}=dibujo(id);el.innerHTML=svg;const q=s=>el.querySelector(s);
+  const ang=b=>Math.atan2(b.m[1]-b.h[1],b.m[0]-b.h[0])*180/Math.PI;
+  return {id,el,R,x,w,g:{so:q('.so'),to:q('.to'),pi:q('.pi'),pd:q('.pd'),bi:q('.bi'),bd:q('.bd'),pri:q('.bi>.pr'),prd:q('.bd>.pr'),ca:q('.ca'),ce:q('.ce'),oj:q('.oj'),b0:q('.b0'),b1:q('.b1'),zz:q('.zz')},
+    base:{i:ang(R.bi),d:ang(R.bd)},cur:{bi:0,bd:0,car:0,ox:0,oy:0,ce:0,os:1},ph:Math.random()*6,
+    parpa:0,proxParpa:ahora()+1+Math.random()*3,habla:false,gesto:null,entra:null,boca:false,cambioBoca:0,tk:{t:0,bi:0,bd:0,car:0}};
 }
-function armarChat(titulo){
-  esc.innerHTML=`<div class="chat"><div class="cab"><div class="av">⚽</div><div><b id="gnom">${h(titulo||'Los del prode ⚽')}</b><small id="gsub">Osvaldo, Marta, Cacho, Nico, Gonza</small></div></div>
-   <div class="msgs" id="msgs"></div><div class="escribe" id="escribe"></div></div>
-   <div class="aviso" id="aviso"><div class="ic">⚽</div><div><b>Señal de Gol · ahora</b><span id="avtx"></span></div></div>
-   <div class="cierre" id="cierre"><div class="marca">Señal de Gol</div><div class="lema">El prode de tu grupo</div><div class="chico">Gratis y sin apuestas</div><div class="link">${LINK}</div></div>`;
-}
-let n=0;
-
-async function mostrarAviso(t){
-  document.getElementById('avtx').textContent=t;
-  const a=document.getElementById('aviso');a.classList.add('ver');
-  await decir(t,{pitch:1,rate:1.05});await espera(700);a.classList.remove('ver');await espera(350);
-}
-
-async function correrEscena(pasos){
-  const ids=[...new Set(pasos.filter(p=>p.tipo==='dice').map(p=>p.id))];
-  armarEscena(ids.sort((a,b)=>ORDEN.indexOf(a)-ORDEN.indexOf(b)));
-  const tit=document.getElementById('tit'),globo=document.getElementById('globo'),narra=document.getElementById('narra');
-  for(const p of pasos){
-    if(cancelar)return;
-    if(p.tipo==='titulo'){tit.textContent=p.texto;tit.style.opacity=1;continue;}
-    if(p.tipo==='pausa'){await espera(p.seg*1000);continue;}
-    if(p.tipo==='error')continue;
-    if(p.tipo==='aviso'){globo.classList.remove('ver');await mostrarAviso(p.texto);continue;}
-    if(p.tipo==='narrador'){globo.classList.remove('ver');document.querySelectorAll('.pj').forEach(e=>e.classList.add('calla'));
-      narra.textContent=p.texto;narra.classList.add('ver');await decir(p.texto,{pitch:.95,rate:1});await espera(500);narra.classList.remove('ver');await espera(300);continue;}
-    // Habla un personaje
-    const pj=PJ[p.id],el=document.getElementById('pj-'+p.id);
-    document.querySelectorAll('.pj').forEach(e=>{e.classList.toggle('calla',e!==el);e.classList.remove('habla');e.style.transform='';});
-    el.classList.add('habla');el.style.transform='scale(1.18)';
-    const r=el.getBoundingClientRect(),m=esc.getBoundingClientRect(),k=540/m.width;
-    globo.style.setProperty('--cola',Math.min(480,Math.max(60,((r.left+r.width/2)-m.left)*k-26))+'px');
-    document.getElementById('quien').textContent=pj.nombre;document.getElementById('quien').style.color=pj.color;
-    const palabras=p.texto.split(/\s+/),dice=document.getElementById('dice');
-    dice.innerHTML=palabras.map((w,i)=>`<span class="no" data-i="${i}">${h(w)}</span>`).join(' ');
-    globo.classList.add('ver');
-    // Boca y palabras mientras habla
-    const t0=performance.now(),durEst=Math.max(1200,500+p.texto.length*62/pj.rate);
-    let abre=false;const boca=setInterval(()=>{abre=!abre&&Math.random()>.15;el.classList.toggle('abre',abre);
-      const hasta=Math.floor((performance.now()-t0)/durEst*palabras.length);dice.querySelectorAll('.no').forEach(s=>{if(+s.dataset.i<=hasta)s.classList.remove('no');});},120);
-    await decir(p.texto,pj);
-    clearInterval(boca);el.classList.remove('abre');dice.querySelectorAll('.no').forEach(s=>s.classList.remove('no'));
-    await espera(450);el.classList.remove('habla');
+const hacia=(a,l,abs)=>norm(abs-a.base[l]);
+const reposo=(a,l)=>a.R.reposo?.[l]!=null?hacia(a,l,a.R.reposo[l]):0;
+const libre=a=>a.R.bd.prop&&!a.R.bi.prop?'i':'d';
+const G={
+ festeja(T,a,t){T.bi=hacia(a,'i',-125);T.bd=hacia(a,'d',-55);T.y=-Math.abs(Math.sin(t*8))*18;T.boca=true;T.car=Math.sin(t*8)*4;},
+ grita(T,a,t){T.bi=hacia(a,'i',-150);T.bd=hacia(a,'d',-30);T.x+=Math.sin(t*45)*1.5;T.ce=2;},
+ enojado(T,a,t){T.bi=hacia(a,'i',122);T.bd=hacia(a,'d',58);T.car=Math.sin(t*30)*3;T.ce=3;const p=Math.max(0,Math.sin(t*10));T.pd=-p*12;T.y-=p*3;},
+ triste(T,a,t){T.bi=hacia(a,'i',96);T.bd=hacia(a,'d',84);T.cay=6;T.car=-6;T.y+=3;T.oy=2.5;T.ce=-1.5;},
+ sorpresa(T,a,t){T.bi=hacia(a,'i',-160);T.bd=hacia(a,'d',-20);T.y=-Math.sin(Math.min(t,.45)/.45*Math.PI)*22;T.os=1.3;T.ce=-4;T.boca=a.habla?null:true;},
+ risa(T,a,t){T.y=Math.sin(t*30)*2.5;T.car=-7+Math.sin(t*15)*3;T.bi=hacia(a,'i',55);T.bd=hacia(a,'d',125);T.ojos=.15;if(!a.habla)T.boca=Math.sin(t*20)>0;},
+ niega(T,a,t){T.car=Math.sin(t*13)*10;T.bi=hacia(a,'i',100);T.bd=hacia(a,'d',80);},
+ asiente(T,a,t){T.cay=Math.abs(Math.sin(t*9))*4;},
+ piensa(T,a,t){if(libre(a)==='i')T.bi=hacia(a,'i',-40);else T.bd=hacia(a,'d',-140);T.car=7;T.oy=-2.5;T.ox=2;},
+ senala(T,a,t){const der=a.x<270;const l=(der&&!a.R.bd.prop)||(!der&&a.R.bi.prop)?'d':'i';if(l==='d')T.bd=hacia(a,'d',-8);else T.bi=hacia(a,'i',-172);T.car=der?5:-5;T.ox=der?2.5:-2.5;},
+ saluda(T,a,t){if(libre(a)==='d')T.bd=hacia(a,'d',-65+Math.sin(t*12)*22);else T.bi=hacia(a,'i',-115+Math.sin(t*12)*22);},
+ celular(T,a,t){if(a.R.bd.prop)T.bd=hacia(a,'d',-70);if(a.R.bi.prop)T.bi=hacia(a,'i',-110);if(!a.R.bd.prop&&!a.R.bi.prop){T.bd=hacia(a,'d',-35);T.bi=hacia(a,'i',-145);}T.oy=-1.5;},
+ baila(T,a,t){const s=Math.sin(t*7);T.bi=hacia(a,'i',-120+s*50);T.bd=hacia(a,'d',-60+s*50);T.rot=s*5;T.pi=Math.max(0,s)*16;T.pd=Math.min(0,s)*16;T.y=-Math.abs(Math.cos(t*7))*7;},
+ duerme(T,a,t){T.ojos=.08;T.car=12;T.cay=4;T.y=Math.sin(t*1.5)*2;T.zz=1;T.bi=hacia(a,'i',100);T.boca=false;}
+};
+function animarActor(a,t,dt){
+  const T={bi:reposo(a,'i'),bd:reposo(a,'d'),car:Math.sin(t*1.1+a.ph)*1.5,cay:0,x:0,y:Math.sin(t*2+a.ph)*1.2,rot:0,pi:0,pd:0,ox:0,oy:0,os:1,ce:0,boca:null,ojos:null,zz:0};
+  if(mirar==='arriba'){T.oy=-3;T.car+=0;}
+  else if(mirar==='tel'&&a!==hablante){T.oy=-2.5;T.ox=a.x<270?2:-2;}
+  else if(hablante&&hablante!==a){const d=Math.sign(hablante.x-a.x);T.car+=4*d;T.ox=2.5*d;}
+  if(a.habla){
+    if(t>a.tk.t)a.tk={t:t+.4+Math.random()*.5,bi:(a.R.bi.prop?10:38)*Math.random(),bd:(a.R.bd.prop?10:38)*Math.random(),car:(Math.random()-.5)*10};
+    T.bi+=a.tk.bi;T.bd-=a.tk.bd;T.car+=a.tk.car;T.cay=-Math.min(1,nivel*12)*2.5;
   }
-  globo.classList.remove('ver');document.querySelectorAll('.pj').forEach(e=>{e.classList.remove('calla','habla');e.style.transform='';});
+  if(a.gesto)G[a.gesto.n]?.(T,a,t-a.gesto.t0);
+  if(a.entra){const k=(t-a.entra.t0)/1.2;
+    if(k>=1)a.entra=null;else{const e=1-Math.pow(1-k,2),s=Math.sin(t*14);T.x+=a.entra.desde*(1-e);T.pi=s*20;T.pd=-s*20;T.y-=Math.abs(s)*4;T.bi+=s*16;T.bd+=s*16;}}
+  // Suavizado de brazos, cabeza y ojos
+  const c=a.cur,f=1-Math.exp(-dt*11);
+  for(const k of ['bi','bd','car','ox','oy','ce','os'])c[k]+=(T[k]-c[k])*f;
+  // Parpadeo
+  if(t>a.proxParpa){a.parpa=t;a.proxParpa=t+2+Math.random()*3.5;}
+  let ab=t-a.parpa<.13?.1:1;if(T.ojos!=null)ab=T.ojos;
+  // Boca
+  let boca=T.boca;
+  if(boca==null){
+    if(a.habla){if(fuente)boca=nivel>(a.boca?.02:.035);else{if(t>a.cambioBoca){a.boca=!a.boca&&Math.random()>.15;a.cambioBoca=t+.08+Math.random()*.08;}boca=a.boca;}}
+    else boca=false;
+  }
+  a.boca=boca;
+  const g=a.g,R=a.R,F=n=>n.toFixed(2);
+  g.to.setAttribute('transform',`translate(${F(T.x)} ${F(T.y)}) rotate(${F(T.rot)} 100 285)`);
+  g.so.setAttribute('transform',`translate(${F(T.x)} 0) translate(100 290) scale(${F(1+Math.min(0,T.y)/60)} 1) translate(-100 -290)`);
+  g.pi.setAttribute('transform',`rotate(${F(T.pi)} ${R.pi[1][0]} ${R.pi[1][1]})`);
+  g.pd.setAttribute('transform',`rotate(${F(T.pd)} ${R.pd[1][0]} ${R.pd[1][1]})`);
+  g.bi.setAttribute('transform',`rotate(${F(c.bi)} ${R.bi.h[0]} ${R.bi.h[1]})`);
+  g.pri.setAttribute('transform',`rotate(${F(-c.bi)} ${R.bi.m[0]} ${R.bi.m[1]})`);
+  g.bd.setAttribute('transform',`rotate(${F(c.bd)} ${R.bd.h[0]} ${R.bd.h[1]})`);
+  g.prd.setAttribute('transform',`rotate(${F(-c.bd)} ${R.bd.m[0]} ${R.bd.m[1]})`);
+  g.ca.setAttribute('transform',`translate(0 ${F(T.cay)}) rotate(${F(c.car)} 100 124)`);
+  const ey=R.ca.ey;
+  g.oj.setAttribute('transform',`translate(${F(c.ox)} ${F(c.oy)}) translate(100 ${ey}) scale(${F(c.os)} ${F(c.os*ab)}) translate(-100 ${-ey})`);
+  g.ce.setAttribute('transform',`translate(0 ${F(c.ce)})`);
+  g.b0.style.display=boca?'none':'';g.b1.style.display=boca?'':'none';
+  g.zz.setAttribute('opacity',T.zz?(.6+.4*Math.sin(t*3)).toFixed(2):'0');
+  if(T.zz)g.zz.setAttribute('transform',`translate(0 ${F(-((t*8)%10))})`);
 }
+let ultimo=ahora();
+(function bucle(){const t=ahora(),dt=Math.min(.05,t-ultimo);ultimo=t;medirNivel();for(const a of actores)animarActor(a,t,dt);requestAnimationFrame(bucle);})();
 
-async function correrChat(pasos){
-  const t=pasos.find(p=>p.tipo==='titulo');armarChat(t?.texto);
-  const msgs=document.getElementById('msgs'),escribe=document.getElementById('escribe');
-  let hora=21*60+4;const hhmm=()=>{hora+=1;return `${String(Math.floor(hora/60)%24).padStart(2,'0')}:${String(hora%60).padStart(2,'0')}`;};
+// ═════════════ Pantallas de la página (imitación de Señal de Gol) ═════════════
+const PAL=['#c8371e','#1a5c9a','#e8a000','#6a1a9a','#1a7a3c','#d9661a','#0f8b8d','#8a5a3b'];
+function escudo(n){let x=0;for(const ch of n)x=(x*31+ch.charCodeAt(0))>>>0;
+  const ini=n.split(/\s+/).filter(w=>w.length>2&&!/^(del|las|los|club)$/i.test(w)).map(w=>w[0]).join('').slice(0,2).toUpperCase()||n[0];
+  return `<span class="esc" style="background:${PAL[x%PAL.length]}">${h(ini)}</span>`;}
+const hdr=tab=>`<div class="ap-hdr"><span class="ap-logo">SEÑAL DE <i>GOL</i></span><span class="ap-av">M</span></div><div class="ap-tabs">${['Pronósticos','Tabla','Grupos','Chat'].map(x=>`<span class="${x===tab?'on':''}">${x}</span>`).join('')}</div>`;
+const partido=(L,gl,gv,V,main)=>`<div class="pc ${main?'main':''}"><div class="eq">${escudo(L)}<span>${h(L)}</span></div><div class="gol">${gl}</div><b>-</b><div class="gol">${gv}</div><div class="eq">${escudo(V)}<span>${h(V)}</span></div></div>`;
+function contar(el,desde,hasta,ms){const t0=performance.now();return new Promise(ok=>{const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);el.textContent=Math.round(desde+(hasta-desde)*k);k<1?requestAnimationFrame(f):ok();};f();});}
+const PANT={
+ async pronostico(s,arg){
+  const m=arg.match(/^(.*?)\s+(\d+)\s*(?:-|–|\sa\s)\s*(\d+)\s+(.*)$/);
+  const [L,gl,gv,V]=m?[m[1],m[2],m[3],m[4]]:['Atlético Fernet','2','1','Sportivo Mate'];
+  s.innerHTML=hdr('Pronósticos')+`<div class="ap-body"><div class="ap-tit">Fecha 3 <span>· Apertura</span></div><div class="ap-cierra">⏰ Cierra en 59 min</div>`
+   +partido(L,'','',V,true)+partido('Unión Facturas','1','1','Deportivo Medialuna')+partido('Juventud Empanada','0','2','Central Chimichurri')
+   +`<button class="ap-btn">Guardar pronósticos</button></div><div class="ap-toast">✓ Pronósticos guardados</div>`;
+  const [a,b]=s.querySelectorAll('.pc.main .gol');
+  await espera(700);a.textContent=gl;a.classList.add('pop');await espera(550);b.textContent=gv;b.classList.add('pop');
+  await espera(600);s.querySelector('.ap-btn').classList.add('apreta');await espera(250);s.querySelector('.ap-btn').classList.remove('apreta');
+  s.querySelector('.ap-toast').classList.add('ver');await espera(1100);
+ },
+ async tabla(s,arg){
+  const filas=[{id:'yolodije',p:18},{id:'fana',p:16},{id:'colgado',p:14},{id:'tia',p:12},{id:'profe',p:9}];
+  const quien=idDe(arg);
+  s.innerHTML=hdr('Tabla')+`<div class="ap-body"><div class="ap-tit">Los del prode <span class="vivo">● EN VIVO</span></div><div class="tb">${filas.map((f,i)=>`<div class="tf" data-id="${f.id}" style="top:${i*44}px"><span class="ps">${i+1}</span><span class="cf">${cara(f.id)}</span><span class="nm">${PJ[f.id].nombre}</span><span class="pt">${f.p}</span></div>`).join('')}</div><div class="ap-nota">Se actualiza sola mientras se juegan los partidos</div></div>`;
+  await espera(800);
+  const f=filas.find(x=>x.id===quien)||filas[3],fila=s.querySelector(`.tf[data-id="${f.id}"]`);
+  const meta=filas[0]===f?f.p+3:filas[0].p+(f.id==='profe'?1:3);
+  fila.classList.add('sube');await contar(fila.querySelector('.pt'),f.p,meta,700);f.p=meta;
+  filas.sort((x,y)=>y.p-x.p);
+  filas.forEach((x,i)=>{const e=s.querySelector(`.tf[data-id="${x.id}"]`);e.style.top=i*44+'px';e.querySelector('.ps').textContent=i+1;});
+  await espera(1600);
+ },
+ async puntos(s,arg){
+  const quien=idDe(arg)||'yolodije';
+  const datos={yolodije:['2-1','+3','EXACTO','oro'],tia:['1-0','+1','ACIERTO','verde'],profe:['1-1','0','',''],fana:['0-3','0','',''],colgado:['—','0','NO CARGÓ 😴','']};
+  if(quien!=='yolodije'){const t=datos[quien];datos[quien]=datos.yolodije;datos.yolodije=t;}
+  const orden=[quien,...ORDEN.filter(x=>x!==quien)].sort((x,y)=>+datos[y][1]-+datos[x][1]);
+  s.innerHTML=hdr('Pronósticos')+`<div class="ap-body"><div class="fin"><small>FINAL</small><div class="mr"><div class="eq">${escudo('Atlético Fernet')}Atlético Fernet</div><b>2-1</b><div class="eq">${escudo('Sportivo Mate')}Sportivo Mate</div></div></div>`
+   +`<div class="ap-tit" style="font-size:14px;margin-bottom:5px">Qué puso cada uno</div>`
+   +orden.map(id=>{const d=datos[id];return `<div class="pr-f" data-id="${id}"><span class="cf">${cara(id)}</span><span class="nm">${PJ[id].nombre}</span><span class="pg">${d[0]}</span>${d[2]?`<span class="chip ${d[3]}">${d[1]!=='0'?d[1]+' ':''}${d[2]}</span>`:`<span class="chip">0</span>`}</div>`;}).join('')+'</div>';
+  for(const e of s.querySelectorAll('.pr-f')){await espera(260);e.classList.add('ver');}
+  await espera(300);s.querySelector(`.pr-f[data-id="${quien}"]`).classList.add('brilla');await espera(1600);
+ },
+ async grupo(s,arg){
+  const nom=arg||'Los del prode';
+  s.innerHTML=hdr('Grupos')+`<div class="ap-body"><div class="card"><div class="lbl">Nombre del grupo</div><div class="inp"><span class="tx"></span><i class="cur">|</i></div><button class="ap-btn">Crear grupo</button></div>`
+   +`<div class="card inv"><div class="lbl">Invitá a tu gente</div><div class="link">${LINK}/?g=K7P2</div><button class="ap-btn sec">📋 Copiar link</button></div><div class="miembros"></div></div>`;
+  const tx=s.querySelector('.tx');await espera(400);
+  for(const ch of nom){tx.textContent+=ch;await espera(65);}
+  await espera(300);const b=s.querySelector('.ap-btn');b.classList.add('apreta');await espera(250);b.classList.remove('apreta');
+  s.querySelector('.inv').classList.add('ver');await espera(700);
+  const b2=s.querySelector('.ap-btn.sec');b2.classList.add('apreta');await espera(200);b2.classList.remove('apreta');b2.textContent='✓ Link copiado';
+  for(const id of ['tia','fana','colgado','profe']){await espera(380);s.querySelector('.miembros').insertAdjacentHTML('beforeend',`<div class="mb"><span>${cara(id)}</span><span><b>${PJ[id].nombre}</b> se unió al grupo</span></div>`);}
+  await espera(900);
+ },
+ async aviso(s,arg){
+  s.innerHTML=`<div class="lock"><div class="hora">20:59</div><div class="dia">domingo 24 de enero</div><div class="noti"><div class="ic">⚽</div><div><b>SEÑAL DE GOL · AHORA</b><p>${h(arg||'⏰ Falta 1 hora para que cierre la Fecha 1. ¡Cargá tus pronósticos!')}</p></div></div></div>`;
+  await espera(450);s.querySelector('.noti').classList.add('ver');await espera(1800);
+ },
+ async fixture(s){
+  const P=[['SÁB 17:00','Atlético Fernet','Sportivo Mate'],['SÁB 19:15','Defensores del Choripán','Club Asado Juniors'],['SÁB 21:30','Unión Facturas','Deportivo Medialuna'],['DOM 16:00','Juventud Empanada','Central Chimichurri'],['DOM 18:15','Estrella del Dulce de Leche','Atlético Alfajor'],['DOM 20:30','Sportivo Provoleta','Defensores del Mate Cocido']];
+  s.innerHTML=`<div class="fx"><div class="fx-t">FECHA 1</div><div class="fx-s">APERTURA 2027</div>${P.map(p=>`<div class="fx-p"><span class="d">${p[0]}</span>${escudo(p[1])}<span class="n">${h(p[1])}</span><b>vs</b><span class="n v">${h(p[2])}</span>${escudo(p[2])}</div>`).join('')}<div class="fx-pie">⚽ No te olvides de hacer tus pronósticos</div><div class="fx-link">${LINK}</div></div>`;
+  for(const e of s.querySelectorAll('.fx-p')){await espera(220);e.classList.add('ver');}
+  await espera(1500);
+ }
+};
+const tipoPantalla=t=>({pronosticos:'pronostico',prode:'pronostico',posiciones:'tabla',resultado:'puntos',invitar:'grupo',grupos:'grupo',notificacion:'aviso'}[t]||t);
+
+// ═════════════ Escena ═════════════
+let modo='escena',corriendo=false,cancelar=false;
+const cierreHTML=()=>`<div class="cierre" id="cierre"><div class="marca">SEÑAL DE GOL</div><div class="lema">El prode de tu grupo</div><div class="caras">${ORDEN.map(id=>`<span style="background:${PJ[id].color}">${cara(id)}</span>`).join('')}</div><div class="chico">Gratis y sin apuestas</div><div class="link">${LINK}</div></div>`;
+const avisoHTML='<div class="aviso" id="aviso"><div class="ic">⚽</div><div><b>SEÑAL DE GOL · AHORA</b><span id="avtx"></span></div></div>';
+function elencoDe(pasos){const ids=[...new Set(pasos.filter(p=>p.tipo==='dice').map(p=>p.id))];return (ids.length?ids:ORDEN).sort((a,b)=>ORDEN.indexOf(a)-ORDEN.indexOf(b));}
+function armarEscena(ids,entrada){
+  const w=[0,270,235,190,160,150][ids.length]||150,paso=(540-40-w)/Math.max(1,ids.length-1);
+  esc.className='esc-escena';
+  esc.innerHTML=`<div class="cancha"></div><div class="franjas"></div><div class="luces" style="left:40px"></div><div class="luces" style="right:40px"></div>
+   <div class="titulo" id="tit"></div><div class="narra" id="narra"></div>
+   <div class="elenco" id="elenco">${ids.map(id=>`<div class="pj" data-id="${id}"></div>`).join('')}</div>
+   <div class="tel" id="telEsc"><div class="scr"></div></div>
+   <div class="globo" id="globo"><div class="quien" id="quien"></div><div class="dice" id="dice"></div></div>${avisoHTML}${cierreHTML()}`;
+  actores=ids.map((id,i)=>{
+    const el=esc.querySelector(`.pj[data-id="${id}"]`),left=ids.length===1?(540-w)/2:20+i*paso;
+    el.style.left=left+'px';el.style.width=w+'px';
+    const a=nuevoActor(id,el,left+w/2,w);
+    if(entrada)a.entra={t0:ahora()+i*.12,desde:(a.x<270?-(a.x+w):(540-a.x+w))/(w/200)};
+    return a;
+  });
+  hablante=null;mirar=null;
+}
+const actor=id=>actores.find(a=>a.id===id);
+function enfocar(a){actores.forEach(x=>{x.el.classList.toggle('calla',!!a&&x!==a);x.el.classList.toggle('foco',x===a);});}
+async function mostrarAviso(texto){
+  document.getElementById('avtx').textContent=texto;const av=document.getElementById('aviso');
+  mirar='arriba';av.classList.add('ver');await espera(350);await hablar(texto,'narrador');await espera(600);av.classList.remove('ver');mirar=null;await espera(350);
+}
+function globo(a,texto){
+  const g=document.getElementById('globo'),d=document.getElementById('dice'),q=document.getElementById('quien');
+  q.textContent=PJ[a.id].nombre;q.style.color=PJ[a.id].color;
+  const pal=texto.split(/\s+/);d.innerHTML=pal.map((w,i)=>`<span class="no" data-i="${i}">${h(w)}</span>`).join(' ');
+  g.classList.add('ver');
+  requestAnimationFrame(()=>{const r=a.el.getBoundingClientRect(),m=esc.getBoundingClientRect(),k=540/m.width;
+    g.style.setProperty('--cola',Math.min(470,Math.max(50,((r.left+r.width/2)-m.left)*k-24))+'px');});
+  const spans=[...d.children];
+  return f=>{const hasta=Math.floor(f*pal.length);spans.forEach((s,i)=>{if(i<=hasta)s.classList.remove('no');});};
+}
+async function correrEscena(pasos){
+  armarEscena(elencoDe(pasos),true);
+  const tit=document.getElementById('tit'),gl=document.getElementById('globo'),narra=document.getElementById('narra'),tel=document.getElementById('telEsc');
+  const t1=pasos.find(p=>p.tipo==='titulo');if(t1)tit.textContent=t1.texto;
+  await espera(1400);
   for(const p of pasos){
     if(cancelar)return;
-    if(p.tipo==='titulo'||p.tipo==='error')continue;
+    if(p.tipo==='titulo'){tit.textContent=p.texto;continue;}
+    if(p.tipo==='pausa'){await espera(p.seg*1000);continue;}
+    if(p.tipo==='todos'){gl.classList.remove('ver');enfocar(null);actores.forEach(a=>a.gesto={n:p.gesto,t0:ahora(),fijo:false});await espera(1800);actores.forEach(a=>a.gesto=null);continue;}
+    if(p.tipo==='aviso'){gl.classList.remove('ver');await mostrarAviso(p.texto);continue;}
+    if(p.tipo==='narrador'){gl.classList.remove('ver');actores.forEach(x=>x.el.classList.add('calla'));narra.textContent=p.texto;narra.classList.add('ver');
+      await hablar(p.texto,'narrador');await espera(500);narra.classList.remove('ver');enfocar(null);await espera(250);continue;}
+    if(p.tipo==='pantalla'){
+      if(['no','cerrar','fuera','chau','sacar'].includes(p.pant)){tel.classList.remove('ver');esc.classList.remove('con-tel');mirar=null;await espera(450);continue;}
+      const fn=PANT[tipoPantalla(p.pant)]||PANT.tabla,mu=hablante||actores[0];
+      const previo=mu.gesto;mu.gesto={n:'celular',t0:ahora()};
+      gl.classList.remove('ver');esc.classList.add('con-tel');tel.classList.add('ver');mirar='tel';
+      await fn(tel.querySelector('.scr'),p.arg);
+      mu.gesto=previo?.fijo?previo:null;mirar=null;continue;
+    }
+    if(p.tipo!=='dice')continue;
+    const a=actor(p.id);if(!a)continue;
+    hablante=a;enfocar(a);
+    if(a.gesto&&!p.gesto)a.gesto=null;
+    if(p.gesto)a.gesto={n:p.gesto,t0:ahora(),fijo:!p.texto};
+    if(!p.texto){gl.classList.remove('ver');await espera(p.gesto==='duerme'?1600:1400);continue;}
+    const marcar=globo(a,p.texto);
+    a.habla=true;await hablar(p.texto,p.id,marcar);a.habla=false;marcar(1);
+    await espera(380);
+    if(a.gesto&&!a.gesto.fijo)a.gesto=null;
+  }
+  gl.classList.remove('ver');enfocar(null);hablante=null;
+}
+
+// ═════════════ Chat ═════════════
+function armarChat(titulo){
+  esc.className='esc-chat';actores=[];
+  esc.innerHTML=`<div class="chat"><div class="cab"><div class="av">⚽</div><div><b>${h(titulo||'Los del prode ⚽')}</b><small>Osvaldo, Marta, Cacho, Nico, Gonza</small></div></div>
+   <div class="msgs" id="msgs"></div><div class="escribe" id="escribe"></div></div>${avisoHTML}${cierreHTML()}`;
+}
+async function correrChat(pasos){
+  armarChat(pasos.find(p=>p.tipo==='titulo')?.texto);
+  const msgs=document.getElementById('msgs'),escribe=document.getElementById('escribe');
+  let hora=21*60+4,ultimoId='tia';const hhmm=()=>{hora++;return `${String(Math.floor(hora/60)%24).padStart(2,'0')}:${String(hora%60).padStart(2,'0')}`;};
+  const color=id=>id==='colgado'?'#8fb39a':PJ[id].color;
+  for(const p of pasos){
+    if(cancelar)return;
     if(p.tipo==='pausa'){await espera(p.seg*1000);continue;}
     if(p.tipo==='aviso'){await mostrarAviso(p.texto);continue;}
-    if(p.tipo==='narrador'){msgs.insertAdjacentHTML('beforeend',`<div class="msg sis"><div class="burb">${h(p.texto)}</div></div>`);await decir(p.texto,{pitch:.95,rate:1});await espera(400);continue;}
-    const pj=PJ[p.id];
-    escribe.textContent=`${pj.nombre} está escribiendo…`;
-    await espera(Math.min(1800,600+p.texto.length*22));
-    escribe.textContent='';
-    msgs.insertAdjacentHTML('beforeend',`<div class="msg"><div class="cara" style="background:${pj.color}">${cara(p.id)}</div><div class="burb"><b style="color:${pj.color==='#55695b'?'#8fb39a':pj.color}">${pj.nombre}</b>${h(p.texto)}<small>${hhmm()}</small></div></div>`);
-    await decir(p.texto,pj);await espera(350);
+    if(p.tipo==='narrador'){msgs.insertAdjacentHTML('beforeend',`<div class="msg sis"><div class="burb">${h(p.texto)}</div></div>`);await hablar(p.texto,'narrador');await espera(400);continue;}
+    if(p.tipo==='pantalla'){
+      if(['no','cerrar','fuera','chau','sacar'].includes(p.pant))continue;
+      const fn=PANT[tipoPantalla(p.pant)]||PANT.tabla,id=ultimoId;
+      msgs.insertAdjacentHTML('beforeend',`<div class="msg"><div class="cara" style="background:${PJ[id].color}">${cara(id)}</div><div class="burb"><b style="color:${color(id)}">${PJ[id].nombre}</b><div class="mini"><div class="tel"><div class="scr"></div></div></div><small>${hhmm()}</small></div></div>`);
+      await fn(msgs.lastElementChild.querySelector('.scr'),p.arg);continue;
+    }
+    if(p.tipo!=='dice'||!p.texto)continue;
+    ultimoId=p.id;
+    escribe.textContent=`${PJ[p.id].nombre} está escribiendo…`;
+    await espera(Math.min(1600,500+p.texto.length*20));escribe.textContent='';
+    msgs.insertAdjacentHTML('beforeend',`<div class="msg"><div class="cara" style="background:${PJ[p.id].color}">${cara(p.id)}</div><div class="burb"><b style="color:${color(p.id)}">${PJ[p.id].nombre}</b>${h(p.texto)}<small>${hhmm()}</small></div></div>`);
+    await hablar(p.texto,p.id);await espera(300);
   }
 }
 
-async function reproducir(){
-  if(corriendo)return;
-  const pasos=leer(document.getElementById('guion').value);
-  const malos=pasos.filter(p=>p.tipo==='error');
-  if(!pasos.some(p=>p.tipo!=='error')){estado('Escribí algo en el guion.');return;}
-  estado(malos.length?`⚠ No reconozco a: ${malos.map(m=>m.texto.split(':')[0]).join(', ')}. Esas líneas se saltean.`:'');
-  corriendo=true;cancelar=false;botones();
-  try{
-    if(modo==='escena')await correrEscena(pasos);else await correrChat(pasos);
-    if(!cancelar&&document.getElementById('concierre').checked){document.getElementById('cierre').classList.add('ver');await decir('Señal de Gol. El prode de tu grupo.',{pitch:1,rate:1});await espera(1600);}
-  }finally{corriendo=false;botones();}
-  return !cancelar;
-}
-function parar(){cancelar=true;if('speechSynthesis' in window)speechSynthesis.cancel();}
+// ═════════════ Reproducir, parar, grabar ═════════════
 function estado(t){document.getElementById('estado').textContent=t;}
-function botones(){document.getElementById('play').disabled=corriendo;document.getElementById('stop').disabled=!corriendo;}
-
-// ── Grabar el escenario (Chrome: captura de la pestaña recortada al escenario) ──
+function botones(){document.getElementById('play').disabled=corriendo;document.getElementById('rec').disabled=corriendo;document.getElementById('stop').disabled=!corriendo;}
+function aDecir(pasos){
+  const l=[];for(const p of pasos){
+    if(p.tipo==='dice'&&p.texto)l.push({texto:p.texto,q:p.id});
+    else if((p.tipo==='aviso'||p.tipo==='narrador')&&p.texto)l.push({texto:p.texto,q:'narrador'});}
+  if(document.getElementById('concierre').checked)l.push({texto:'Señal de Gol. El prode de tu grupo.',q:'narrador'});
+  return l;
+}
+async function preparar(){
+  const pasos=leer(document.getElementById('guion').value);
+  const malos=pasos.filter(p=>p.tipo==='error'||p.tipo==='aviso-error');
+  if(!pasos.some(p=>!['error','aviso-error'].includes(p.tipo))){estado('Escribí algo en el guion.');return null;}
+  audio().resume();
+  if(document.getElementById('convoz').checked)await prepararAudios(aDecir(pasos));
+  estado(malos.length?`⚠ No reconozco: ${malos.map(m=>m.texto).join(', ')}. Esas partes se saltean.`:'');
+  return pasos;
+}
+async function actuar(pasos){
+  if(modo==='escena')await correrEscena(pasos);else await correrChat(pasos);
+  if(!cancelar&&document.getElementById('concierre').checked){
+    document.getElementById('cierre').classList.add('ver');await hablar('Señal de Gol. El prode de tu grupo.','narrador');await espera(1500);}
+}
+async function reproducir(){
+  if(corriendo)return;corriendo=true;cancelar=false;botones();
+  try{const pasos=await preparar();if(pasos&&!cancelar)await actuar(pasos);}
+  finally{corriendo=false;botones();}
+}
+function parar(){cancelar=true;try{fuente?.stop();}catch(e){}if('speechSynthesis' in window)speechSynthesis.cancel();}
 async function grabar(){
   if(corriendo)return;
   if(!navigator.mediaDevices?.getDisplayMedia){estado('Este navegador no puede grabar: usá la grabación de pantalla del celular.');return;}
-  let stream;
-  try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true,preferCurrentTab:true,selfBrowserSurface:'include'});}
-  catch(e){estado('Grabación cancelada.');return;}
-  const [pista]=stream.getVideoTracks();
-  try{if(window.CropTarget&&pista.cropTo){await pista.cropTo(await CropTarget.fromElement(marco));}}catch(e){}
-  const tipo=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-  const rec=new MediaRecorder(stream,{mimeType:tipo,videoBitsPerSecond:6e6}),partes=[];
-  rec.ondataavailable=e=>e.data.size&&partes.push(e.data);
-  const listo=new Promise(r=>rec.onstop=r);
-  const conAudio=stream.getAudioTracks().length>0;
-  estado(conAudio?'⏺ Grabando con sonido…':'⏺ Grabando sin sonido (no se compartió el audio de la pestaña)…');
-  rec.start();await espera(400);
-  await reproducir();
-  await espera(300);rec.stop();stream.getTracks().forEach(t=>t.stop());await listo;
-  const b=new Blob(partes,{type:'video/webm'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(b);a.download=`senal-de-gol-${modo}-${Date.now()}.webm`;document.body.appendChild(a);a.click();a.remove();
-  estado(`✓ Video bajado (${(b.size/1048576).toFixed(1)} MB). Abrilo en CapCut para pasarlo a MP4.`);
+  corriendo=true;cancelar=false;botones();
+  try{
+    const pasos=await preparar();if(!pasos)return;
+    let pantalla;
+    try{pantalla=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false,preferCurrentTab:true,selfBrowserSurface:'include'});}
+    catch(e){estado('Grabación cancelada.');return;}
+    const [v]=pantalla.getVideoTracks();
+    try{if(window.CropTarget&&v.cropTo)await v.cropTo(await CropTarget.fromElement(marco));}catch(e){}
+    const flujo=new MediaStream([v,...destino.stream.getAudioTracks()]);
+    const tipo=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    const rec=new MediaRecorder(flujo,{mimeType:tipo,videoBitsPerSecond:8e6}),partes=[];
+    rec.ondataavailable=e=>e.data.size&&partes.push(e.data);
+    const listo=new Promise(r=>rec.onstop=r);
+    estado(piper?'⏺ Grabando con las voces…':'⏺ Grabando sin sonido (la voz del navegador no se graba; prendé el servidor de voces).');
+    rec.start();await espera(500);
+    await actuar(pasos);
+    await espera(400);rec.stop();pantalla.getTracks().forEach(t=>t.stop());await listo;
+    const b=new Blob(partes,{type:'video/webm'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download=`senal-de-gol-${modo}-${Date.now()}.webm`;document.body.appendChild(a);a.click();a.remove();
+    estado(`✓ Video bajado (${(b.size/1048576).toFixed(1)} MB). Abrilo en CapCut para pasarlo a MP4.`);
+  }finally{corriendo=false;botones();}
 }
 
-// ── Controles ──
-document.querySelectorAll('.modo button').forEach(b=>b.onclick=()=>{if(corriendo)return;modo=b.dataset.modo;document.querySelectorAll('.modo button').forEach(x=>x.classList.toggle('on',x===b));vistaPrevia();});
+// ═════════════ Controles ═════════════
+function vistaPrevia(){
+  if(corriendo)return;
+  const pasos=leer(document.getElementById('guion').value);
+  if(modo==='escena'){armarEscena(elencoDe(pasos),false);const t=pasos.find(p=>p.tipo==='titulo');if(t)document.getElementById('tit').textContent=t.texto;}
+  else armarChat(pasos.find(p=>p.tipo==='titulo')?.texto);
+  escalar();
+}
+function ponerModo(m){modo=m;document.querySelectorAll('.modo button').forEach(x=>x.classList.toggle('on',x.dataset.modo===m));}
+document.querySelectorAll('.modo button').forEach(b=>b.onclick=()=>{if(corriendo)return;ponerModo(b.dataset.modo);vistaPrevia();});
 document.getElementById('play').onclick=reproducir;
 document.getElementById('stop').onclick=parar;
 document.getElementById('rec').onclick=grabar;
 document.getElementById('full').onclick=()=>{marco.requestFullscreen?.().catch(()=>{});};
 document.addEventListener('fullscreenchange',escalar);
 document.getElementById('ejemplos').innerHTML=Object.keys(EJ).map(k=>`<button class="sec" data-ej="${h(k)}">${h(k)}</button>`).join('');
-document.getElementById('ejemplos').onclick=e=>{const b=e.target.closest('button');if(!b||corriendo)return;const ej=EJ[b.dataset.ej];
-  document.getElementById('guion').value=ej.g;modo=ej.modo;document.querySelectorAll('.modo button').forEach(x=>x.classList.toggle('on',x.dataset.modo===modo));vistaPrevia();};
-function vistaPrevia(){
-  const pasos=leer(document.getElementById('guion').value);
-  if(modo==='escena'){const ids=[...new Set(pasos.filter(p=>p.tipo==='dice').map(p=>p.id))];armarEscena(ids.sort((a,b)=>ORDEN.indexOf(a)-ORDEN.indexOf(b)));
-    const t=pasos.find(p=>p.tipo==='titulo');if(t){const e=document.getElementById('tit');e.textContent=t.texto;e.style.opacity=1;}}
-  else armarChat(pasos.find(p=>p.tipo==='titulo')?.texto);
-  escalar();
-}
-let tvp;document.getElementById('guion').oninput=()=>{clearTimeout(tvp);tvp=setTimeout(()=>{if(!corriendo)vistaPrevia();},400);};
-document.getElementById('guion').value=EJ[Object.keys(EJ)[0]].g;
+document.getElementById('ejemplos').onclick=e=>{const b=e.target.closest('button');if(!b||corriendo)return;const ej=EJ[b.dataset.ej];document.getElementById('guion').value=ej.g;ponerModo(ej.modo);vistaPrevia();};
+let tvp;document.getElementById('guion').oninput=()=>{clearTimeout(tvp);tvp=setTimeout(vistaPrevia,400);};
+document.getElementById('guion').value=EJ['El último paga el asado'].g;
 vistaPrevia();
+conocerServidor();
 }
 </script>
 </body>
