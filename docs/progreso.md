@@ -4,6 +4,20 @@
 
 ## Historial
 
+### 2026-12-13 — Difusión: animación probada, QR de los stickers y revisión del logo
+- **Responsable:** Claude Code
+- **Hecho:** `animar.html` probada de punta a punta. La voz `es_MX-ald-medium` hacía caer a Piper (5 fonemas de dos
+  letras en `phoneme_id_map`, como "aɪ"): se sacaron del `.onnx.json` en `~/Proyectos/senal-de-gol-voces/modelos`
+  (el original quedó como `.onnx.json.original`). `scripts/qr-stickers.sh` genera `docs/difusion/qr/qr-dominio` y
+  `qr-netlify` (.svg y .png, corrección H) y `stickers.html` (hoja A4, 12 stickers redondos de 6 cm, se elige el link).
+  `.gitignore` con `__pycache__/`.
+- **Logo:** el jugador (camiseta 10, pelo largo con rulos, pateando de zurda) recuerda a Maradona. Sin cara ni nombre el
+  riesgo es bajo, pero si la marca crece conviene cambiar el número o el pelo; la foto de perfil de las redes ya no lo usa.
+  Decide Franco.
+- **Verificación:** Chrome sin ventana: escena (diálogos, gestos, celular con la tabla) y chat, sin errores en la
+  consola; las 4 voces generan audio. `zbarimg` lee los dos QR y los 12 del PDF impreso de la hoja.
+- **Falta:** probar ⏺ Grabar video a mano (Chrome pide elegir la pestaña); imprimir con el dominio cuando funcione.
+
 
 
 

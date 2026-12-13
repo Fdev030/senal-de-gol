@@ -84,11 +84,12 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       Motor: grupos (link de invitación, tabla pública, imagen del fixture). Cuidados: nada de la marca de Gran DT y
       dejar claro que no es apuesta. **2026-12-10:** Franco eligió personajes en vez de aparecer él: fichas y bocetos en
       `docs/difusion/personajes.html`. **2026-12-12:** hechos nombre, biografía, foto (`docs/difusion/foto-perfil.png`) y calendario
-      14/12–28/02 con el texto de cada publicación (`docs/difusion/plan.html`); animación con página propia (elegida por
-      Franco), por hacer. Faltan: que Franco cree las cuentas, decidir si el lanzamiento pasa al 24/1 (arranque del
-      Apertura 2027), renovar Clausura y Apertura antes del 22/12, QR para la próxima tanda de stickers del papá, y revisar que la silueta
-      del logo no se parezca a un jugador real. Franco quiere que en los reels los personajes **se muevan y
-      hablen** (aclarado el 2026-12-10): decidir cómo antes del calendario (ver opciones en la charla del 2026-12-10).
+      14/12–28/02 con el texto de cada publicación (`docs/difusion/plan.html`). **2026-12-13:** animación hecha y probada
+      (`docs/difusion/animar.html` + `servidor-voces.py`: escena y chat, gestos, pantallas, voces Piper, grabar video);
+      QR de los stickers hechos (`scripts/qr-stickers.sh`, hoja A4 en `docs/difusion/qr/stickers.html`); silueta del logo
+      revisada (ver progreso). Faltan (Franco): crear las cuentas, decidir si el lanzamiento pasa al 24/1 (arranque del
+      Apertura 2027), renovar Clausura y Apertura antes del 22/12, imprimir los stickers con el dominio cuando ande, y
+      decidir si se cambia el jugador del logo (con el 10, el pelo y la zurda recuerda a Maradona).
 - [x] **Logros (D-048):** página en producción desde el 2026-12-12 (push 290dbca), con el reglamento. lista final aprobada, programada y probada en pruebas el 2026-12-11. En producción ya
       están la función `avisos-push` y `sql/52` (Franco, 2026-12-11); la página está en el commit 3595a00 **sin subir**
       (se junta con otros cambios por el cupo de Netlify). El cron `logros` queda prendido (Franco: no hace falta
