@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Señal de Gol · Placas para las redes</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Placas de Instagram (1080x1350) y tapas de destacadas (1080x1920). Abrí con ?p=a1 para ver una sola a tamaño real. */
+:root{--bg:#0c2918;--bg2:#123d22;--oro:#e0a21e;--crema:#fbf8ef;--tinta:#1b1f1a}
+*{box-sizing:border-box;margin:0}
+body{background:#222;font-family:Barlow,sans-serif;color:#fff}
+.lista{display:flex;flex-wrap:wrap;gap:24px;padding:24px}
+.lista .pl{zoom:.32}
+.pl{width:1080px;height:1350px;position:relative;overflow:hidden;
+ background:radial-gradient(ellipse 70% 45% at 50% 0%,#1f5a36,transparent 70%),linear-gradient(#0a2215,#0f3520 70%,#0c2918)}
+.pl.dest{height:1920px}
+.cancha{position:absolute;left:0;right:0;bottom:0;height:330px;background:repeating-linear-gradient(90deg,#1d6b38 0 10%,#22773f 10% 20%);border-top:8px solid #f3f3ee}
+.marca{position:absolute;top:56px;left:64px;font:700 44px 'Barlow Condensed';letter-spacing:.5px}
+.marca b{color:var(--oro)}
+.num{position:absolute;top:56px;right:64px;font:700 40px 'Barlow Condensed';color:#cfe0cc}
+h1{font:700 118px/0.98 'Barlow Condensed';letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--oro)}
+.txt{position:absolute;left:64px;right:64px;top:190px}
+.txt p{font:600 44px/1.3 Barlow;color:#e3ece1;margin-top:28px;max-width:900px}
+.pjs{position:absolute;bottom:60px;left:0;right:0;display:flex;justify-content:center;align-items:flex-end;gap:4px}
+.pjs svg{overflow:visible}
+.pie{position:absolute;left:64px;right:64px;bottom:44px;font:700 38px Barlow;color:#fff;text-align:center;text-shadow:0 2px 0 #0b3a1c}
+.tarjeta{background:var(--crema);color:var(--tinta);border-radius:28px;padding:30px 36px;box-shadow:0 10px 0 rgba(0,0,0,.3)}
+.part{display:flex;align-items:center;justify-content:space-between;font:700 32px Barlow;padding:18px 0;border-bottom:3px solid #e7e1cf}
+.part:last-child{border:0}
+.gol{display:flex;gap:12px}
+.gol span{width:78px;height:78px;border-radius:16px;background:#fff;border:4px solid #1a7a3c;display:grid;place-items:center;font:700 50px 'Barlow Condensed'}
+.fila{display:flex;align-items:center;gap:18px;font:700 40px Barlow;padding:14px 6px;border-bottom:3px solid #e7e1cf}
+.fila:last-child{border:0}
+.fila .pos{width:60px;font:700 46px 'Barlow Condensed';color:#5b625a}
+.fila .pts{margin-left:auto;font:700 50px 'Barlow Condensed';color:#1a7a3c}
+.fila.up{background:#fff3cf;border-radius:14px}
+.flecha{color:#1e8e3e;font-size:36px}
+/* figuritas */
+.figu{position:absolute;inset:70px 70px 70px;background:var(--crema);border:14px solid #fff;border-radius:44px;overflow:hidden;color:var(--tinta);box-shadow:0 16px 0 rgba(0,0,0,.35)}
+.figu .top{height:760px;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.figu .top svg{height:720px;width:auto;overflow:visible}
+.figu .nro{position:absolute;top:26px;left:34px;width:110px;height:110px;border-radius:50%;background:#fff;color:var(--tinta);display:grid;place-items:center;font:700 70px 'Barlow Condensed'}
+.figu .sdg{position:absolute;top:36px;right:36px;font:700 40px 'Barlow Condensed';color:#fff}
+.figu .sdg b{color:#ffe08a}
+.figu .body{padding:34px 48px}
+.figu h2{font:700 96px/1 'Barlow Condensed'}
+.figu .quien{font:600 36px Barlow;color:#5b625a;margin-top:6px}
+.figu .frase{font:italic 700 46px/1.25 Barlow;margin-top:26px}
+/* destacadas */
+.dest .circ{position:absolute;left:50%;top:50%;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;background:var(--bg2);border:18px solid var(--oro);display:grid;place-items:center;overflow:hidden}
+.dest .ico{font-size:330px;line-height:1}
+.dest .circ svg{height:620px;width:auto;margin-top:120px;overflow:visible}
+</style>
+</head>
+<body>
+<div class="lista" id="lista"></div>
+<script>
+{
+const D='#1d1b1a';
+const sombra='<ellipse cx="100" cy="290" rx="52" ry="7" fill="#000" opacity=".28"/>';
+const piernas=(c,z)=>`<rect x="80" y="205" width="17" height="78" rx="8" fill="${c}"/><rect x="103" y="205" width="17" height="78" rx="8" fill="${c}"/><ellipse cx="86" cy="284" rx="15" ry="7" fill="${z}"/><ellipse cx="114" cy="284" rx="15" ry="7" fill="${z}"/>`;
+const torso=(c,k,x=62,w=76,r=28)=>`<clipPath id="t${k}"><rect x="${x}" y="128" width="${w}" height="94" rx="${r}"/></clipPath><rect x="${x}" y="128" width="${w}" height="94" rx="${r}" fill="${c}"/><rect x="104" y="120" width="60" height="110" fill="#000" opacity=".12" clip-path="url(#t${k})"/>`;
+const cuello=s=>`<rect x="91" y="116" width="18" height="18" rx="6" fill="${s}"/><rect x="91" y="116" width="18" height="18" rx="6" fill="#000" opacity=".12"/>`;
+const cabeza=s=>`<circle cx="62" cy="92" r="7" fill="${s}"/><circle cx="138" cy="92" r="7" fill="${s}"/><circle cx="100" cy="88" r="38" fill="${s}"/><path d="M100 50a38 38 0 0 1 0 76a26 38 0 0 0 0-76z" fill="#000" opacity=".07"/>`;
+const ojos=(y=90)=>`<circle cx="87" cy="${y}" r="4.3" fill="${D}"/><circle cx="113" cy="${y}" r="4.3" fill="${D}"/><circle cx="88.4" cy="${y-1.4}" r="1.3" fill="#fff"/><circle cx="114.4" cy="${y-1.4}" r="1.3" fill="#fff"/>`;
+const brazo=(d,c,w=17)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+const mano=(x,y,s,r=8)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${s}"/>`;
+
+const DIB={
+ profe(k){const s='#f0c29a',c='#2f6fb5';return sombra+piernas('#3a3f4b','#2a1f1a')+torso(c,k)+cuello(s)
+  +'<path d="M88 128l12 14 12-14z" fill="#fff"/>'
+  +brazo('M70 142L56 198',c)+mano(56,202,s)
+  +brazo('M130 142L148 176L130 186',c)
+  +'<g transform="rotate(-8 138 182)"><rect x="112" y="150" width="50" height="62" rx="5" fill="#8a5a3b"/><rect x="117" y="157" width="40" height="50" rx="2" fill="#fbf7ec"/><rect x="128" y="146" width="18" height="9" rx="3" fill="#b9b9b9"/><polyline points="121,174 130,167 139,171 152,160" stroke="#2f6fb5" stroke-width="2.5" fill="none"/><rect x="122" y="190" width="7" height="13" fill="#2f6fb5"/><rect x="132" y="184" width="7" height="19" fill="#2f6fb5"/><rect x="142" y="178" width="7" height="25" fill="#c8371e"/></g>'
+  +mano(128,187,s)+cabeza(s)
+  +'<path d="M63 78q-7 16 2 32q7-4 8-15z" fill="#d2d2d2"/><path d="M137 78q7 16-2 32q-7-4-8-15z" fill="#d2d2d2"/><ellipse cx="90" cy="62" rx="11" ry="5" fill="#fff" opacity=".35"/>'
+  +'<path d="M77 75q10-5 19 0M104 75q10-5 19 0" stroke="#9a9a9a" stroke-width="3" fill="none" stroke-linecap="round"/>'
+  +ojos()+'<g fill="#fff" fill-opacity=".18" stroke="#1f1f1f" stroke-width="3"><circle cx="87" cy="90" r="11"/><circle cx="113" cy="90" r="11"/></g><path d="M98 90h4" stroke="#1f1f1f" stroke-width="3"/>'
+  +'<path d="M85 106q15-9 30 0q-15 7-30 0z" fill="#c4c4c4"/><path d="M93 114q7 2.5 14 0" stroke="#7a3b2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>';},
+ tia(k){const s='#f3c6a5',c='#c2185b';return sombra
+  +'<rect x="84" y="228" width="12" height="56" rx="6" fill="'+s+'"/><rect x="104" y="228" width="12" height="56" rx="6" fill="'+s+'"/><ellipse cx="88" cy="285" rx="13" ry="6" fill="#6a1b3a"/><ellipse cx="112" cy="285" rx="13" ry="6" fill="#6a1b3a"/>'
+  +`<clipPath id="t${k}"><path d="M66 130Q100 118 134 130L148 236Q100 246 52 236Z"/></clipPath><path d="M66 130Q100 118 134 130L148 236Q100 246 52 236Z" fill="${c}"/><rect x="104" y="110" width="60" height="140" fill="#000" opacity=".12" clip-path="url(#t${k})"/>`
+  +cuello(s)+[86,93,100,107,114].map(x=>`<circle cx="${x}" cy="${x===100?134:132}" r="2.8" fill="#fff"/>`).join('')
+  +brazo('M72 140L58 190',c,15)+'<path d="M47 198q11-18 22 0" stroke="#5b3a29" stroke-width="3" fill="none"/><rect x="43" y="197" width="30" height="23" rx="5" fill="#7b4a32"/>'+mano(58,194,s)
+  +brazo('M128 140L150 114L150 98',c,15)
+  +'<rect x="137" y="56" width="27" height="45" rx="5" fill="#222"/><rect x="140" y="60" width="21" height="35" rx="2" fill="#ffd76a"/><text x="150.5" y="84" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="16" fill="#1d1d1d">1°</text>'
+  +mano(150,99,s)+cabeza(s)
+  +'<g fill="#a58bc4">'+[[70,68,16],[84,55,17],[100,50,18],[116,55,17],[130,68,16],[63,84,10],[137,84,10]].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}"/>`).join('')+'</g><g fill="#fff" opacity=".18"><circle cx="92" cy="46" r="6"/><circle cx="76" cy="60" r="5"/></g>'
+  +'<circle cx="63" cy="104" r="4" fill="#e0a21e"/><circle cx="137" cy="104" r="4" fill="#e0a21e"/>'
+  +'<ellipse cx="79" cy="102" rx="6.5" ry="4" fill="#f28b9b" opacity=".75"/><ellipse cx="121" cy="102" rx="6.5" ry="4" fill="#f28b9b" opacity=".75"/>'
+  +`<path d="M81 92q6-6 12 0M107 92q6-6 12 0" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+  +'<path d="M88 106q12 14 24 0z" fill="#8c2f39"/>';},
+ fana(k){const s='#e3a77f',o='#ef7d1f',b='#1f1f1f';return sombra+piernas('#2f4a7a','#f2f2f2')
+  +`<clipPath id="t${k}"><rect x="56" y="128" width="88" height="96" rx="34"/></clipPath><rect x="56" y="128" width="88" height="96" rx="34" fill="${o}"/><g clip-path="url(#t${k})">${[67,89,111,133].map(x=>`<rect x="${x}" y="120" width="11" height="110" fill="${b}"/>`).join('')}<rect x="104" y="120" width="60" height="110" fill="#000" opacity=".12"/></g>`
+  +cuello(s)
+  +brazo('M64 142L44 112L40 88',o)+mano(40,82,s,10)+brazo('M136 142L156 112L160 88',o)+mano(160,82,s,10)
+  +`<rect x="72" y="121" width="56" height="13" rx="6" fill="${o}"/><rect x="86" y="121" width="7" height="13" fill="${b}"/><rect x="107" y="121" width="7" height="13" fill="${b}"/><rect x="111" y="128" width="13" height="42" rx="3" fill="${o}"/><rect x="111" y="142" width="13" height="6" fill="${b}"/><rect x="111" y="156" width="13" height="6" fill="${b}"/>`
+  +cabeza(s)+'<path d="M63 80q37-48 74 0q-8-12-37-14q-29 2-37 14z" fill="#2b2018"/>'
+  +`<path d="M78 77l16 6M122 77l-16 6" stroke="${D}" stroke-width="4" stroke-linecap="round"/>`+ojos(91)
+  +`<rect x="72" y="98" width="5" height="13" rx="1" fill="${o}"/><rect x="78" y="98" width="5" height="13" rx="1" fill="${b}"/><rect x="117" y="98" width="5" height="13" rx="1" fill="${b}"/><rect x="123" y="98" width="5" height="13" rx="1" fill="${o}"/>`
+  +'<ellipse cx="100" cy="111" rx="11" ry="9.5" fill="#5a1e1e"/><ellipse cx="100" cy="116" rx="7" ry="3.5" fill="#e46b6b"/>';},
+ colgado(k){const s='#edc09a',c='#5f7466';return sombra+piernas('#34507e','#e9e9e9')+torso(c,k)
+  +'<path d="M56 112Q56 50 100 48Q144 50 144 112Z" fill="#4c5e52"/>'+cuello(s)
+  +'<path d="M92 134l-2 28M108 134l2 28" stroke="#e2e2e2" stroke-width="2.5" stroke-linecap="round"/><rect x="76" y="186" width="48" height="18" rx="8" fill="#000" opacity=".12"/>'
+  +brazo('M68 142L60 198',c)+mano(60,202,s)
+  +brazo('M132 142L146 178L132 184',c)
+  +'<rect x="118" y="146" width="25" height="41" rx="4" fill="#1d1d1d"/><rect x="121" y="150" width="19" height="33" rx="2" fill="#fdecea"/><circle cx="130.5" cy="164" r="7" stroke="#d93025" stroke-width="2.2" fill="none"/><path d="M130.5 160v4l3 2" stroke="#d93025" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="148" cy="143" r="11" fill="#d93025"/><text x="148" y="147" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="12" fill="#fff">1 h</text>'
+  +mano(131,186,s)
+  +'<path d="M74 124q26 18 52 0" stroke="#222" stroke-width="5" fill="none"/><circle cx="72" cy="124" r="8" fill="#222"/><circle cx="128" cy="124" r="8" fill="#222"/>'
+  +cabeza(s)+'<path d="M61 84l5-24 9 12 5-21 11 14 8-18 8 17 10-13 5 20 7-3-2 17q-34-15-66-1z" fill="#3b2a20"/>'
+  +`<path d="M81 92q6 3.5 12 0M107 92q6 3.5 12 0" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M82 98q5 2 10 0M108 98q5 2 10 0" stroke="#c98f6b" stroke-width="2" fill="none" stroke-linecap="round"/>`
+  +'<ellipse cx="102" cy="111" rx="4.5" ry="3.5" fill="#6b2a22"/>';},
+ yolodije(k){const s='#d9a07a',c='#f2c230';return sombra+piernas('#c9b38a','#5b3a29')+torso(c,k)+cuello(s)
+  +`<path d="M89 128l11 17 11-17z" fill="${s}"/><path d="M86 128l14 17-8 4zM114 128l-14 17 8 4z" fill="#d9a91f"/>`
+  +brazo('M132 142L166 136',c)+mano(168,136,s)+'<rect x="172" y="132" width="13" height="5.5" rx="2.7" fill="'+s+'"/>'
+  +brazo('M68 142L50 132L50 112',c)
+  +'<rect x="36" y="68" width="27" height="43" rx="5" fill="#222"/><rect x="39" y="72" width="21" height="34" rx="2" fill="#e8f5e9"/><path d="M43 90l5 5 9-11" stroke="#1e8e3e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+  +mano(50,110,s)+cabeza(s)
+  +'<path d="M61 86q-3-36 35-42q31-4 43 18q4 11 0 24q-6-19-39-17q-27 2-39 17z" fill="#1e1a17"/>'
+  +'<rect x="75" y="56" width="21" height="11" rx="4" fill="#111"/><rect x="104" y="56" width="21" height="11" rx="4" fill="#111"/><path d="M96 60h8" stroke="#111" stroke-width="3"/><rect x="78" y="58" width="6" height="3" rx="1.5" fill="#fff" opacity=".4"/>'
+  +`<path d="M79 80q8-4 15 0M106 73q8-6 16-2" stroke="${D}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+  +`<circle cx="87" cy="90" r="4.3" fill="${D}"/><path d="M108 90q5-3 10 0" stroke="${D}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+  +'<ellipse cx="100" cy="113" rx="24" ry="12" fill="#000" opacity=".08"/><path d="M89 108q12 8 23-5" stroke="#5a2b20" stroke-width="3" fill="none" stroke-linecap="round"/>';}
+};
+
+let n=0;
+const fig=(id,h,vb='0 0 200 300')=>`<svg viewBox="${vb}" style="height:${h}px">${DIB[id](++n)}</svg>`;
+const marca='<div class="marca">SEÑAL DE <b>GOL</b></div>';
+const PL={
+ a1:`${marca}<div class="num">1/5</div>
+   <div class="txt" style="text-align:center;top:140px"><img src="logo-retocado.png" style="width:500px;height:500px;display:block;margin:0 auto 34px">
+   <h1>El prode de <em>tu grupo</em></h1><p style="margin:20px auto 0;text-align:center">Llega el 1 de enero. Gratis y sin apuestas.</p></div>
+   <div class="cancha" style="height:200px"></div><div class="pjs" style="bottom:40px">${['profe','tia','fana','colgado','yolodije'].map(id=>fig(id,250)).join('')}</div>`,
+ a2:`${marca}<div class="num">2/5</div>
+   <div class="txt"><h1>Pronosticás<br><em>cada fecha</em></h1><p>Ponés cuántos goles hace cada uno y guardás. Hasta que cierra la fecha, lo cambiás cuando quieras.</p>
+   <div class="tarjeta" style="margin-top:44px;width:700px;font-size:34px">
+    <div class="part"><span style="width:250px">Atlético Fernet</span><div class="gol"><span>2</span><span>1</span></div><span style="width:250px;text-align:right">Sportivo Mate</span></div>
+    <div class="part"><span style="width:250px">Def. Choripán</span><div class="gol"><span>1</span><span>1</span></div><span style="width:250px;text-align:right">Asado Juniors</span></div></div></div>
+   <div class="cancha"></div><div class="pjs" style="justify-content:flex-end;padding-right:60px">${fig('profe',560)}</div>`,
+ a3:`${marca}<div class="num">3/5</div>
+   <div class="txt"><h1>Armás tu grupo<br><em>con amigos</em></h1><p>Creás el grupo y mandás el link de invitación por WhatsApp. Cada grupo tiene su tabla y su chat.</p>
+   <div class="tarjeta" style="margin-top:44px;width:640px;font:700 40px Barlow">👥 Los del asado<div style="font:600 32px Barlow;color:#5b625a;margin-top:10px">🔗 Tocá el link para sumarte</div></div></div>
+   <div class="cancha"></div><div class="pjs" style="justify-content:flex-end;padding-right:70px">${fig('tia',560)}</div>`,
+ a4:`${marca}<div class="num">4/5</div>
+   <div class="txt"><h1>La tabla se mueve<br><em>con cada gol</em></h1>
+   <div class="tarjeta" style="margin-top:44px;width:660px">
+    <div class="fila up"><span class="pos">1</span>Marta <span class="flecha">▲</span><span class="pts">21</span></div>
+    <div class="fila"><span class="pos">2</span>Gonza<span class="pts">18</span></div>
+    <div class="fila"><span class="pos">3</span>Cacho<span class="pts">16</span></div>
+    <div class="fila"><span class="pos">4</span>Osvaldo<span class="pts">9</span></div></div></div>
+   <div class="cancha"></div><div class="pjs" style="justify-content:flex-end;padding-right:50px">${fig('yolodije',540)}</div>`,
+ a5:`${marca}<div class="num">5/5</div>
+   <div class="txt" style="text-align:center;top:330px"><h1>Gratis y<br><em>sin apuestas</em></h1><p style="margin:28px auto 0">Se juega por la gloria (o por el asado).<br>Arrancamos el 1 de enero.</p></div>
+   <div class="cancha"></div><div class="pjs">${['profe','tia','fana','colgado','yolodije'].map(id=>fig(id,300)).join('')}</div>`,
+};
+const P=[
+ ['profe','El Profe','Osvaldo, 58 años','"Según los números, esto termina 2 a 1."','#2f6fb5'],
+ ['tia','La Tía','Marta, 64 años','"Voy primera y no sé ni quién juega."','#c2185b'],
+ ['fana','El Fanático','Cacho, 41 años','"3 a 0 y no se habla más."','#d9661a'],
+ ['colgado','El Colgado','Nico, 24 años','"¿Hoy cerraba?"','#55695b'],
+ ['yolodije','El "Yo lo dije"','Gonza, 33 años','"Yo lo dije. Tengo captura."','#c79a12'],
+];
+P.forEach(([id,apodo,quien,frase,color],i)=>{PL['b'+(i+1)]=`<div class="figu"><div class="top" style="background:${color}">
+  <div class="nro">${i+1}</div><div class="sdg">SEÑAL DE <b>GOL</b></div>${fig(id,720)}</div>
+  <div class="body"><h2>${apodo}</h2><div class="quien">${quien}</div><div class="frase">${frase}</div></div></div>`;});
+PL.b6=`${marca}<div class="txt" style="text-align:center;top:360px"><h1>¿Quién sos <em>vos</em>?</h1>
+  <p style="margin:30px auto 0">Comentá con el número y etiquetá<br>a los otros cuatro de tu grupo.</p></div>
+  <div class="cancha"></div><div class="pjs">${P.map(([id],i)=>`<div style="text-align:center">${fig(id,300)}<div style="font:700 56px 'Barlow Condensed';margin-top:-6px">${i+1}</div></div>`).join('')}</div>`;
+const D2=[['d1','📐'],['d2','👥'],['d3',null],['d4','🔔']];
+D2.forEach(([k,ico])=>{PL[k]=`<div class="circ">${ico?`<div class="ico">${ico}</div>`:fig('tia',620,'0 20 200 280')}</div>`;});
+const sel=new URLSearchParams(location.search).get('p');
+const L=document.getElementById('lista');
+if(sel){document.body.style.background='transparent';L.className='';L.style.padding=0;}
+L.innerHTML=Object.entries(PL).filter(([k])=>!sel||k===sel).map(([k,h])=>`<div class="pl${k[0]==='d'?' dest':''}" id="${k}">${h}</div>`).join('');
+}
+</script>
+</body>
+</html>
