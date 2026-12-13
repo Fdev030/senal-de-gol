@@ -34,7 +34,8 @@ Vale el resultado al final del **tiempo reglamentario** (90 minutos más el adic
 
 - **Estadísticas:** la tabla de posiciones, con puntos, aciertos de partido y resultados exactos. Se puede ver por torneo, por fecha, de todos o de un grupo. A igualdad de puntos, se comparte el puesto.
 - **Comparativa:** los pronósticos de todos en una fecha, partido por partido (después del cierre).
-- **Campeones:** el podio de cada temporada, que registra el Admin VIP, y el **🏛️ Salón de la fama**, con los títulos y podios de cada jugador.
+- **Temporadas:** cuando termina la temporada de un torneo, el Admin VIP la renueva: la tabla de ese torneo vuelve a cero para todos (también en los grupos) y las fechas arrancan de nuevo en la 1. Cada torneo se renueva cuando termina el suyo. Lo jugado no se pierde: en Estadísticas, elegí el torneo y después la **Temporada** para ver la tabla final de las anteriores. La tabla de **Todos** suma solo las temporadas que se están jugando.
+- **Campeones:** el podio de cada temporada, que guarda el Admin VIP al renovarla, y el **🏛️ Salón de la fama**, con los títulos y podios de cada jugador. El podio de cada grupo se guarda solo al renovar (cuenta para el logro 🏆 Podio y aparece en la tarjeta de jugador): si hay empate en puntos, desempatan los resultados exactos y después los aciertos de partido.
 - **🔴 En vivo:** los partidos cargados de ayer, hoy y mañana, con el resultado y el minuto mientras se juegan, y cómo va quedando la tabla del día (📈 Así va el día). Es solo para seguirlos: los puntos se calculan con el resultado oficial que carga el Admin VIP, al final del tiempo reglamentario.
 - **Tarjeta de jugador:** tocando el nombre de alguien (en Estadísticas, Comparativa, el chat o el Salón de la fama) ves su apodo, su equipo, su estado, su puesto, su efectividad y sus títulos. Su nombre real solo aparece si están en un mismo grupo.
 
@@ -129,6 +130,6 @@ Los logros se revisan cada 10 minutos, después de que el Admin VIP carga los re
 
 ## 12. El Admin VIP
 
-El Admin VIP carga los torneos, las fechas, los partidos, los horarios de cierre y los resultados. Si hay un error en un resultado o un partido suspendido, lo corrige él y las tablas se actualizan solas.
+El Admin VIP carga los torneos, las fechas, los partidos, los horarios de cierre y los resultados, y renueva cada torneo cuando termina su temporada. Si hay un error en un resultado o un partido suspendido, lo corrige él y las tablas se actualizan solas.
 
 Ante cualquier duda o situación que este reglamento no contemple, decide el Admin VIP.

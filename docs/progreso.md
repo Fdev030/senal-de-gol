@@ -5,6 +5,18 @@
 ## Historial
 
 
+
+### 2026-12-12 — Renovar temporada (D-052), en pruebas
+- **Responsable:** Claude Code
+- **Hecho:** `sql/56` (columnas `torneos.archivo_de` y `temporada`, `renovar_torneo`, `tabla_posiciones` y
+  `rellenar_randoms` ajustadas), sección "🔄 Fin de temporada" y ventana en el panel VIP, selector "Temporada" en
+  Estadísticas, Salón solo con podios generales, `tabla-publica` sin temporadas viejas en "Todos". APP_VERSION 2026121202.
+- **Verificación:** en pruebas, dentro de una transacción deshecha, como VIP: renovar el Clausura movió 17 fechas y 1676
+  pronósticos; la tabla del Clausura quedó vacía; la de "clausura_2026" igual a la de antes (general y grupo Pro, 0
+  diferencias); "Todos" bajó de 608 a 257 (sin la temporada vieja); podio general + 2 de grupo; repetir el nombre y un
+  no VIP dan error; `rellenar_randoms` corre. `node --check` de app.js y de tabla-publica; Chrome sin sesión carga la portada.
+- **Falta:** prueba en localhost de Franco, `tabla-publica` publicada, `sql/56` en producción y push.
+
 ### 2026-12-12 — Ingreso con Google probado en pruebas (D-045, D-050) y suscripción renovada en producción (D-049)
 - **Responsable:** Claude Code (SQL con psql, código y verificación por la API); Franco (Google Cloud, panel de Supabase,
   funciones `avisos-push` y `cuentas`, pruebas en localhost)

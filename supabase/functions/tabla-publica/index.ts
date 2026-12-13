@@ -91,7 +91,9 @@ async function armar(db: SupabaseClient, token: string) {
 
   const { data: gente } = await db.from("usuarios").select("id,nombre").in("id", ids);
   const apodo = new Map<string, string>((gente || []).map((u: { id: string; nombre: string }) => [u.id, u.nombre]));
-  const { data: torneos } = await db.from("torneos").select("clave,nombre,icono,orden,visible").order("orden");
+  const { data: torneos } = await db.from("torneos").select("clave,nombre,icono,orden,visible,archivo_de").order("orden");
+  // D-052: las temporadas archivadas no suman en "Todos los torneos" (y como están ocultas, tampoco tienen pestaña).
+  const archivadas = new Set(((torneos || []) as { clave: string; archivo_de: string | null }[]).filter((t) => t.archivo_de).map((t) => t.clave));
 
   const [preds, autos, renov] = await Promise.all([
     todas<Pred>((a, b) => db.from("pronosticos")
@@ -110,7 +112,8 @@ async function armar(db: SupabaseClient, token: string) {
     const nombre = apodo.get(p.usuario_id);
     if (!nombre) continue;
     if (elegidos && !elegidos.includes(p.torneo_clave)) continue;
-    for (const clave of ["", p.torneo_clave]) {
+    const claves = archivadas.has(p.torneo_clave) ? [p.torneo_clave] : ["", p.torneo_clave];
+    for (const clave of claves) {
       const t = (tablas[clave] = tablas[clave] || new Map());
       if (!t.has(p.usuario_id)) t.set(p.usuario_id, { nombre, pts: 0, aP: 0, aG: 0, total: 0 });
     }
@@ -119,7 +122,7 @@ async function armar(db: SupabaseClient, token: string) {
     if (!r || r.goles_local == null || r.goles_visitante == null) continue;
     const pts = calcPts(p.goles_local, p.goles_visitante, r.goles_local, r.goles_visitante);
     const exacto = p.goles_local === r.goles_local && p.goles_visitante === r.goles_visitante;
-    for (const clave of ["", p.torneo_clave]) {
+    for (const clave of claves) {
       const f = tablas[clave].get(p.usuario_id)!;
       f.total++; f.pts += pts; if (pts > 0) f.aP++; if (exacto) f.aG++;
     }

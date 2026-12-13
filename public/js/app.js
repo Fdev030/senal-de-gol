@@ -27,6 +27,12 @@ export function App(){
   const [forcePassword,setForcePassword]=useState(false);
   const [page,setPage]=useState('prode');
   const [torneos,setTorneos]=useState([]);
+  // Temporadas archivadas (D-052): torneos con archivo_de. No van al menú: solo al selector de temporada de la tabla.
+  const [archivos,setArchivos]=useState([]);
+  function separarTorneos(data){setArchivos((data||[]).filter(t=>t.archivo_de));return (data||[]).filter(t=>!t.archivo_de);}
+  const archivosDe=clave=>{const tt=torneos.find(t=>t.clave===clave);return tt?archivos.filter(a=>a.archivo_de===tt.id).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||'')):[];};
+  // Renovar la temporada de un torneo (D-052): datos de la ventana del VIP.
+  const [renov,setRenov]=useState(null); // {temporada, guardar, tabla, podio:[id,id,id], confirma, abiertas, fechas, cargando}
   const [curT,setCurT]=useState(null);
   const [curF,setCurF]=useState(1);
   const [fechaObj,setFechaObj]=useState(null);
@@ -52,6 +58,7 @@ export function App(){
   const [compareZoom,setCompareZoom]=useState(100);
   const [statsT,setStatsT]=useState(null);
   const [statsF,setStatsF]=useState(null);
+  const [statsArch,setStatsArch]=useState(null); // clave de una temporada archivada elegida en la tabla (D-052)
   const [activeGrupo,setActiveGrupo]=useState(()=>{try{return sessionStorage.getItem('sdg_grupo')||null;}catch(e){return null;}}); // null=Competición General (todos)
   function chooseGrupo(id){setActiveGrupo(id);try{if(id)sessionStorage.setItem('sdg_grupo',id);else sessionStorage.removeItem('sdg_grupo');}catch(e){}}
 
@@ -208,8 +215,9 @@ export function App(){
   useEffect(()=>{
     if(!user||user.isVip)return;
     (async()=>{
-      const {data}=await db.from('torneos').select('*').order('orden');
-      if(!data?.length)return;
+      const {data:todos}=await db.from('torneos').select('*').order('orden');
+      if(!todos?.length)return;
+      const data=separarTorneos(todos);
       setTorneos(data);
       setCurT(prev=>{
         if(prev&&data.find(t=>t.id===prev.id&&t.visible!==false))return prev;
@@ -275,7 +283,8 @@ export function App(){
     if(est==='error'){showT('❌ El pago no se completó','error');return;}
     if(ref&&/^[0-9a-f-]{36}$/.test(ref))esperarPago(ref,showT,async()=>{await cargarPremium();await loadMisGrupos();});
   },[user?.id]);
-  useEffect(()=>{if(page==='stats')loadStats();},[page,statsT,statsF,curT,activeGrupo]);
+  useEffect(()=>{if(page==='stats')loadStats();},[page,statsT,statsF,statsArch,curT,activeGrupo]);
+  useEffect(()=>{setStatsArch(null);},[statsT]);
   useEffect(()=>{if(showChamp&&isVip)loadAllUsers();},[showChamp]);
   useEffect(()=>{if(page!=='stats'||!activeGrupo){setPremiosGrupo(null);return;}db.from('grupo_premios').select('activo,premios,nota').eq('grupo_id',activeGrupo).maybeSingle().then(({data})=>setPremiosGrupo(data||null));},[page,activeGrupo]);
   // Panel "estado de la fecha": se carga al abrirlo y se recarga si cambia la fecha, el grupo o se guardan pronósticos.
@@ -305,7 +314,7 @@ export function App(){
     return()=>clearInterval(cdRef.current);
   },[fechaObj,user,isVip]);
 
-  async function loadTorneos(){const {data}=await db.from('torneos').select('*').order('orden');if(data?.length){setTorneos(data);const vis=(isVip?data:data.filter(t=>t.visible!==false));setCurT(vis[0]||data[0]);}}
+  async function loadTorneos(){const {data:todos}=await db.from('torneos').select('*').order('orden');const data=separarTorneos(todos);if(data?.length){setTorneos(data);const vis=(isVip?data:data.filter(t=>t.visible!==false));setCurT(vis[0]||data[0]);}}
   // Usuarios: se piden solo los que se muestran (no la lista entera: con miles de usuarios pesaría mucho, D-033).
   // Quedan guardados en usuariosRef hasta cambiar de torneo.
   async function cargarUsuarios(ids){
@@ -422,7 +431,7 @@ export function App(){
 
   // Tabla de posiciones: la calcula la base (tabla_posiciones) y devuelve una fila por jugador.
   async function loadStats(){
-    const {data,error}=await db.rpc('tabla_posiciones',{p_torneo:statsT||null,p_fecha:statsT&&statsF!==null?statsF:null,p_grupo:activeGrupo||null});
+    const {data,error}=await db.rpc('tabla_posiciones',{p_torneo:statsArch||statsT||null,p_fecha:statsT&&statsF!==null?statsF:null,p_grupo:activeGrupo||null});
     if(error){console.error('tabla_posiciones',error.message);showT('❌ No se pudo cargar la tabla','error');setStatsData([]);return;}
     // Mismo armado que antes: en un grupo se muestra el nombre real; si dos tienen el mismo nombre, se suman.
     const map={};
@@ -436,7 +445,7 @@ export function App(){
   }
 
   async function loadChampions(){
-    const {data}=await db.from('temporadas').select(`*,torneos(nombre,icono,clave),u1:usuarios!temporadas_primer_id_fkey(nombre,nombre_real,equipo_favorito),u2:usuarios!temporadas_segundo_id_fkey(nombre,nombre_real,equipo_favorito),u3:usuarios!temporadas_tercer_id_fkey(nombre,nombre_real,equipo_favorito)`).order('anio',{ascending:false});
+    const {data}=await db.from('temporadas').select(`*,torneos(nombre,icono,clave),u1:usuarios!temporadas_primer_id_fkey(nombre,nombre_real,equipo_favorito),u2:usuarios!temporadas_segundo_id_fkey(nombre,nombre_real,equipo_favorito),u3:usuarios!temporadas_tercer_id_fkey(nombre,nombre_real,equipo_favorito)`).is('grupo_id',null).order('anio',{ascending:false});
     setChampData(data||[]);setChampYears([...new Set((data||[]).map(t=>t.anio).filter(Boolean))].sort((a,b)=>b-a));
   }
   async function loadReglamento(){const {data}=await db.from('reglamento').select('*').limit(1).single();if(data){setRegTxt(data.contenido);setRegId(data.id);setRegDraft(data.contenido);}}
@@ -732,6 +741,35 @@ export function App(){
     showT('✓ Resultados guardados. Los puntos se calculan automáticamente para todos los participantes.','success');
   }
   async function fetchApiPartidos(){if(!LEAGUE_MAP[curT.clave]){showT('Torneo manual','warning');return;}if(!apiRound.trim()){showT('⚠ Ingresá la ronda','warning');return;}setApiSt('loading');setApiMsg('');const {fixtures,msg}=await apiFetch(curT.clave,apiSeason,apiRound);if(!fixtures){setApiSt('err');setApiMsg(msg);return;}const rows=fixtures.map(f=>({...f,fecha_id:fechaObj.id}));let {error}=await db.from('partidos').upsert(rows,{onConflict:'api_fixture_id,fecha_id'});if(error){const {error:e2}=await db.from('partidos').insert(rows.map(({api_fixture_id,...r})=>r));if(e2){setApiSt('err');setApiMsg('Error: '+e2.message);return;}}setApiSt('ok');await loadFP();showT(`✓ ${fixtures.length} partidos cargados`,'success');}
+
+  // RENOVAR TEMPORADA (D-052)
+  async function abrirRenovar(){
+    if(!curT)return;
+    setRenov({temporada:String(new Date().getFullYear()),guardar:true,tabla:null,podio:['','',''],confirma:'',abiertas:0,fechas:null,cargando:false});
+    const [{data:tabla},{data:fs}]=await Promise.all([
+      db.rpc('tabla_posiciones',{p_torneo:curT.clave,p_fecha:null,p_grupo:null}),
+      db.from('fechas').select('id,deadline').eq('torneo_id',curT.id)]);
+    const filas=(tabla||[]).filter(f=>f.total>0).sort((a,b)=>b.pts-a.pts||b.ag-a.ag||b.ap-a.ap||a.nombre.localeCompare(b.nombre));
+    const ahora=Date.now(),abiertas=(fs||[]).filter(f=>!f.deadline||new Date(f.deadline).getTime()>ahora).length;
+    setRenov(r=>r&&({...r,tabla:filas,podio:[0,1,2].map(i=>filas[i]?.usuario_id||''),abiertas,fechas:(fs||[]).length}));
+  }
+  async function confirmarRenovar(){
+    if(!renov||!curT)return;
+    const temp=renov.temporada.trim();
+    if(temp.length<2){showT('⚠ Poné el nombre de la temporada que termina','warning');return;}
+    if(renov.confirma.trim().toUpperCase()!=='RENOVAR'){showT('⚠ Escribí RENOVAR para confirmar','warning');return;}
+    const [p1,p2,p3]=renov.podio;
+    const conPodio=renov.guardar&&renov.tabla?.length>0;
+    if(conPodio&&!p1){showT('⚠ Elegí al menos el campeón, o destildá "Guardar el podio"','warning');return;}
+    if(conPodio&&((p1&&(p1===p2||p1===p3))||(p2&&p2===p3))){showT('⚠ Un jugador no puede estar dos veces en el podio','warning');return;}
+    setRenov(r=>({...r,cargando:true}));
+    const {data,error}=await db.rpc('renovar_torneo',{p_torneo:curT.id,p_temporada:temp,p_guardar_podio:!!renov.guardar,p_primer:conPodio&&p1||null,p_segundo:conPodio&&p2||null,p_tercer:conPodio&&p3||null});
+    if(error){setRenov(r=>({...r,cargando:false}));showT('❌ '+error.message,'error');return;}
+    const {data:todos}=await db.from('torneos').select('*').order('orden');
+    const lista=separarTorneos(todos);setTorneos(lista);setCurT(lista.find(t=>t.id===curT.id)||curT);setCurF(1);
+    setRenov(null);loadChampions();
+    showT(`✓ ${data?.nombre||'Temporada'} guardada: la tabla de ${curT.nombre} arranca de cero`,'success');
+  }
 
   // CHAMPIONS
   async function saveChampion(){
@@ -1151,11 +1189,11 @@ export function App(){
   // Filtro de fechas en Estadísticas (D-043): a la vista, las últimas 5 fechas cerradas del torneo elegido.
   const [statsUlt,setStatsUlt]=useState(null);
   useEffect(()=>{
-    setStatsUlt(null);const t=torneos.find(x=>x.clave===statsT);if(!t)return;let vale=true;
+    setStatsUlt(null);const t=statsArch?archivos.find(x=>x.clave===statsArch):torneos.find(x=>x.clave===statsT);if(!t)return;let vale=true;
     db.from('fechas').select('numero').eq('torneo_id',t.id).lte('deadline',new Date().toISOString()).order('numero',{ascending:false}).limit(1)
       .then(({data})=>{if(vale)setStatsUlt(data?.[0]?.numero||null);});
     return()=>{vale=false;};
-  },[statsT]);
+  },[statsT,statsArch]);
   useEffect(()=>{if(!user?.id)return;cargarCampana();const alVolver=()=>{if(!document.hidden&&Date.now()-campanaUlt.current>600000)cargarCampana();};document.addEventListener('visibilitychange',alVolver);return()=>document.removeEventListener('visibilitychange',alVolver);},[user?.id]);
   const campanaSinLeer=campanaVisible.filter(a=>a.creado_en>campanaVisto).length;
   function abrirCampana(){
@@ -1444,6 +1482,7 @@ export function App(){
   const proActivo=esPro(grupoActivo);
   const torneosStats=proActivo&&grupoActivo.torneos?.length?torneos.filter(t=>grupoActivo.torneos.includes(t.clave)):torneos;
   const torneoStats=torneos.find(t=>t.clave===statsT);
+  const torneoFechasStats=statsArch?archivos.find(t=>t.clave===statsArch):torneoStats;
   const tituloStats=torneoStats?`${torneoStats.nombre}${statsF!==null?` · ${torneoStats.label_fecha||'Fecha'} ${statsF}`:''}`:'Todos los torneos';
   async function copiarResumen(){
     const txt=textoResumen(grupoActivo,tituloStats,statsData);
@@ -1545,9 +1584,12 @@ export function App(){
           proActivo&&h(MarcaGrupo,{grupo:grupoActivo}),
           h('div',{className:'filter-label'},'Filtrar por torneo'),
           h(FiltroCorto,{primero:{on:!statsT,onClick:()=>setStatsT(null),contenido:'Todos'},items:torneosStats.map(t=>({k:t.id,on:statsT===t.clave,style:{display:'inline-flex',alignItems:'center',gap:5},onClick:()=>setStatsT(t.clave),contenido:[h(TorneoIcon,{key:'i',icono:t.icono,size:14}),t.nombre]}))}),
+          statsT&&archivosDe(statsT).length>0&&h('div',null,h('div',{className:'filter-label',style:{marginTop:8}},'Temporada'),h(FiltroCorto,{
+            primero:{on:!statsArch,onClick:()=>{setStatsArch(null);setStatsF(null);},contenido:'Actual'},
+            items:archivosDe(statsT).map(a=>({k:a.id,on:statsArch===a.clave,onClick:()=>{setStatsArch(a.clave);setStatsF(null);},contenido:a.temporada||a.nombre}))})),
           statsT&&h('div',null,h('div',{className:'filter-label',style:{marginTop:8}},'Filtrar por fecha'),h(FiltroCorto,{primero:{on:statsF===null,onClick:()=>setStatsF(null),contenido:'Todas'},
             aLaVista:it=>statsUlt?it.k<=statsUlt&&it.k>statsUlt-5:it.k<=5,
-            items:Array.from({length:torneos.find(t=>t.clave===statsT)?.total_fechas||14},(_,i)=>i+1).map(f=>({k:f,on:statsF===f,onClick:()=>setStatsF(f),contenido:`${torneos.find(t=>t.clave===statsT)?.label_fecha||'F'} ${f}`}))})),
+            items:Array.from({length:torneoFechasStats?.total_fechas||14},(_,i)=>i+1).map(f=>({k:f,on:statsF===f,onClick:()=>setStatsF(f),contenido:`${torneoFechasStats?.label_fecha||'F'} ${f}`}))})),
           misGrupos.length>0&&GrupoFilterTabs({current:activeGrupo,onChange:chooseGrupo}),
           activeGrupo&&premiosGrupo?.activo&&(premiosGrupo.premios||[]).some(Boolean)&&h('div',{className:'premios'},
             h('div',{className:'premios-tit'},'🏆 Premios del grupo'),
@@ -1826,6 +1868,11 @@ export function App(){
             )
           ),
           curT&&h('div',{className:'vsec'},
+            h('h4',null,'🔄 Fin de temporada'),
+            h('div',{style:{fontSize:12,color:'var(--tx2)',marginBottom:8,lineHeight:1.5}},'Cuando termina la temporada de este torneo: la tabla vuelve a cero para todos (también en los grupos) y las fechas arrancan de nuevo en la 1. Lo jugado queda guardado y se puede ver en Estadísticas → Temporada.'),
+            h('button',{className:'bedl',onClick:abrirRenovar},`Renovar temporada de ${curT.nombre}`)
+          ),
+          curT&&h('div',{className:'vsec'},
             h('h4',null,'⏰ Horario de Cierre'),
             h('div',{style:{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}},
               h('span',{style:{fontSize:12,color:'var(--tx2)',fontWeight:600}},fechaObj?.deadline?h('span',null,'Actual: ',h('strong',{style:{color:'var(--ac)'}},fmtDate(fechaObj.deadline))):h('span',{style:{color:'var(--tx3)'}},'Sin horario')),
@@ -1958,6 +2005,33 @@ export function App(){
 
     showAddF&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setShowAddF(false);}},
       h('div',{className:'mdl vip-mdl'},h('h3',{style:{color:'var(--vip)'}},'➕ Agregar Fechas'),h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:12}},`${curT?.nombre} tiene ${curT?.total_fechas} fechas actualmente.`),h('label',{className:'mlbl'},'¿Cuántas fechas agregar?'),h('input',{type:'number',className:'mi',min:1,max:50,value:addFCount,onChange:e=>setAddFCount(+e.target.value),onKeyDown:e=>e.key==='Enter'&&addFechas()}),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>setShowAddF(false)},'Cancelar'),h('button',{className:'btn-v',onClick:addFechas},`Agregar ${addFCount} fecha${addFCount!==1?'s':''}`)))
+    ),
+
+    renov&&curT&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'&&!renov.cargando)setRenov(null);}},
+      h('div',{className:'mdl vip-mdl'},
+        h('h3',{style:{color:'var(--vip)'}},`🔄 Renovar ${curT.nombre}`),
+        h('div',{style:{fontSize:12,color:'var(--tx2)',marginBottom:10,lineHeight:1.5}},
+          `La tabla de ${curT.nombre} vuelve a cero para todos, también en los grupos. Las ${renov.fechas??'…'} fechas jugadas, con sus partidos y pronósticos, pasan a la temporada que pongas acá abajo, y cualquiera la puede seguir viendo en Estadísticas. Desde la página no se puede deshacer.`),
+        renov.abiertas>0&&h('div',{className:'mdl-err'},`⚠ Hay ${renov.abiertas} fecha${renov.abiertas!==1?'s':''} sin cerrar: también pasa${renov.abiertas!==1?'n':''} a la temporada vieja. Si es de la temporada nueva, borrala antes de renovar.`),
+        h('label',{className:'mlbl'},'Nombre de la temporada que termina'),
+        h('input',{type:'text',className:'mi',value:renov.temporada,maxLength:30,placeholder:'Ej: 2026',onChange:e=>setRenov(r=>({...r,temporada:e.target.value}))}),
+        h('div',{style:{fontSize:11,color:'var(--tx3)',margin:'-4px 0 10px'}},`Va a quedar como "${curT.nombre} ${renov.temporada.trim()||'…'}".`),
+        h('label',{style:{display:'flex',alignItems:'center',gap:8,fontSize:13,fontWeight:600,margin:'6px 0 8px'}},
+          h('input',{type:'checkbox',checked:renov.guardar,onChange:e=>setRenov(r=>({...r,guardar:e.target.checked}))}),'Guardar el podio en el Salón de la fama'),
+        renov.guardar&&(renov.tabla===null?h('div',{style:{fontSize:12,color:'var(--tx3)'}},'Cargando la tabla...')
+          :renov.tabla.length===0?h('div',{style:{fontSize:12,color:'var(--tx3)'}},'Nadie sumó puntos en este torneo: no hay podio para guardar.')
+          :h('div',null,
+            h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:6}},'Propuesto con la tabla final. Si hay empate, elegí vos. El podio de cada grupo se calcula solo (desempatan los resultados exactos).'),
+            ['🥇 1°','🥈 2°','🥉 3°'].map((pos,i)=>h('div',{key:i},h('label',{className:'mlbl'},pos),
+              h('select',{className:'mse',value:renov.podio[i],onChange:e=>{const v=e.target.value;setRenov(r=>{const p=[...r.podio];p[i]=v;return {...r,podio:p};});}},
+                h('option',{value:''},'— Nadie —'),
+                renov.tabla.map(f=>h('option',{key:f.usuario_id,value:f.usuario_id},`${f.nombre} · ${f.pts} pts`))))))),
+        h('label',{className:'mlbl',style:{marginTop:10}},'Para confirmar, escribí RENOVAR'),
+        h('input',{type:'text',className:'mi',value:renov.confirma,onChange:e=>setRenov(r=>({...r,confirma:e.target.value}))}),
+        h('div',{className:'mda'},
+          h('button',{className:'btn-c',disabled:renov.cargando,onClick:()=>setRenov(null)},'Cancelar'),
+          h('button',{className:'btn-v',disabled:renov.cargando||renov.confirma.trim().toUpperCase()!=='RENOVAR',onClick:confirmarRenovar},renov.cargando?'Renovando...':'Renovar temporada'))
+      )
     ),
 
     showChamp&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'){setShowChamp(false);setChampEditId(null);}}},

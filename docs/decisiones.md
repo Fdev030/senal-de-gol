@@ -639,3 +639,25 @@
   borró el webhook `aviso_chat` de producción; EmailJS queda solo para recuperar la contraseña. La función `aviso-chat`
   sigue publicada pero ya no se llama.
 - **Volver atrás:** recrear el webhook en Database → Webhooks (ver `sql/55`).
+
+### D-052 — Renovar la temporada de un torneo
+- **Fecha:** 2026-12-12
+- **Estado:** Programada; `sql/56` en pruebas (probado en una transacción deshecha). Falta: prueba de Franco en
+  localhost, `tabla-publica` en las dos bases, `sql/56` en producción y el push.
+- **Contexto:** los torneos no tienen año: la tabla suma todas sus fechas. El Apertura 2026 se cerró a mano (podio
+  cargado en el Salón y torneo oculto), pero para 2027 no se podía reusar (las fechas 1–14 ya existen y la tabla
+  mezclaría años) y la página no tiene cómo crear torneos.
+- **Decisión (Franco, 2026-12-12):**
+  - Renueva solo el VIP, torneo por torneo (cada uno termina en su fecha), desde su panel ("🔄 Fin de temporada").
+    Los grupos no renuevan por su cuenta: sus tablas vuelven a cero con el torneo.
+  - `renovar_torneo` mueve fechas, partidos, pronósticos, `autos_usados` y `renovaciones_randoms` a un torneo
+    archivado nuevo (`archivo_de` = el de siempre, `temporada` = nombre, oculto, clave `<clave>_<temporada>`). El de
+    siempre queda vacío con la misma clave: grupos, sponsors y chats no cambian.
+  - Podio: el general lo propone la página con la tabla final y lo confirma el VIP; el de cada grupo lo calcula la
+    base (desempate: exactos, aciertos, nombre). Se guardan en `temporadas`; el Salón muestra solo los generales
+    (`grupo_id` nulo); los de grupo cuentan para el logro Podio y salen en la tarjeta de jugador.
+  - Temporadas viejas: selector "Temporada" en Estadísticas, para todos. "Todos" suma solo las actuales (también en
+    la tabla pública). Grupos Pro: las temporadas viejas de sus torneos cuentan como elegidas.
+  - Randoms: no se rellenan temporadas archivadas; quien jugó la temporada anterior sigue recibiendo randoms en la nueva.
+- **Para confirmar:** el reglamento dice "a igualdad de puntos se comparte el puesto"; para el podio de grupo hace
+  falta un desempate (exactos y después aciertos). Que lo confirme el papá de Franco.
