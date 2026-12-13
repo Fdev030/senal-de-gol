@@ -62,6 +62,10 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 
 - [x] **Actualizar el reglamento** con todo lo nuevo: `docs/reglamento.md`, cargado en la página por Franco el 2026-12-07.
 
+### Reglamento
+- [ ] Pegar en la página el reglamento nuevo (`docs/reglamento.md`, secciones 4, 11 y 12), desde el push del 2026-12-12.
+- [ ] Que el papá de Franco confirme el desempate del podio de grupo (exactos, después aciertos; D-052).
+
 ### 2b. Avisos (D-034)
 - [x] **Importantes que no se apagan, cartel y campanita:** en producción desde el 2026-12-06 (también borrar avisos).
       Mail y WhatsApp del chat sacados el 2026-12-12 con el OK del papá de Franco (D-051, `sql/55`).
@@ -70,7 +74,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Listas cortas (D-043):** en producción desde el 2026-12-10.
 - [x] **Avisos con varias cuentas por celular (D-046):** en producción desde el 2026-12-10. El papá de Franco confirmó
       el 2026-12-12 que le llega el aviso de cierre ("en una hora cierra la fecha") al celular.
-- [ ] **Suscripción renovada (D-049):** programada el 2026-12-11 (`sw.js`, `avisos-push`, `sql/53`). Probada en pruebas el
+- [x] **Suscripción renovada (D-049):** en producción desde el 2026-12-12 (push 290dbca). programada el 2026-12-11 (`sw.js`, `avisos-push`, `sql/53`). Probada en pruebas el
       2026-12-12. `sql/53` en producción (2026-12-12, copia previa `2026-12-12_1412`). Falta: función `avisos-push` en
       producción (Franco) y el push, junto con Logros y Google.
 - [x] **Tabla en vivo (D-047):** en producción desde el 2026-12-10.
@@ -83,19 +87,19 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       dic–feb con el texto de cada publicación, QR para la próxima tanda de stickers del papá, y revisar que la silueta
       del logo no se parezca a un jugador real. Franco quiere que en los reels los personajes **se muevan y
       hablen** (aclarado el 2026-12-10): decidir cómo antes del calendario (ver opciones en la charla del 2026-12-10).
-- [ ] **Logros (D-048):** lista final aprobada, programada y probada en pruebas el 2026-12-11. En producción ya
+- [x] **Logros (D-048):** página en producción desde el 2026-12-12 (push 290dbca); falta pegar el reglamento. lista final aprobada, programada y probada en pruebas el 2026-12-11. En producción ya
       están la función `avisos-push` y `sql/52` (Franco, 2026-12-11); la página está en el commit 3595a00 **sin subir**
       (se junta con otros cambios por el cupo de Netlify). El cron `logros` queda prendido (Franco: no hace falta
       pausarlo). **Al hacer el push:** pegar el reglamento nuevo (sección 11).
       XP y niveles en una segunda etapa.
-- [ ] **Ingreso con Google (D-045):** `sql/50` en pruebas y producción (2026-12-12). Falta: Franco configura Google
+- [x] **Ingreso con Google (D-045):** en producción desde el 2026-12-12 (push 290dbca). `sql/50` en pruebas y producción (2026-12-12). Falta: Franco configura Google
       Cloud y Supabase (pasos en D-045) y publica la función `cuentas` en las dos bases; después `GOOGLE_LOGIN = true`,
       el texto de Google en `privacidad.html` (hecho el 2026-12-12, sin subir) y probar en localhost antes del push.
       Necesita D-050 (registros con control, `sql/54`): en pruebas desde el 2026-12-12; en producción desde el 2026-12-12
       (registro directo → 403). Las 5 pruebas en localhost pasaron el 2026-12-12 (Franco). Probar: cuenta nueva, cancelar, mail ya registrado, conectar desde Mi perfil, borrar.
 - [x] **Link de invitación (D-044):** en producción desde el 2026-12-10 (con las tarjetas de grupo rearmadas).
 
-- [ ] **Renovar temporada (D-052):** probada por Franco en localhost el 2026-12-12; `sql/56` y `tabla-publica` en las dos
+- [x] **Renovar temporada (D-052):** en producción desde el 2026-12-12 (push 290dbca). probada por Franco en localhost el 2026-12-12; `sql/56` y `tabla-publica` en las dos
       bases. Falta: el push y pegar el reglamento nuevo (secciones 4 y 12). Para 2027: renovar Apertura
       (sin guardar podio, ya está cargado) y Clausura cuando terminen. Confirmar el desempate del podio de grupo.
 

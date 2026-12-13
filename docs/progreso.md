@@ -7,6 +7,15 @@
 
 
 
+
+### 2026-12-12 — Push a producción (11 commits, un solo deploy)
+- **Responsable:** Claude Code
+- **Hecho:** push `fe1df68..290dbca`: Logros (D-048), suscripción renovada (D-049), ingreso con Google (D-045, D-050),
+  chat sin mail ni WhatsApp (D-051), renovar temporada (D-052) y link del fixture como texto. APP_VERSION 2026121203.
+- **Verificación:** Netlify sirve 2026121203; `app.js`, `config.js` (GOOGLE_LOGIN = true), `fixture-imagen.js`, `sw.js` y
+  `privacidad.html` (sin CallMeBot) responden 200. Créditos de Netlify antes del push: 149,5 de 300 (vencen el 29/12).
+- **Falta:** pegar el reglamento nuevo; el dominio, cuando Franco esté con su papá.
+
 ### 2026-12-12 — Imagen del fixture: el link va como texto al compartir
 - **Responsable:** Claude Code
 - **Hecho:** en una imagen el link no se puede tocar. "📤 Compartir" ahora manda también el texto "⚽ No te olvides de
