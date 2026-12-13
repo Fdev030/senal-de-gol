@@ -4,6 +4,18 @@
 
 ## Historial
 
+### 2026-12-13 — Alargue, textos de puntos, lanzamiento al 1/1 y logo retocado
+- **Responsable:** Claude Code
+- **Hecho:** D-053 (textos de puntos con ejemplos, En vivo con el alargue, reglamento secciones 2 y 4); APP_VERSION
+  2026121301. Plan de difusión con el lanzamiento el viernes 1/1/2027 (post nuevo ese día; el del 24/1 pasa a "Arrancó
+  el Apertura"; textos de diciembre anuncian la fecha; post de puntos con las reglas nuevas). Logo: al jugador se le
+  recortó apenas la melena (atrás y arriba) sobre el original de 1024 px (`~/Descargas/WhatsApp Image 2026-11-28 at
+  7.16.48 PM.jpeg`); salen `docs/difusion/logo-retocado.png`, `foto-perfil.png` (1080) y los 5 íconos de `public/iconos`
+  con las mismas medidas que antes.
+- **Verificación:** `node --check` de `app.js` y `envivo.js`; el plan muestra 45 publicaciones y el lanzamiento el
+  VIE 1 ENE; los íconos y la foto vistos en grande, en chico y con el recorte redondo de Instagram.
+- **Falta:** push (Franco decide cuándo) y pegar el reglamento; cafecito a $1.000 (Franco, en cafecito.app).
+
 ### 2026-12-13 — Difusión: animación probada, QR de los stickers y revisión del logo
 - **Responsable:** Claude Code
 - **Hecho:** `animar.html` probada de punta a punta. La voz `es_MX-ald-medium` hacía caer a Piper (5 fonemas de dos

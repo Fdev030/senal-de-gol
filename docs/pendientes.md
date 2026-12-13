@@ -64,7 +64,10 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 
 ### Reglamento
 - [x] Reglamento nuevo (secciones 4, 11 y 12) pegado en la página por Franco el 2026-12-12; todo probado en producción.
-- [ ] Que el papá de Franco confirme el desempate del podio de grupo (exactos, después aciertos; D-052).
+- [x] Desempate del podio de grupo (exactos, después aciertos; D-052): confirmado por el papá de Franco el 2026-12-13.
+- [ ] **Alargue y textos de puntos (D-053):** programado el 2026-12-13, sin subir. Al hacer el push: pegar el reglamento
+      nuevo (secciones 2 y 4) desde `docs/reglamento.md`. Desde ahí, el VIP carga los resultados con el alargue.
+- [ ] Cafecito a $1.000 por unidad: lo cambia Franco en cafecito.app (Claude no tiene la sesión).
 
 ### 2b. Avisos (D-034)
 - [x] **Importantes que no se apagan, cartel y campanita:** en producción desde el 2026-12-06 (también borrar avisos).
@@ -87,9 +90,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       14/12–28/02 con el texto de cada publicación (`docs/difusion/plan.html`). **2026-12-13:** animación hecha y probada
       (`docs/difusion/animar.html` + `servidor-voces.py`: escena y chat, gestos, pantallas, voces Piper, grabar video);
       QR de los stickers hechos (`scripts/qr-stickers.sh`, hoja A4 en `docs/difusion/qr/stickers.html`); silueta del logo
-      revisada (ver progreso). Faltan (Franco): crear las cuentas, decidir si el lanzamiento pasa al 24/1 (arranque del
-      Apertura 2027), renovar Clausura y Apertura antes del 22/12, imprimir los stickers con el dominio cuando ande, y
-      decidir si se cambia el jugador del logo (con el 10, el pelo y la zurda recuerda a Maradona).
+      revisada (ver progreso). **2026-12-13:** lanzamiento el **1/1/2027** (decidido por Franco y su papá; plan
+      actualizado) y logo de la página en redes e íconos con el peinado del jugador retocado. Faltan (Franco): crear las cuentas, renovar Clausura y Apertura antes del 22/12, imprimir los stickers con el dominio cuando ande, y
+      subir los íconos nuevos (van con el push de D-053).
 - [x] **Logros (D-048):** página en producción desde el 2026-12-12 (push 290dbca), con el reglamento. lista final aprobada, programada y probada en pruebas el 2026-12-11. En producción ya
       están la función `avisos-push` y `sql/52` (Franco, 2026-12-11); la página está en el commit 3595a00 **sin subir**
       (se junta con otros cambios por el cupo de Netlify). El cron `logros` queda prendido (Franco: no hace falta

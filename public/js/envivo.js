@@ -1,6 +1,6 @@
 // Señal de Gol — En vivo (D-028): resultados en vivo de los partidos cargados en la app, desde el marcador público de
 // ESPN (gratis, sin clave; no es una API oficial: si deja de andar, la pestaña muestra "no disponible" y nada más se
-// rompe). Si un equipo no tiene escudo propio, usa el de ESPN. Solo muestra: los resultados oficiales los sigue guardando el Admin VIP (el prode vale en los 90 minutos).
+// rompe). Si un equipo no tiene escudo propio, usa el de ESPN. Solo muestra: los resultados oficiales los sigue guardando el Admin VIP (el prode vale con el alargue, sin los penales).
 import {db,useState,useEffect,useRef,h} from './config.js';
 import {teamLabel} from './equipos.js';
 import {calcPts,ordinalPuesto,randomsSinPuntos} from './utilidades.js';
@@ -71,22 +71,15 @@ export function emparejar(p,eventos){
   return mejor;
 }
 
-// Minuto de un gol ("90'+4'" → 90, "105'" → 105).
-const minuto=d=>parseInt(String(d?.clock?.displayValue||'').replace(/[^0-9+]/g,'').split('+')[0],10)||0;
 
 // Pasa un partido de ESPN a lo que muestra la página. invertido: la app tiene local y visitante al revés.
 function leerEvento(ev,invertido){
   const st=ev.status||{},tp=st.type||{};
   const casa=ev.comp.find(c=>c.homeAway==='home'),fuera=ev.comp.find(c=>c.homeAway==='away');
   const [L,V]=invertido?[fuera,casa]:[casa,fuera];
-  const goles=ev.detalles.filter(d=>d.scoringPlay&&!d.shootout);
   const tl=+L.score||0,tv=+V.score||0;
-  // Resultado de los 90 minutos (el que vale para el prode): se restan los goles del alargue.
-  let rl=tl,rv=tv;
-  if((st.period||0)>2){
-    goles.filter(d=>minuto(d)>90).forEach(d=>{if(d.team?.id===L.team.id)rl--;else if(d.team?.id===V.team.id)rv--;});
-    rl=Math.max(rl,0);rv=Math.max(rv,0);
-  }
+  // Resultado que vale para el prode: con el alargue y sin los penales (ESPN deja los penales aparte, en shootoutScore).
+  const rl=tl,rv=tv;
   const n=tp.name||'';
   // Postergados, cancelados o interrumpidos: no suman puntos (ESPN marca los cancelados como terminados).
   const raro=/POSTPONED|CANCELED|CANCELLED|SUSPENDED|ABANDONED|FORFEIT/.test(n);
@@ -250,7 +243,7 @@ export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,carg
 
   if(lista===null)return h('div',{className:'empty'},h('p',null,'Cargando partidos…'));
 
-  // Resultado que cuenta para los puntos: el oficial si el VIP ya lo cargó; si no, el de ESPN a los 90'.
+  // Resultado que cuenta para los puntos: el oficial si el VIP ya lo cargó; si no, el de ESPN (con alargue, sin penales).
   const resultado=p=>{
     if(p.goles_local!=null)return {l:p.goles_local,v:p.goles_visitante,oficial:true};
     const e=vivo[p.id];if(!e||(e.estado!=='vivo'&&e.estado!=='final'))return null;
@@ -318,7 +311,7 @@ export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,carg
               h('div',{className:'ev-eq'},h(ShieldImg,{nombre:p.equipo_local,size:24,respaldo:e?.logoL}),h('span',null,teamLabel(p.equipo_local))),
               h('div',{className:'ev-res'},e&&(e.estado==='vivo'||e.estado==='final')?`${e.gl} - ${e.gv}`:'vs'),
               h('div',{className:'ev-eq ev-eqv'},h('span',null,teamLabel(p.equipo_visitante)),h(ShieldImg,{nombre:p.equipo_visitante,size:24,respaldo:e?.logoV}))),
-            e?.alargue&&h('div',{className:'ev-nota'},`A los 90': ${e.rl} - ${e.rv} (vale para el prode)`+(e.penales?` · Penales ${e.penales}`:'')),
+            (e?.alargue||e?.penales)&&h('div',{className:'ev-nota'},(e.alargue?'Con alargue (vale para el prode)':'')+(e.penales?`${e.alargue?' · ':''}Penales ${e.penales} (no cuentan)`:'')),
             e?.incidencias?.length>0&&h('div',{className:'ev-inc'},
               h('div',null,e.incidencias.filter(x=>x.lado==='l').map((x,j)=>h('div',{key:j},`${x.tipo==='roja'?'🟥':'⚽'} ${x.min} ${x.quien}${x.tipo==='penal'?' (p)':x.tipo==='contra'?' (ec)':''}`))),
               h('div',{style:{textAlign:'right'}},e.incidencias.filter(x=>x.lado==='v').map((x,j)=>h('div',{key:j},`${x.quien} ${x.min} ${x.tipo==='roja'?'🟥':'⚽'}${x.tipo==='penal'?' (p)':x.tipo==='contra'?' (ec)':''}`)))),

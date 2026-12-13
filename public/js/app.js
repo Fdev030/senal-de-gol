@@ -1542,7 +1542,7 @@ export function App(){
           h('div',{className:'stitle'},(curT?.nombre||'PRONÓSTICOS').toUpperCase()),
           h('div',{className:'ssub',style:{display:'flex',alignItems:'center',gap:6}},h(TorneoIcon,{icono:curT?.icono,size:16}),curT?.nombre||''),
           h('div',{className:'legend'},
-            [{c:'var(--gold)',t:'4 pts: exacto con 4 goles o más (ej: 4-0, 3-1, 2-2, 3-2, 3-3)'},{c:'var(--ac)',t:'2 pts: exacto (3 goles o menos) (ej: 2-1, 1-1, 3-0, 2-0, 1-0)'},{c:'var(--lo)',t:'1 pt: solo acertó ganador o empate'},{c:'var(--dg)',t:'Nada = 0 pts'}]
+            [{c:'var(--gold)',t:'4 pts: exacto con 4 goles o más (ej: 4-0, 3-1, 2-2, 3-2, 3-3)'},{c:'var(--ac)',t:'2 pts: exacto con hasta 3 goles (ej: 2-1, 1-1, 3-0, 2-0, 1-0, 0-0)'},{c:'var(--lo)',t:'1 pt: solo acertó ganador o empate'},{c:'var(--dg)',t:'Nada = 0 pts'}]
             .map((l,i)=>h('div',{key:i,className:'lgit'},h('div',{className:'lgdot',style:{background:l.c}}),l.t))
           ),
           h('div',{className:'albar'},
@@ -1639,9 +1639,9 @@ export function App(){
           h('div',{style:{background:'#f0fdf4',border:'1px solid #86efac',borderRadius:10,padding:'10px 14px',marginBottom:12,lineHeight:1.8,fontSize:11}},
             h('div',{style:{fontWeight:700,color:'var(--ac)',marginBottom:3,fontSize:12}},'📊 Cómo se calculan los puntos:'),
             h('div',{style:{display:'flex',flexWrap:'wrap',gap:'4px 18px'}},
-              h('span',null,'🟡 ',h('b',null,'4 pts'),' — Resultado exacto + 3 o más goles'),
-              h('span',null,'🟢 ',h('b',null,'2 pts'),' — Resultado exacto (2 goles o menos)'),
-              h('span',null,'🔵 ',h('b',null,'1 pt'),' — Solo acertó el ganador'),
+              h('span',null,'🟡 ',h('b',null,'4 pts'),' — Resultado exacto con 4 goles o más (ej: 3-1, 2-2)'),
+              h('span',null,'🟢 ',h('b',null,'2 pts'),' — Resultado exacto con hasta 3 goles (ej: 1-0, 2-1, 0-0)'),
+              h('span',null,'🔵 ',h('b',null,'1 pt'),' — Acertó quién gana o el empate, no el resultado'),
               h('span',null,'🔴 ',h('b',null,'0 pts'),' — No acertó'),
               h('span',null,'🎲 Aleatorio automático'),
               h('span',null,'✗ Sin puntaje (límite de autos superado)')
@@ -2264,7 +2264,7 @@ export function App(){
     bienvenida!==null&&(()=>{
       const pasos=[
         {ic:'⚽',t:'Pronosticá',d:'En cada fecha cargá el resultado que creés para cada partido y tocá Guardar. Podés cambiarlo hasta que cierre la fecha.'},
-        {ic:'🏆',t:'Sumá puntos',d:h('div',null,'Acertar quién gana (o el empate): ',h('b',null,'1 punto'),'. Resultado exacto: ',h('b',null,'2 puntos'),'. Exacto en un partido de 4 goles o más: ',h('b',null,'4 puntos'),'.')},
+        {ic:'🏆',t:'Sumá puntos',d:h('div',null,'Acertar quién gana (o el empate): ',h('b',null,'1 punto'),'. Resultado exacto con hasta 3 goles (ej: 2-1): ',h('b',null,'2 puntos'),'. Exacto con 4 goles o más (ej: 3-1): ',h('b',null,'4 puntos'),'.')},
         {ic:'🎲',t:'Si te olvidás',d:'Si no cargaste una fecha, la app te pone resultados al azar. Tenés 3 por temporada; después, las fechas que no cargues quedan sin puntos.'},
         {ic:'👥',t:'Grupos y avisos',d:'Armá tu prode con amigos en Grupos (cada grupo tiene su código y su tabla). Activá los avisos para que no se te pase ningún cierre.'},
       ];

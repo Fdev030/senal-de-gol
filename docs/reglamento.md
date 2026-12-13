@@ -6,20 +6,25 @@ Señal de Gol es un prode: pronosticás el resultado de los partidos y sumás pu
 
 - Elegí el **torneo** y la **fecha**, escribí cuántos goles creés que hace cada equipo y tocá **💾 Guardar**.
 - Podés cambiar tus pronósticos todas las veces que quieras **hasta el cierre de la fecha**. El cierre aparece arriba de los partidos, con la cuenta regresiva.
-- Cuando la fecha cierra ya no se puede cargar ni cambiar nada. Desde ese momento se ven los pronósticos de todos en **Comparativa**.
+- Cuando la fecha cierra ya no se puede cargar ni cambiar nada. Desde ese momento se ven los pronósticos de todos en **Comparativa** (ver sección 4).
 - Antes del cierre nadie ve lo que pronosticaste vos.
 - El botón **🎲 Aleatorio** te completa la fecha con resultados al azar. Es como cargarlos a mano: no gasta randoms.
 
 ## 2. Puntos
 
+Por cada partido sumás según lo que acertaste:
+
+- **4 puntos:** acertás el resultado exacto de un partido con **4 goles o más** en total. Por ejemplo: 3-1, 2-2, 4-0, 3-2.
+- **2 puntos:** acertás el resultado exacto de un partido con **hasta 3 goles** en total. Por ejemplo: 0-0, 1-0, 1-1, 2-1, 3-0.
 - **1 punto:** acertás quién gana, o que es empate, pero no el resultado exacto.
-- **2 puntos:** acertás el resultado exacto.
-- **4 puntos:** acertás el resultado exacto de un partido con **4 goles o más** (por ejemplo 3-1, 2-2 o 4-0).
 - **0 puntos:** no acertás quién gana.
 
-Ejemplo: el partido termina 2-1. Si pusiste 2-1 sumás 2 puntos; si pusiste 1-0 o 3-1 sumás 1; si pusiste 1-1 o 0-2 no sumás.
+Ejemplos:
+- El partido termina **2-1** (3 goles). Si pusiste 2-1, sumás **2 puntos**. Si pusiste 1-0 o 3-1, sumás **1**. Si pusiste 1-1 o 0-2, no sumás.
+- El partido termina **3-1** (4 goles). Si pusiste 3-1, sumás **4 puntos**. Si pusiste 2-0, sumás **1**.
+- El partido termina **1-1**. Si pusiste 1-1, sumás **2 puntos**. Si pusiste 0-0 o 2-2, sumás **1** (acertaste el empate).
 
-Vale el resultado al final del **tiempo reglamentario** (90 minutos más el adicional). No cuentan el alargue ni los penales.
+**Vale el resultado con el alargue, sin los penales.** Si un partido se define por penales, cuenta el resultado con el que terminó el alargue. Por ejemplo, termina 1-1 en los 90', 2-2 en el alargue y gana uno por penales: vale el **2-2**.
 
 ## 3. Si te olvidás de pronosticar: los randoms
 
@@ -33,10 +38,10 @@ Vale el resultado al final del **tiempo reglamentario** (90 minutos más el adic
 ## 4. Tablas, estadísticas y En vivo
 
 - **Estadísticas:** la tabla de posiciones, con puntos, aciertos de partido y resultados exactos. Se puede ver por torneo, por fecha, de todos o de un grupo. A igualdad de puntos, se comparte el puesto.
-- **Comparativa:** los pronósticos de todos en una fecha, partido por partido (después del cierre).
+- **🔍 Comparativa:** una tabla con lo que pronosticó cada uno en una fecha, para comparar. Arriba elegís el **torneo** y la **fecha**, y si querés ver a **todos** o solo a los de uno de tus **grupos**. Cada **columna** es un partido (con los escudos y, si ya terminó, el resultado) y cada **fila** es un jugador, con su puesto y el **total** de puntos de esa fecha. En cada casillero está lo que pronosticó y los puntos que le dio, con un color: 🟡 4 puntos, 🟢 2, 🔵 1 y 🔴 0 (🎲 auto es un random, ✗ sin pts es un partido que no suma y — es que no lo cargó). Hasta que la fecha cierra solo ves **tus** pronósticos; los de los demás aparecen después del cierre. Con los botones **−** y **+** achicás o agrandás la tabla para verla entera en el celular.
 - **Temporadas:** cuando termina la temporada de un torneo, el Admin VIP la renueva: la tabla de ese torneo vuelve a cero para todos (también en los grupos) y las fechas arrancan de nuevo en la 1. Cada torneo se renueva cuando termina el suyo. Lo jugado no se pierde: en Estadísticas, elegí el torneo y después la **Temporada** para ver la tabla final de las anteriores. La tabla de **Todos** suma solo las temporadas que se están jugando.
 - **Campeones:** el podio de cada temporada, que guarda el Admin VIP al renovarla, y el **🏛️ Salón de la fama**, con los títulos y podios de cada jugador. El podio de cada grupo se guarda solo al renovar (cuenta para el logro 🏆 Podio y aparece en la tarjeta de jugador): si hay empate en puntos, desempatan los resultados exactos y después los aciertos de partido.
-- **🔴 En vivo:** los partidos cargados de ayer, hoy y mañana, con el resultado y el minuto mientras se juegan, y cómo va quedando la tabla del día (📈 Así va el día). Es solo para seguirlos: los puntos se calculan con el resultado oficial que carga el Admin VIP, al final del tiempo reglamentario.
+- **🔴 En vivo:** los partidos cargados de ayer, hoy y mañana, con el resultado y el minuto mientras se juegan, y cómo va quedando la tabla del día (📈 Así va el día). Es solo para seguirlos: los puntos se calculan con el resultado oficial que carga el Admin VIP (con el alargue, sin los penales).
 - **Tarjeta de jugador:** tocando el nombre de alguien (en Estadísticas, Comparativa, el chat o el Salón de la fama) ves su apodo, su equipo, su estado, su puesto, su efectividad y sus títulos. Su nombre real solo aparece si están en un mismo grupo.
 
 ## 5. Grupos

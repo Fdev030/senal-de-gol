@@ -659,5 +659,18 @@
   - Temporadas viejas: selector "Temporada" en Estadísticas, para todos. "Todos" suma solo las actuales (también en
     la tabla pública). Grupos Pro: las temporadas viejas de sus torneos cuentan como elegidas.
   - Randoms: no se rellenan temporadas archivadas; quien jugó la temporada anterior sigue recibiendo randoms en la nueva.
-- **Para confirmar:** el reglamento dice "a igualdad de puntos se comparte el puesto"; para el podio de grupo hace
-  falta un desempate (exactos y después aciertos). Que lo confirme el papá de Franco.
+- **Desempate del podio de grupo:** exactos y después aciertos. Confirmado por el papá de Franco el 2026-12-13.
+
+### D-053 — Vale el alargue (sin penales) y textos de puntos con ejemplos
+- **Fecha:** 2026-12-13
+- **Estado:** Programada (APP_VERSION 2026121301, sin subir). Reglamento nuevo en `docs/reglamento.md`, para pegar.
+- **Contexto:** pedido del papá de Franco. El cuadro de puntos de Comparativa decía "4 pts: exacto + 3 o más goles" y
+  "2 pts: 2 goles o menos", distinto de la cuenta real (`calcPts` y `sql/34`: 4 con 4 goles o más, 2 con hasta 3).
+- **Decisión:**
+  - La cuenta de puntos no cambia. Se corrigen los textos de Comparativa, Estadísticas y la bienvenida: 2 puntos es el
+    exacto con hasta 3 goles (ej. 2-1, 1-0, 0-0) y 4 con 4 goles o más (ej. 3-1, 2-2).
+  - Vale el resultado con el alargue y sin los penales (antes: tiempo reglamentario). Los resultados los sigue cargando
+    el Admin VIP; En vivo (`envivo.js`) ya no resta los goles del alargue y muestra "Con alargue" y los penales aparte.
+    Sin SQL.
+  - Reglamento: sección 2 con lista y ejemplos, y Comparativa explicada paso a paso (sección 4). `renderMd` no dibuja
+    tablas ni listas anidadas: el reglamento usa solo listas simples.
