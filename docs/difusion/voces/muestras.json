@@ -1,0 +1,72 @@
+{
+ "arm_00610": {
+  "genero": "hombres",
+  "tono": 109,
+  "clips": 141
+ },
+ "arm_01523": {
+  "genero": "hombres",
+  "tono": 103,
+  "clips": 129
+ },
+ "arm_02484": {
+  "genero": "hombres",
+  "tono": 111,
+  "clips": 120
+ },
+ "arm_03397": {
+  "genero": "hombres",
+  "tono": 124,
+  "clips": 145
+ },
+ "arm_04310": {
+  "genero": "hombres",
+  "tono": 153,
+  "clips": 142
+ },
+ "arm_05223": {
+  "genero": "hombres",
+  "tono": 122,
+  "clips": 143
+ },
+ "arm_06136": {
+  "genero": "hombres",
+  "tono": 137,
+  "clips": 139
+ },
+ "arm_07049": {
+  "genero": "hombres",
+  "tono": 100,
+  "clips": 140
+ },
+ "arm_07508": {
+  "genero": "hombres",
+  "tono": 107,
+  "clips": 140
+ },
+ "arm_08421": {
+  "genero": "hombres",
+  "tono": 140,
+  "clips": 148
+ },
+ "arm_08784": {
+  "genero": "hombres",
+  "tono": 95,
+  "clips": 144
+ },
+ "arm_09334": {
+  "genero": "hombres",
+  "tono": 138,
+  "clips": 144
+ },
+ "arm_09697": {
+  "genero": "hombres",
+  "tono": 138,
+  "clips": 143
+ },
+ "arf_00295": {
+  "genero": "mujeres",
+  "tono": 179,
+  "clips": 142
+ }
+}

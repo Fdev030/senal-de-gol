@@ -437,7 +437,7 @@ function leer(txt){
   return out;
 }
 
-// ═════════════ Audio: Piper (servidor local) o voz del navegador ═════════════
+// ═════════════ Audio: Chatterbox o Piper (servidor local), o la voz del navegador ═════════════
 const VOZ_DEF={
  tia:{voz:'es_AR-daniela-high',tono:0,vel:1},
  profe:{voz:'es_MX-claude-high',tono:-2,vel:.9},
@@ -446,14 +446,15 @@ const VOZ_DEF={
  yolodije:{voz:'es_MX-ald-medium',tono:1,vel:1.08},
  narrador:{voz:'es_AR-daniela-high',tono:0,vel:1}
 };
-let VOZ=JSON.parse(localStorage.getItem('sdg-voces')||'null')||structuredClone(VOZ_DEF);
+let VOZ={...structuredClone(VOZ_DEF),...(JSON.parse(localStorage.getItem('sdg-voces')||'null')||{})};
 let piper=null; // lista de voces si el servidor anda
 let ctx=null,analizador=null,destino=null,fuente=null,nivel=0;
 const buffers=new Map();
 const paraVoz=t=>t.normalize('NFC').replace(/[\u{1F000}-\u{1FFFF}☀-➿️‍]/gu,'').replace(/(\d)\s*[-–]\s*(\d)/g,'$1 a $2')
   .replace(/\b1°/g,'primer').replace(/\b2°/g,'segundo').replace(/\b3°/g,'tercer').replace(/@/g,'').replace(/\bvs\.?(?=\s)/gi,'contra').replace(/\.{3}/g,'…').replace(/\s+/g,' ').trim();
 const cfgDe=q=>VOZ[q]||VOZ.narrador;
-const claveDe=(texto,q)=>{const c=cfgDe(q);return [c.voz,c.tono,c.vel,paraVoz(texto)].join('|');};
+const claveDe=(texto,q)=>{const c=cfgDe(q);return [c.voz,c.tono,c.vel,c.exag??.5,paraVoz(texto)].join('|');};
+const nombreVoz=v=>v.startsWith('cb:')?'🎭 '+v.slice(3):v;
 
 function audio(){
   if(ctx)return ctx;
@@ -467,22 +468,24 @@ async function conocerServidor(){
     if(location.protocol==='file:')throw 0;
     const r=await fetch('/voces',{cache:'no-store'});const d=await r.json();
     if(!d.piper||!d.voces.length)throw 0;
-    piper=d.voces;est.className='vozok';
-    est.innerHTML=`🎙️ Voces Piper conectadas (${piper.length}). Daniela es la voz argentina.`;
+    piper=d.voces;est.className='vozok';const cb=piper.filter(v=>v.startsWith('cb:')).length;
+    est.innerHTML=cb?`🎭 Voces naturales conectadas (${cb}). Elegilas en <a href="voces/muestras.html" target="_blank">las muestras</a>. Cada frase nueva tarda ~45 s; después queda guardada.`
+      :`🎙️ Voces Piper conectadas (${piper.length}).`+(d.chatterbox?' Para las voces naturales, elegilas en <a href="voces/muestras.html" target="_blank">las muestras</a>.':' Para las naturales, corré el servidor con <code>~/Proyectos/senal-de-gol-voces/chatterbox-venv/bin/python</code>.');
     armarConfigVoces();
   }catch(e){
     piper=null;est.className='vozok mal';
-    est.innerHTML='Usando la voz del navegador (robótica y no se graba). Para las voces buenas, corré en la terminal <code>python3 ~/Proyectos/senal-de-gol/docs/difusion/servidor-voces.py</code> y abrí <code>http://localhost:8090/animar.html</code>';
+    est.innerHTML='Usando la voz del navegador (robótica y no se graba). Para las voces buenas, corré en la terminal <code>~/Proyectos/senal-de-gol-voces/chatterbox-venv/bin/python ~/Proyectos/senal-de-gol/docs/difusion/servidor-voces.py</code> y abrí <code>http://localhost:8090/animar.html</code>';
   }
 }
 function armarConfigVoces(){
   const filas=[...ORDEN,'narrador'].map(q=>`<tr><td>${q==='narrador'?'Narrador y avisos':PJ[q].nombre}</td>
-   <td><select data-q="${q}" data-k="voz">${piper.map(v=>`<option ${cfgDe(q).voz===v?'selected':''}>${v}</option>`).join('')}</select></td>
+   <td><select data-q="${q}" data-k="voz">${piper.map(v=>`<option value="${v}" ${cfgDe(q).voz===v?'selected':''}>${nombreVoz(v)}</option>`).join('')}</select></td>
    <td><input type="number" data-q="${q}" data-k="tono" min="-8" max="8" step="1" value="${cfgDe(q).tono}" title="Tono (semitonos)"></td>
    <td><input type="number" data-q="${q}" data-k="vel" min=".6" max="1.6" step=".05" value="${cfgDe(q).vel}" title="Velocidad"></td>
+   <td><input type="number" data-q="${q}" data-k="exag" min=".25" max="1.5" step=".05" value="${cfgDe(q).exag??.5}" title="Emoción (solo voces 🎭): 0,5 normal; más, más actuado"></td>
    <td><button class="sec" data-probar="${q}">▶</button></td></tr>`).join('');
   const cont=document.getElementById('vozconfig');
-  cont.innerHTML=`<table class="voces"><tr class="ayuda"><td></td><td>Voz</td><td>Tono</td><td>Veloc.</td><td></td></tr>${filas}</table><button class="sec" id="vozdef" style="margin-top:6px;font-size:12px;padding:5px 9px">Volver a las voces de fábrica</button>`;
+  cont.innerHTML=`<table class="voces"><tr class="ayuda"><td></td><td>Voz</td><td>Tono</td><td>Veloc.</td><td>Emoción</td><td></td></tr>${filas}</table><button class="sec" id="vozdef" style="margin-top:6px;font-size:12px;padding:5px 9px">Volver a las voces de fábrica</button>`;
   cont.onchange=e=>{const el=e.target;if(!el.dataset.q)return;const c={...cfgDe(el.dataset.q)};c[el.dataset.k]=el.dataset.k==='voz'?el.value:parseFloat(el.value)||0;VOZ[el.dataset.q]=c;localStorage.setItem('sdg-voces',JSON.stringify(VOZ));};
   cont.onclick=async e=>{
     if(e.target.id==='vozdef'){VOZ=structuredClone(VOZ_DEF);localStorage.removeItem('sdg-voces');armarConfigVoces();return;}
@@ -497,7 +500,7 @@ async function prepararAudios(lista){
   let hechos=0;
   const uno=async x=>{
     const c=cfgDe(x.q),voz=piper.includes(c.voz)?c.voz:(piper.find(v=>v.includes('daniela'))||piper[0]);
-    const url=`/tts?voz=${encodeURIComponent(voz)}&tono=${c.tono}&vel=${c.vel}&texto=${encodeURIComponent(paraVoz(x.texto))}`;
+    const url=`/tts?voz=${encodeURIComponent(voz)}&tono=${c.tono}&vel=${c.vel}&exag=${c.exag??.5}&texto=${encodeURIComponent(paraVoz(x.texto))}`;
     try{const r=await fetch(url);if(!r.ok)throw new Error(await r.text());buffers.set(claveDe(x.texto,x.q),await audio().decodeAudioData(await r.arrayBuffer()));}
     catch(e){console.warn('Voz',e);}
     hechos++;if(falta.length>1)estado(`🎙️ Generando voces… ${hechos}/${falta.length}`);

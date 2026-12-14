@@ -4,6 +4,17 @@
 
 ## Historial
 
+### 2026-12-13 — Voces naturales con Chatterbox, placas y dominio iniciado
+- **Responsable:** Claude Code
+- **Hecho:** Chatterbox multilenguaje en CPU (torch 2.6 CPU, Python 3.11 con uv; arreglos: `torch.load` con
+  `map_location` cpu y `setuptools<81` para la marca de agua). `servidor-voces.py` sirve voces `cb:<referencia>`
+  (~45 s por frase, en caché), `/audio/...` y `POST /grabar`. `voces/armar_muestras.py` arma referencias de ~12 s y la
+  frase de prueba de cada persona del banco. Placas de la primera semana (`placas.html`). Categoría de Instagram
+  corregida en el plan. Dominio: registro iniciado en nic.ar (pago el 14/12).
+- **Verificación:** frase de prueba generada; 13 muestras de hombres (6–7 s cada una, tonos de 95 a 153 Hz); la página de
+  muestras carga las tarjetas en Chrome sin ventana; `/audio` responde 200 y 404.
+- **Falta:** muestras de mujeres, que Franco elija las voces y probar grabar la voz propia y un reel con Chatterbox.
+
 ### 2026-12-13 — Pelota sin marcas en la portada (D-054)
 - **Responsable:** Claude Code
 - **Hecho:** pelota de la portada sin escudo de la AFA, tiras de Adidas, sello FIFA ni "Balón de juego", en

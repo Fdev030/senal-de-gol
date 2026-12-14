@@ -74,8 +74,11 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] Cafecito a $1.000 por unidad: cambiado por Franco en cafecito.app el 2026-12-13.
 - [ ] **Redes, primera semana:** placas listas el 2026-12-13 (`docs/difusion/placas.html` → `placas/`: a1–a5 la
       presentación, b1–b6 "Los del prode", d1–d4 tapas de destacadas). Falta (Franco): crear las cuentas y publicar el 14/12.
-- [ ] **Voces de los personajes:** Piper suena robótico y no marca la edad (Franco, 2026-12-13). Propuesta: Chatterbox
-      (MIT) con voces de referencia; falta el OK de Franco para bajarlo.
+- [ ] **Voces de los personajes:** Piper suena robótico y no marca la edad (Franco, 2026-12-13). Hecho el 2026-12-13:
+      Chatterbox (MIT) en `~/Proyectos/senal-de-gol-voces/chatterbox-venv` + banco de voces argentinas de Google
+      (OpenSLR 61, CC BY-SA 4.0: citar en las descripciones), página `docs/difusion/voces/muestras.html` (elegir voz por
+      personaje o grabar la propia) y `animar.html` con las voces 🎭 y "Emoción". Muestras: 13 hombres listos; las 31
+      mujeres se estaban generando (`voces/armar_muestras.py mujeres` retoma lo que falte). Falta: que Franco elija.
 - [ ] **Pelota nueva de la Liga:** cuando AFA y Adidas presenten la que reemplace a la Argentum "Gambeta" (las últimas
       salieron a mitad de año), hacer la versión sin marcas como en D-054.
 

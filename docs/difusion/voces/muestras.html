@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Señal de Gol · Elegir las voces</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c2918;--bg2:#123d22;--oro:#e0a21e;--crema:#fbf8ef;--tinta:#1b1f1a;--gris:#5b625a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f3efe2;font:16px/1.5 Barlow,system-ui,sans-serif}
+h1,h2{font-family:'Barlow Condensed',sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:46px;color:#fff}
+h2{font-size:30px;color:#fff;margin:34px 0 10px}
+.sub{color:#c9d6c7;max-width:760px}
+.elegidas{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
+.el{background:var(--bg2);border:1px solid #24503a;border-radius:12px;padding:10px 12px}
+.el b{display:block;font-family:'Barlow Condensed';font-size:22px}
+.el span{font-size:14px;color:#c9d6c7}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+button,select{font:700 15px Barlow;border-radius:9px;border:0;padding:9px 13px;cursor:pointer}
+button{background:#e9edf0;color:var(--tinta)}
+button.on,button.oro{background:var(--oro);color:var(--tinta)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.grilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--crema);color:var(--tinta);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.card .cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .cab b{font-family:'Barlow Condensed';font-size:24px}
+.card .tono{font-size:13px;color:var(--gris)}
+.card label{font-size:13px;font-weight:700;color:var(--gris)}
+audio{width:100%;height:36px}
+.card select{background:#fff;border:2px solid var(--tinta);width:100%}
+.card.usada{outline:4px solid var(--oro)}
+.grabar{background:var(--bg2);border:1px solid #24503a;border-radius:14px;padding:16px;display:grid;gap:12px}
+.leer{background:var(--crema);color:var(--tinta);border-radius:10px;padding:12px 14px;font-size:19px;font-weight:600}
+.estado{color:#ffe08a;font-weight:700;min-height:1.5em}
+.nota{font-size:13px;color:#a9bba7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Elegir las voces</h1>
+  <p class="sub">Escuchá cada voz y asignásela a un personaje. <b>"Voz real"</b> es la grabación original de esa persona;
+    <b>"Así suena"</b> es Chatterbox diciendo una frase nueva con esa voz. La elección se guarda sola y la usa la
+    página de animación. Las voces son del banco de voces argentinas de Google, grabado por voluntarios para hacer voces
+    sintéticas (OpenSLR 61, licencia CC BY-SA 4.0).</p>
+
+  <h2>Cómo quedó cada personaje</h2>
+  <div class="elegidas" id="elegidas"></div>
+  <p class="nota">Para afinar la emoción, la velocidad y el tono de cada uno, andá a <a href="../animar.html" style="color:var(--oro)">la página de animación</a>, sección Voces.</p>
+
+  <h2>Grabá tu voz</h2>
+  <div class="grabar">
+    <div>Elegí el personaje, tocá <b>⏺ Grabar</b> y leé el texto con la voz que le quieras dar (son 12 segundos). Con esa grabación Chatterbox le hace decir cualquier guion.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="gpj"></select>
+      <button class="oro" id="grabar">⏺ Grabar 12 s</button>
+    </div>
+    <div class="leer">"Hola, ¿cómo andan? Les cuento: este fin de semana arranca el torneo y ya armé el prode con los chicos. Yo puse que ganamos dos a uno, pero vamos a ver qué pasa, eh."</div>
+    <div class="estado" id="gestado"></div>
+  </div>
+
+  <h2>Las voces</h2>
+  <div class="filtros" id="filtros">
+    <button data-g="todas" class="on">Todas</button><button data-g="hombres">Hombres</button><button data-g="mujeres">Mujeres</button><button data-g="propias">Grabadas por vos</button>
+    <span class="nota" style="align-self:center">Ordenadas de la más grave a la más aguda.</span>
+  </div>
+  <div class="grilla" id="grilla"></div>
+  <p class="nota" id="pie"></p>
+</div>
+<script>
+{
+const PJ={profe:'Osvaldo (el Profe, 58)',tia:'Marta (la Tía, 64)',fana:'Cacho (el Fanático, 41)',colgado:'Nico (el Colgado, 24)',yolodije:'Gonza (el "Yo lo dije", 33)',narrador:'Narrador y avisos'};
+const FRASE='Che, ¿ya cargaste los pronósticos? Mirá que la fecha cierra en una hora y después no se puede cambiar nada.';
+let VOZ=JSON.parse(localStorage.getItem('sdg-voces')||'null')||{};
+let lista={},filtro='todas',voces=[];
+const guardar=()=>localStorage.setItem('sdg-voces',JSON.stringify(VOZ));
+const quienUsa=v=>Object.keys(PJ).filter(q=>VOZ[q]?.voz===v);
+const opciones=v=>`<option value="">— Sin usar —</option>`+Object.entries(PJ).map(([q,n])=>`<option value="${q}" ${VOZ[q]?.voz===v?'selected':''}>${n}</option>`).join('');
+
+function elegidas(){
+  document.getElementById('elegidas').innerHTML=Object.entries(PJ).map(([q,n])=>{const v=VOZ[q]?.voz;
+    return `<div class="el"><b>${n.split(' (')[0]}</b><span>${v?(v.startsWith('cb:')?'🎭 '+v.slice(3):v+' (Piper)'):'Sin elegir'}</span></div>`;}).join('');
+}
+function grilla(){
+  const ids=voces.filter(v=>v.startsWith('cb:')).map(v=>v.slice(3));
+  const items=ids.map(id=>({id,...(lista[id]||{genero:id.startsWith('propia-')?'propias':'',tono:null})}))
+    .filter(x=>filtro==='todas'||x.genero===filtro||(filtro==='propias'&&x.id.startsWith('propia-')))
+    .sort((a,b)=>(a.tono??999)-(b.tono??999));
+  document.getElementById('grilla').innerHTML=items.map(x=>{const v='cb:'+x.id,usa=quienUsa(v);
+    const tieneMuestra=!!lista[x.id];
+    return `<div class="card${usa.length?' usada':''}">
+    <div class="cab"><b>${x.id.startsWith('propia-')?'🎙️ '+x.id.slice(7):x.id}</b><span class="tono">${x.genero==='mujeres'?'Mujer':x.genero==='hombres'?'Hombre':'Grabada'}${x.tono?` · ${x.tono} Hz`:''}</span></div>
+    <label>Voz real</label><audio controls preload="none" src="/audio/ref/${x.id}.wav"></audio>
+    <label>Así suena</label>${tieneMuestra?`<audio controls preload="none" src="/audio/${x.id}.wav"></audio>`:`<button data-probar="${v}">▶ Generar la frase de prueba (~45 s)</button>`}
+    <label>Usar para</label><select data-v="${v}">${opciones(v)}</select></div>`;}).join('')||'<p>Todavía no hay voces. ¿Está corriendo el servidor con Chatterbox?</p>';
+  document.getElementById('pie').textContent=`${items.length} voces.`;
+}
+document.getElementById('grilla').onchange=e=>{const v=e.target.dataset.v;if(!v)return;
+  for(const q of Object.keys(PJ))if(VOZ[q]?.voz===v)delete VOZ[q];
+  if(e.target.value)VOZ[e.target.value]={tono:0,vel:1,exag:.5,...(VOZ[e.target.value]||{}),voz:v};
+  guardar();elegidas();grilla();};
+document.getElementById('grilla').onclick=async e=>{const v=e.target.dataset.probar;if(!v)return;
+  e.target.disabled=true;e.target.textContent='Generando… (~45 s)';
+  try{const r=await fetch(`/tts?voz=${encodeURIComponent(v)}&texto=${encodeURIComponent(FRASE)}`);if(!r.ok)throw new Error(await r.text());
+    const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(await r.blob());e.target.replaceWith(a);a.play();}
+  catch(err){e.target.textContent='No se pudo: '+err.message;}};
+document.getElementById('filtros').onclick=e=>{const g=e.target.dataset.g;if(!g)return;filtro=g;
+  document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===g));grilla();};
+
+// Grabar la voz propia
+document.getElementById('gpj').innerHTML=Object.entries(PJ).map(([q,n])=>`<option value="${q}">${n}</option>`).join('');
+document.getElementById('grabar').onclick=async e=>{
+  const est=document.getElementById('gestado'),q=document.getElementById('gpj').value,btn=e.target;
+  let flujo;
+  try{flujo=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true}});}
+  catch(err){est.textContent='No se pudo usar el micrófono: '+err.message;return;}
+  const rec=new MediaRecorder(flujo),partes=[];rec.ondataavailable=ev=>partes.push(ev.data);
+  btn.disabled=true;rec.start();
+  for(let s=12;s>0;s--){est.textContent=`⏺ Grabando… ${s}`;await new Promise(r=>setTimeout(r,1000));}
+  await new Promise(r=>{rec.onstop=r;rec.stop();});flujo.getTracks().forEach(t=>t.stop());
+  est.textContent='Guardando…';
+  try{
+    const r=await fetch(`/grabar?nombre=${q}`,{method:'POST',body:new Blob(partes,{type:rec.mimeType})});
+    if(!r.ok)throw new Error(await r.text());const {voz}=await r.json();
+    VOZ[q]={tono:0,vel:1,exag:.5,...(VOZ[q]||{}),voz};guardar();
+    est.textContent=`✓ Guardada y asignada a ${PJ[q].split(' (')[0]}. Abajo, en "Grabadas por vos", podés generar cómo suena.`;
+    await cargar();
+  }catch(err){est.textContent='No se pudo guardar: '+err.message;}
+  btn.disabled=false;
+};
+
+async function cargar(){
+  try{
+    const [v,l]=await Promise.all([fetch('/voces',{cache:'no-store'}).then(r=>r.json()),fetch('muestras.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+    voces=v.voces;lista=l;
+    if(!v.chatterbox)document.getElementById('grilla').innerHTML='<p>El servidor está corriendo sin Chatterbox. Cortalo (Ctrl+C) y corré:<br><code>~/Proyectos/senal-de-gol-voces/chatterbox-venv/bin/python ~/Proyectos/senal-de-gol/docs/difusion/servidor-voces.py</code></p>';
+    else grilla();
+  }catch(e){document.getElementById('grilla').innerHTML='<p>No encuentro el servidor de voces. Corré en la terminal:<br><code>~/Proyectos/senal-de-gol-voces/chatterbox-venv/bin/python ~/Proyectos/senal-de-gol/docs/difusion/servidor-voces.py</code><br>y abrí <code>http://localhost:8090/voces/muestras.html</code></p>';}
+  elegidas();
+}
+cargar();
+}
+</script>
+</body>
+</html>
