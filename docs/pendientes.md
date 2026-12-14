@@ -20,6 +20,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       en Cloudflare (~USD 11/año) redirigiendo al .com.ar. Después: conectarlo en Netlify (gratis, con HTTPS) y
       agregar el dominio nuevo a las URLs de redirección del login en Supabase. Hacerlo antes del lanzamiento.
       Todo investigado (precio, pasos, cambios y peligros) en `docs/dominio.md` (2026-12-06).
+      **2026-12-13:** Franco y su papá iniciaron el registro en nic.ar (seguía libre) y eligieron pagar con
+      Pagomiscuentas; el papá paga el 2026-12-14. Después: cuenta en Cloudflare, Pages desde GitHub (carpeta `public`),
+      delegar en nic.ar a los nameservers de Cloudflare, Netlify redirigiendo al dominio nuevo y cambios de la app.
 
 ### 2. Funcionalidades
 - [x] **PWA instalable** (2026-11-28, en producción e instalada en el celular de Franco; D-016).
