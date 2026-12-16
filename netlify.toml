@@ -5,7 +5,10 @@
   command = ""
   # Saltea el deploy si el push no cambió public/ ni este archivo (por ejemplo, solo docs): ahorra cupo del mes.
   # "git diff --quiet" sale con 0 cuando no hay cambios, y 0 le dice a Netlify que no publique.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- public/ netlify.toml"
+  # Desde la mudanza (D-056) Netlify solo redirige al dominio propio: se saltean todos los deploys para no gastar
+  # créditos (la página se publica en Cloudflare Pages). Para cambiar las redirecciones, volver a la línea de abajo:
+  # ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- public/ netlify.toml"
+  ignore = "exit 0"
 
 # Mudanza al dominio propio (D-056). Se deja sw.js para que el service worker viejo se dé de baja (ver public/sw.js);
 # todo lo demás va a señaldegol.com.ar con la misma ruta y los mismos parámetros (?unirse=, ?tabla=, ?reset=).
