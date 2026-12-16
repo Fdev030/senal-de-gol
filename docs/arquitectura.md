@@ -13,7 +13,7 @@ Prode (pronósticos de partidos de fútbol) para un grupo de usuarios. Proyecto 
 | Base de datos | Supabase (PostgREST) con la clave `anon` | supabase-js@2 (jsdelivr) | En uso |
 | Correo | EmailJS: solo recuperar la contraseña (función `cuentas`) | API REST | En uso |
 | WhatsApp | CallMeBot desde la Edge Function `aviso-chat` | — | Apagado desde el 2026-12-12 (D-051) |
-| Hosting | Netlify, sitio `senaldegol.netlify.app` | — | En uso |
+| Hosting | Cloudflare Pages (`senal-de-gol.pages.dev`) con el dominio `señaldegol.com.ar`; Netlify solo redirige (D-056) | — | En uso |
 | Datos de partidos | football-data.org (ligas europeas grandes y Mundial) y API-Football (api-sports.io) por la Edge Function `partidos-api` (clave como secreto, caché de 10 min en `api_cache`, solo VIP) | — | En uso |
 
 ## Estructura de carpetas

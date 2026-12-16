@@ -1,0 +1,21 @@
+# Señal de Gol — Mantiene despierta la base de producción (D-057).
+# Supabase gratis pausa el proyecto después de 7 días sin uso; esto le hace una consulta chica cada 3 días.
+# La clave es la pública (anon), la misma que está en public/js/credenciales.js.
+name: Despertar Supabase
+on:
+  schedule:
+    - cron: "17 12 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta a la base de producción
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://fimnnijbommaskdgulbg.supabase.co/rest/v1/torneos?select=id&limit=1" \
+            -H "apikey: $SUPA_ANON")
+          echo "Respuesta: $code"
+          test "$code" = "200"
+        env:
+          SUPA_ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZpbW5uaWpib21tYXNrZGd1bGJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4NTYwMjIsImV4cCI6MjA5MDQzMjAyMn0.4vHQ3st2g-ddSrD3IcgfcieakFY2LTdX8CwQgpZwBB8

@@ -718,3 +718,13 @@
   - Cada usuario tiene que entrar al dominio nuevo, iniciar sesión, instalar la app y activar los avisos.
   - Íconos `icono-192` e `icono-512` (purpose any) con fondo verde, desde el maskable: con las esquinas transparentes
     el celular les ponía fondo blanco al instalar.
+
+### D-057 — Despertador de Supabase
+- **Fecha:** 2026-12-16
+- **Estado:** En producción.
+- **Contexto:** Supabase gratis pausa el proyecto tras 7 días sin uso (por ejemplo, en un parate sin fútbol). Los
+  trabajos de pg_cron corren adentro de la base y no está claro que cuenten como uso.
+- **Decisión:** GitHub Actions (`.github/workflows/despertar-supabase.yml`) consulta `torneos` con la clave anon cada 3
+  días; si no contesta 200, la ejecución falla y GitHub le manda un mail a Franco. Como el repositorio es público,
+  GitHub frena los programados tras 60 días sin commits (avisa por mail antes): en un parate largo, hacer un commit o
+  correrlo a mano desde Actions.
