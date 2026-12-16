@@ -3,7 +3,7 @@ import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,SITIO,AUTO_LIMIT,VAPID_PUBLIC,CAFECITO_URL,
 import {TEAM_ASSETS,shieldUrl,LEAGUE_MAP,ROUND_HINTS,EQUIPOS_ARG,teamNameFromKey,teamLabel} from './equipos.js';
 import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd,textoConDinero} from './utilidades.js';
 import {ShieldImg,TorneoIcon,FiltroCorto} from './componentes.js';
-import {apiFetch} from './api.js';
+import {apiFetch,estadoFuentes} from './api.js';
 import {EnVivo} from './envivo.js';
 import {Numeros,registrarVisita} from './numeros.js';
 import {SponsorBanda,SponsorsPanel,SponsorGrupo} from './sponsors.js';
@@ -143,6 +143,7 @@ export function App(){
   const [apiSeason,setApiSeason]=useState('2025');
   const [apiRound,setApiRound]=useState('');
   const [apiSt,setApiSt]=useState(null);
+  const [fuentesSt,setFuentesSt]=useState(null); // D-058: estado de las fuentes de partidos (null, 'cargando' o la respuesta)
   const [apiMsg,setApiMsg]=useState('');
   const [showAddF,setShowAddF]=useState(false);
   const [addFCount,setAddFCount]=useState(1);
@@ -1916,6 +1917,16 @@ export function App(){
                 apiSt&&h('div',{className:`api-st ${apiSt}`},h('div',{className:`api-dot ${apiSt}`}),apiSt==='loading'?'Buscando...':apiSt==='ok'?'Cargados ✓':apiMsg),
                 h('button',{className:'bvip',onClick:fetchApiPartidos,disabled:apiSt==='loading'},apiSt==='loading'?h('span',null,h('span',{className:'spin'}),'...'):'🤖 Traer Partidos')
               )
+            ),
+            h('div',{style:{background:'var(--sf2)',border:'1px solid var(--bd)',borderRadius:9,padding:'12px',marginBottom:11}},
+              h('div',{style:{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}},
+                h('div',{style:{fontSize:12,color:'var(--tx2)',fontWeight:700,flex:1}},'🩺 Fuentes de partidos'),
+                h('button',{className:'bvip',disabled:fuentesSt==='cargando',onClick:async()=>{setFuentesSt('cargando');setFuentesSt(await estadoFuentes());}},fuentesSt==='cargando'?'Revisando...':'Revisar')
+              ),
+              fuentesSt&&fuentesSt!=='cargando'&&(fuentesSt.error
+                ?h('div',{style:{fontSize:12,color:'#ef4444',fontWeight:600,marginTop:7}},'❌ '+fuentesSt.error)
+                :h('div',{style:{marginTop:7}},fuentesSt.fuentes.map(f=>h('div',{key:f.nombre,style:{fontSize:12,fontWeight:600,color:f.ok?'var(--tx2)':'#ef4444',marginBottom:3}},`${f.ok?'✅':'❌'} ${f.nombre}: ${f.detalle}`)),
+                  h('div',{style:{fontSize:11,color:'var(--tx3)',marginTop:4}},'Se revisa sola una vez por día: si algo falla, te llega un mail de GitHub.')))
             ),
             partidos.length===0?h('div',{style:{color:'var(--tx3)',fontSize:12,fontWeight:600}},'Sin partidos.')
             :partidos.map(p=>h('div',{key:p.id,className:'pvr'},

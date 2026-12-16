@@ -99,6 +99,46 @@ async function apiSports(key: string, league: number, season: number, ronda: str
   return { partidos };
 }
 
+// Estado de las fuentes (D-058): lo pide el panel del VIP y, una vez por día, GitHub Actions (que manda un mail a Franco
+// si algo falla). No devuelve datos de partidos ni gasta cuota: /status de API-Football no cuenta para el límite diario,
+// football-data.org se consulta con un pedido chico y ESPN con el marcador de la Liga. Queda 10 minutos en caché.
+type Fuente = { nombre: string; ok: boolean; detalle: string };
+async function estadoFuentes(fdKey?: string, asKey?: string): Promise<Fuente[]> {
+  const fd = async (): Promise<Fuente> => {
+    const nombre = "football-data.org";
+    if (!fdKey) return { nombre, ok: false, detalle: "Falta el secreto FOOTBALLDATA_KEY" };
+    const res = await pedir("https://api.football-data.org/v4/competitions/PL", { "X-Auth-Token": fdKey });
+    if (!res) return { nombre, ok: false, detalle: "No contesta" };
+    const data = await res.json().catch(() => null);
+    return res.ok ? { nombre, ok: true, detalle: "Anda" } : { nombre, ok: false, detalle: `${res.status}: ${data?.message || "error"}` };
+  };
+  const as = async (): Promise<Fuente> => {
+    const nombre = "API-Football";
+    // Sin clave a propósito (D-015: el plan gratis no alcanza; esos torneos se cargan a mano): no cuenta como falla.
+    if (!asKey) return { nombre, ok: true, detalle: "Sin configurar (sus torneos se cargan a mano)" };
+    const res = await pedir("https://v3.football.api-sports.io/status", { "x-apisports-key": asKey });
+    if (!res) return { nombre, ok: false, detalle: "No contesta" };
+    const data = await res.json().catch(() => null);
+    const errores = data?.errors && typeof data.errors === "object" ? Object.values(data.errors).filter(Boolean) : [];
+    if (!res.ok || errores.length) return { nombre, ok: false, detalle: errores.join(" · ") || String(res.status) };
+    const r = data?.response?.requests, sub = data?.response?.subscription;
+    if (sub && sub.active === false) return { nombre, ok: false, detalle: "La suscripción está inactiva" };
+    if (r?.limit_day && r.current >= r.limit_day) return { nombre, ok: false, detalle: `Límite del día agotado (${r.current}/${r.limit_day})` };
+    return { nombre, ok: true, detalle: r?.limit_day ? `Anda (${r.current}/${r.limit_day} pedidos hoy)` : "Anda" };
+  };
+  const espn = async (): Promise<Fuente> => {
+    const nombre = "ESPN (En vivo)";
+    // ESPN contesta 403 al agente de Deno: se manda uno de navegador.
+    const res = await pedir("https://site.api.espn.com/apis/site/v2/sports/soccer/arg.1/scoreboard", { "user-agent": "Mozilla/5.0 (compatible; SenalDeGol/1.0)" });
+    if (!res) return { nombre, ok: false, detalle: "No contesta" };
+    const data = await res.json().catch(() => null);
+    if (!res.ok) return { nombre, ok: false, detalle: String(res.status) };
+    if (!Array.isArray(data?.events)) return { nombre, ok: false, detalle: "Cambió el formato de la respuesta" };
+    return { nombre, ok: true, detalle: "Anda" };
+  };
+  return await Promise.all([fd(), as(), espn()]);
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (request.method !== "POST") return err("Método no permitido", 405);
@@ -108,6 +148,19 @@ Deno.serve(async (request: Request) => {
   if (!url || !serviceKey) return err("Falta configurar la función", 500);
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
 
+  let body: { accion?: unknown; fuente?: unknown; liga?: unknown; season?: unknown; round?: unknown };
+  try { body = await request.json(); } catch { return err("Pedido inválido"); }
+
+  // 0. Estado de las fuentes: abierto (solo dice si andan), con caché para que no se pueda usar para gastar cuota.
+  if (body.accion === "estado") {
+    const { data: c } = await admin.from("api_cache").select("respuesta,creado_en").eq("clave", "estado").maybeSingle();
+    if (c && Date.now() - Date.parse(c.creado_en) < CACHE_MS) return json({ ...c.respuesta, cache: true });
+    const fuentes = await estadoFuentes(Deno.env.get("FOOTBALLDATA_KEY"), Deno.env.get("APISPORTS_KEY"));
+    const respuesta = { fuentes, ok: fuentes.every((f) => f.ok), revisado: new Date().toISOString() };
+    await admin.from("api_cache").upsert({ clave: "estado", respuesta, creado_en: respuesta.revisado });
+    return json({ ...respuesta, cache: false });
+  }
+
   // 1. Solo el VIP.
   const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: auth } = await admin.auth.getUser(token);
@@ -116,8 +169,6 @@ Deno.serve(async (request: Request) => {
   if (!perfil?.es_admin) return err("Solo el Admin VIP", 403);
 
   // 2. Datos pedidos.
-  let body: { fuente?: unknown; liga?: unknown; season?: unknown; round?: unknown };
-  try { body = await request.json(); } catch { return err("Pedido inválido"); }
   const fuente = body.fuente === "fd" ? "fd" : "apisports";
   const season = Number(body.season);
   const ronda = typeof body.round === "string" ? body.round.trim() : "";

@@ -724,7 +724,21 @@
 - **Estado:** En producción.
 - **Contexto:** Supabase gratis pausa el proyecto tras 7 días sin uso (por ejemplo, en un parate sin fútbol). Los
   trabajos de pg_cron corren adentro de la base y no está claro que cuenten como uso.
-- **Decisión:** GitHub Actions (`.github/workflows/despertar-supabase.yml`) consulta `torneos` con la clave anon cada 3
-  días; si no contesta 200, la ejecución falla y GitHub le manda un mail a Franco. Como el repositorio es público,
+- **Decisión:** GitHub Actions (`.github/workflows/vigilar.yml`, todos los días a las 9:17) consulta `torneos` con la
+  clave anon; si no contesta 200, la ejecución falla y GitHub le manda un mail a Franco. Como el repositorio es público,
   GitHub frena los programados tras 60 días sin commits (avisa por mail antes): en un parate largo, hacer un commit o
   correrlo a mano desde Actions.
+
+### D-058 — Vigilancia de las fuentes de partidos
+- **Fecha:** 2026-12-16
+- **Estado:** En producción.
+- **Contexto:** los partidos vienen de football-data.org, API-Football (sin clave: sus torneos van a mano, D-015) y el
+  marcador de ESPN (En vivo). Si una deja de andar, nadie se entera hasta que se usa.
+- **Decisión:**
+  - `partidos-api` acepta `{accion:"estado"}` sin sesión: prueba las tres fuentes sin gastar cuota (football-data con
+    un pedido chico, `/status` de API-Football, el marcador de la Liga en ESPN con agente de navegador, porque al de Deno
+    le contesta 403) y devuelve `{fuentes:[{nombre,ok,detalle}], ok}`. Queda 10 minutos en `api_cache` (clave `estado`).
+  - Panel del VIP → Partidos de esta Fecha: bloque "🩺 Fuentes de partidos" con el botón Revisar.
+  - `vigilar.yml` (D-057) también revisa que la página cargue en el dominio y que las fuentes anden: si algo falla,
+    mail de GitHub a Franco.
+  - La función de pruebas quedó sin el agente de navegador para ESPN (muestra 403 ahí): actualizarla la próxima vez.

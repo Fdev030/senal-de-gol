@@ -14,3 +14,10 @@ export async function apiFetch(key,season,round){
   return{fixtures:data.partidos,msg:null};
   }catch(e){return{fixtures:null,msg:`Error: ${e.message}`};}
 }
+
+// Estado de las fuentes de partidos (D-058): football-data.org, API-Football y ESPN. Lo muestra el panel del VIP.
+export async function estadoFuentes(){
+  try{const {data,error}=await db.functions.invoke('partidos-api',{body:{accion:'estado'}});
+  if(error||!data?.fuentes)return{error:'No se pudo revisar (la función no contestó).'};
+  return data;}catch(e){return{error:e.message};}
+}

@@ -1,0 +1,33 @@
+# Señal de Gol — Vigilancia diaria (D-057 y D-058). Si algún paso falla, GitHub le manda un mail a Franco.
+# 1. Despierta la base de producción: Supabase gratis la pausa después de 7 días sin uso.
+# 2. Revisa que la página cargue en el dominio propio.
+# 3. Revisa las fuentes de partidos (football-data.org, API-Football y ESPN) con la función partidos-api.
+# La clave es la pública (anon), la misma que está en public/js/credenciales.js.
+name: Vigilar Señal de Gol
+on:
+  schedule:
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta a la base de producción
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://fimnnijbommaskdgulbg.supabase.co/rest/v1/torneos?select=id&limit=1" \
+            -H "apikey: $SUPA_ANON")
+          echo "Respuesta: $code"
+          test "$code" = "200"
+        env:
+          SUPA_ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZpbW5uaWpib21tYXNrZGd1bGJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4NTYwMjIsImV4cCI6MjA5MDQzMjAyMn0.4vHQ3st2g-ddSrD3IcgfcieakFY2LTdX8CwQgpZwBB8
+      - name: La página carga en señaldegol.com.ar
+        run: |
+          curl -sf --max-time 30 https://xn--sealdegol-m6a.com.ar/ | grep -q "APP_VERSION" && echo "La página anda"
+      - name: Fuentes de partidos
+        run: |
+          r=$(curl -s --max-time 60 -X POST "https://fimnnijbommaskdgulbg.supabase.co/functions/v1/partidos-api" \
+            -H "apikey: $SUPA_ANON" -H "content-type: application/json" -d '{"accion":"estado"}')
+          echo "$r" | python3 -c "import sys,json; d=json.load(sys.stdin); [print(('OK   ' if f['ok'] else 'FALLA ')+f['nombre']+': '+f['detalle']) for f in d['fuentes']]; sys.exit(0 if d['ok'] else 1)"
+        env:
+          SUPA_ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZpbW5uaWpib21tYXNrZGd1bGJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4NTYwMjIsImV4cCI6MjA5MDQzMjAyMn0.4vHQ3st2g-ddSrD3IcgfcieakFY2LTdX8CwQgpZwBB8
