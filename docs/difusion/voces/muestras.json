@@ -68,5 +68,20 @@
   "genero": "mujeres",
   "tono": 179,
   "clips": 142
+ },
+ "arf_00610": {
+  "genero": "mujeres",
+  "tono": 209,
+  "clips": 144
+ },
+ "arf_01208": {
+  "genero": "mujeres",
+  "tono": 227,
+  "clips": 131
+ },
+ "arf_01523": {
+  "genero": "mujeres",
+  "tono": 176,
+  "clips": 137
  }
 }

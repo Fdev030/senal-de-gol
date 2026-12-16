@@ -23,6 +23,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       **2026-12-13:** Franco y su papá iniciaron el registro en nic.ar (seguía libre) y eligieron pagar con
       Pagomiscuentas; el papá paga el 2026-12-14. Después: cuenta en Cloudflare, Pages desde GitHub (carpeta `public`),
       delegar en nic.ar a los nameservers de Cloudflare, Netlify redirigiendo al dominio nuevo y cambios de la app.
+      **2026-12-15:** pagado `señaldegol.com.ar` (con ñ) con Visa del papá desde TAD ($8.500; el VEP de Pagomiscuentas
+      no aparece en ICBC porque su sección VEP es solo de ARCA). Se acredita en 24 h; después sigue Cloudflare.
 
 ### 2. Funcionalidades
 - [x] **PWA instalable** (2026-11-28, en producción e instalada en el celular de Franco; D-016).
@@ -74,6 +76,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] Cafecito a $1.000 por unidad: cambiado por Franco en cafecito.app el 2026-12-13.
 - [ ] **Redes, primera semana:** placas listas el 2026-12-13 (`docs/difusion/placas.html` → `placas/`: a1–a5 la
       presentación, b1–b6 "Los del prode", d1–d4 tapas de destacadas). Falta (Franco): crear las cuentas y publicar el 14/12.
+      **2026-12-14:** subida la presentación (a1–a5) en Instagram y también en TikTok (decisión de Franco). Falta "Los del prode".
+      TikTok le marcó una advertencia a la presentación sin decir la norma; "Estado de la cuenta" sin asuntos pendientes;
+      Franco apeló el 14/12. Sospecha: la palabra "apuestas" (o "prode"). En TikTok, textos sin "apuestas".
 - [ ] **Voces de los personajes:** Piper suena robótico y no marca la edad (Franco, 2026-12-13). Hecho el 2026-12-13:
       Chatterbox (MIT) en `~/Proyectos/senal-de-gol-voces/chatterbox-venv` + banco de voces argentinas de Google
       (OpenSLR 61, CC BY-SA 4.0: citar en las descripciones), página `docs/difusion/voces/muestras.html` (elegir voz por
