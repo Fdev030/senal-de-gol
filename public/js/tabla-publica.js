@@ -1,4 +1,4 @@
-// Señal de Gol — Página pública de un grupo: senaldegol.netlify.app/?tabla=<token>. Sin sesión, solo lectura.
+// Señal de Gol — Página pública de un grupo: señaldegol.com.ar/?tabla=<token>. Sin sesión, solo lectura.
 // La tabla la arma la función tabla-publica (mismas reglas de puntos que la app, con apodos).
 import {db,useState,useEffect,h} from './config.js';
 import {ordinalPuesto} from './utilidades.js';

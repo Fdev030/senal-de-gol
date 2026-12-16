@@ -17,14 +17,17 @@ function constantTimeEqual(a: string, b: string) {
   for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
   return diff === 0;
 }
+// Sitios a los que puede apuntar el link de recuperación. El dominio propio va en punycode (así lo manda el navegador).
+const SITIOS = ["https://xn--sealdegol-m6a.com.ar", "https://www.xn--sealdegol-m6a.com.ar", "https://senaldegol.netlify.app", "https://senal-de-gol.pages.dev"];
+const SITIO_DEFECTO = "https://xn--sealdegol-m6a.com.ar";
 function validUrlBase(value: unknown) {
-  if (typeof value !== "string") return "https://senaldegol.netlify.app";
+  if (typeof value !== "string") return SITIO_DEFECTO;
   try {
     const u = new URL(value);
-    if (u.origin === "https://senaldegol.netlify.app" && (u.pathname === "/" || u.pathname === "")) return u.origin;
+    if (SITIOS.includes(u.origin) && (u.pathname === "/" || u.pathname === "")) return u.origin;
     if (["http:"].includes(u.protocol) && /^(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3})$/.test(u.hostname) && u.port && (u.pathname === "/" || u.pathname === "")) return u.origin;
   } catch { /* fallback */ }
-  return "https://senaldegol.netlify.app";
+  return SITIO_DEFECTO;
 }
 const err = (message: string, status = 400) => json({ error: message }, status);
 Deno.serve(async (request) => {

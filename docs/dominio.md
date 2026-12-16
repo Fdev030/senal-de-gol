@@ -1,6 +1,7 @@
 # Dominio propio — `senaldegol.com.ar`
 
-> Investigado el 2026-12-06. Todavía no está comprado. Confirmar precio y requisitos en nic.ar el día de la compra.
+> Investigado el 2026-12-06. **Actualización 2026-12-16:** se registró `señaldegol.com.ar` con ñ y se usó Cloudflare
+> Pages en vez de Netlify DNS (ver D-055 y pendientes). Los pasos de Netlify de abajo quedaron como referencia.
 
 ## Precio
 - **ARS 8.500 por año** en NIC Argentina, igual para el alta que para la renovación (valor de noviembre de 2026 según

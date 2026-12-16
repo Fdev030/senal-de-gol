@@ -456,7 +456,7 @@ Deno.serve(async (request: Request) => {
   const priv = Deno.env.get("VAPID_PRIVATE_KEY");
   const secreto = Deno.env.get("AVISOS_SECRET");
   if (!url || !serviceKey || !pub || !priv || !secreto) return err("Falta configurar la función", 500);
-  webpush.setVapidDetails("https://senaldegol.netlify.app", pub, priv);
+  webpush.setVapidDetails("https://xn--sealdegol-m6a.com.ar", pub, priv);
   const db = createClient(url, serviceKey, { auth: { persistSession: false } });
 
   let body: { tipo?: unknown; viejo?: unknown; nuevo?: unknown; comentario_id?: unknown; usuario_id?: unknown; sponsor_id?: unknown; titulo?: unknown; cuerpo?: unknown; fecha_id?: unknown; grupo_id?: unknown };

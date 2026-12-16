@@ -3,7 +3,7 @@
 // encima, un recuadro con el torneo, la ronda y cada partido (día y hora, equipos y escudos). Los colores del recuadro
 // cambian según el torneo; el fondo, el logo y las letras son siempre los de Señal de Gol. Hasta 8 partidos por imagen:
 // si hay más, se reparten en dos (o las que hagan falta). No usa ninguna API: escudos de Cloudinary (TEAM_ASSETS).
-import {ES_PRUEBAS,useState,useEffect,useRef,h} from './config.js';
+import {ES_PRUEBAS,DOMINIO,SITIO,useState,useEffect,useRef,h} from './config.js';
 import {shieldUrl,EQUIPOS_ARG,teamLabel} from './equipos.js';
 
 const FONDO='img/plantilla-fixture.jpg'; // 768×1376 (de Canva); el recuadro blanco queda tapado por el que se dibuja
@@ -11,7 +11,7 @@ const W=1080,S=W/768,H=Math.round(1376*S);            // la plantilla se agranda
 const CAJA={x:89*S,y:229*S,w:(677-89)*S,h:(1133-229)*S}; // borde blanco del recuadro de la plantilla
 const BORDE=4*S;
 const POR_IMAGEN=8;
-const LINK=ES_PRUEBAS?'senaldegol.netlify.app':location.host;
+const LINK=ES_PRUEBAS?DOMINIO:SITIO.replace(/^https?:\/\//,'');
 // En la imagen el link no se puede tocar: va también como texto al compartir (en WhatsApp sale debajo de la foto y se toca).
 const TEXTO_LINK=`⚽ No te olvides de hacer tus pronósticos en: https://${LINK}`;
 const GUARDADOS='sdg_fixture_nombres'; // nombres corregidos a mano, por equipo (quedan en este navegador)

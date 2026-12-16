@@ -685,3 +685,18 @@
   `docs/difusion/pelota-sin-marcas.png` (1440 px) y `public/img/pelota.webp` (180 px, 6,5 KB; se muestra a 60 px).
   La portada ya no la pide a Cloudinary. Cuando salga una pelota nueva, repetir con esa.
 
+
+### D-055 — Dominio propio con ñ en Cloudflare Pages
+- **Fecha:** 2026-12-16
+- **Estado:** Programada (sin subir).
+- **Contexto:** se registró `señaldegol.com.ar` con ñ (la marca y los stickers impresos son así) y la página se sirve
+  desde Cloudflare Pages (`senal-de-gol.pages.dev`, gratis y sin tope de tráfico), además de Netlify. El navegador da el
+  dominio en punycode (`xn--sealdegol-m6a.com.ar`), así que `location.origin` armaría links que parecen truchos.
+- **Decisión:**
+  - `config.js` exporta `DOMINIO` y `SITIO`: en el dominio propio los links para compartir (invitación, tabla pública,
+    texto de Grupos Pro, imagen del fixture) salen con ñ; en las otras direcciones, con la propia.
+  - Funciones: `cuentas` acepta el dominio propio, Netlify y pages.dev para el link de recuperación (por defecto, el
+    propio); `pagos` vuelve de Mercado Pago a cualquiera de esas; `avisos-push` usa el dominio propio de contacto.
+  - Buscadores: descripción, `canonical` y Open Graph en `index.html` (canonical también en las otras páginas),
+    `robots.txt` y `sitemap.xml`. Las copias de Netlify y pages.dev le dicen a Google que la principal es el dominio.
+  - Sin tocar `cuentas.senaldegol.netlify.app` (mails internos de las cuentas).

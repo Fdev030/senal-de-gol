@@ -1,7 +1,7 @@
 // Señal de Gol — Grupos Pro para empresas, clubes y escuelas (D-037, sql/43-grupos-pro.sql).
 // El VIP activa el plan a mano cuando la empresa paga; el admin del grupo le pone logo, color, torneos, aprobación
 // para entrar y un mensaje fijado. Cuando vence, nada de esto se muestra y el grupo sigue como uno gratis.
-import {db,useState,useEffect,h} from './config.js';
+import {db,SITIO,useState,useEffect,h} from './config.js';
 import {TorneoIcon} from './componentes.js';
 
 const hoy=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Argentina/Buenos_Aires'}); // AAAA-MM-DD
@@ -130,5 +130,5 @@ export function exportarPlanilla(grupo,titulo,filas){
 export function textoResumen(grupo,titulo,filas){
   const med=['🥇','🥈','🥉'];
   const lista=conPuestos(filas).map(f=>`${f.puesto<=3?med[f.puesto-1]:f.puesto+'°'} ${f.nombre}: ${f.pts} pts (${f.aG} exacto${f.aG===1?'':'s'})`);
-  return [`⚽ ${grupo.nombre} — ${titulo}`,'',...lista,'',`Tabla completa en Señal de Gol: ${location.origin}`].join('\n');
+  return [`⚽ ${grupo.nombre} — ${titulo}`,'',...lista,'',`Tabla completa en Señal de Gol: ${SITIO}`].join('\n');
 }

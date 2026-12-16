@@ -16,7 +16,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const err = (message: string, status = 400) => json({ error: message }, status);
 
 // Páginas a las que Mercado Pago puede volver después de pagar.
-const ORIGENES = [/^https:\/\/senaldegol\.netlify\.app$/, /^https:\/\/(www\.)?senaldegol\.com(\.ar)?$/, /^http:\/\/localhost:\d+$/];
+const ORIGENES = [/^https:\/\/(www\.)?xn--sealdegol-m6a\.com\.ar$/, /^https:\/\/senaldegol\.netlify\.app$/, /^https:\/\/senal-de-gol\.pages\.dev$/, /^http:\/\/localhost:\d+$/];
 const TOPES: Record<string, number> = { pro_chico: 30, pro_mediano: 100 };
 const NOMBRES: Record<string, string> = {
   premium: "Señal de Gol Premium (temporada)",
@@ -73,7 +73,7 @@ Deno.serve(async (request: Request) => {
   if (ep || !pago) return err("No se pudo crear el pago", 500);
 
   const origen = request.headers.get("origin") || "";
-  const sitio = Deno.env.get("SITIO_URL") || (ORIGENES.some((r) => r.test(origen)) ? origen : "https://senaldegol.netlify.app");
+  const sitio = Deno.env.get("SITIO_URL") || (ORIGENES.some((r) => r.test(origen)) ? origen : "https://xn--sealdegol-m6a.com.ar");
   const vuelta = (estado: string) => `${sitio}/?pago=${estado}&ref=${pago.id}`;
   const preferencia = {
     items: [{ id: tipo, title: NOMBRES[tipo], quantity: 1, unit_price: monto, currency_id: "ARS" }],

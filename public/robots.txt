@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xn--sealdegol-m6a.com.ar/sitemap.xml

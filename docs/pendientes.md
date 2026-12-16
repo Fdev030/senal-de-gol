@@ -25,6 +25,13 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       delegar en nic.ar a los nameservers de Cloudflare, Netlify redirigiendo al dominio nuevo y cambios de la app.
       **2026-12-15:** pagado `señaldegol.com.ar` (con ñ) con Visa del papá desde TAD ($8.500; el VEP de Pagomiscuentas
       no aparece en ICBC porque su sección VEP es solo de ARCA). Se acredita en 24 h; después sigue Cloudflare.
+      **2026-12-16:** delegado a Cloudflare y conectado en Pages (Custom domains, escrito en punycode
+      `xn--sealdegol-m6a.com.ar`: con ñ Cloudflare lo rechaza). Ya sirve la página con HTTPS. Código listo sin subir (D-055).
+      Hecho el 16/12: Supabase de producción con Site URL `https://xn--sealdegol-m6a.com.ar` y Redirect URLs del dominio
+      y de pages.dev (quedan Netlify y localhost); función `cuentas` subida (v18) y push.
+      Falta: (1) `avisos-push` (solo cambia el contacto: subirla la próxima vez que se toque); `pagos` todavía no está en
+      producción; (2) Google Search Console con el dominio y el sitemap; (3) más adelante,
+      Netlify redirigiendo al dominio nuevo, avisando a los usuarios (tienen que volver a entrar e instalar la app).
 
 ### 2. Funcionalidades
 - [x] **PWA instalable** (2026-11-28, en producción e instalada en el celular de Franco; D-016).

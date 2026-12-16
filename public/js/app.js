@@ -1,5 +1,5 @@
 // Señal de Gol — La aplicación (componente App).
-import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,AUTO_LIMIT,VAPID_PUBLIC,CAFECITO_URL,GOOGLE_LOGIN,db,useState,useEffect,useRef,h} from './config.js';
+import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,SITIO,AUTO_LIMIT,VAPID_PUBLIC,CAFECITO_URL,GOOGLE_LOGIN,db,useState,useEffect,useRef,h} from './config.js';
 import {TEAM_ASSETS,shieldUrl,LEAGUE_MAP,ROUND_HINTS,EQUIPOS_ARG,teamNameFromKey,teamLabel} from './equipos.js';
 import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd,textoConDinero} from './utilidades.js';
 import {ShieldImg,TorneoIcon,FiltroCorto} from './componentes.js';
@@ -857,7 +857,7 @@ export function App(){
     if(r?.pendiente){showT('📨 Pedido enviado a "'+r.nombre+'": el admin del grupo tiene que aceptarte','success');return;}
     await loadMisGrupos();setPage('grupos');showT('✓ Te uniste a "'+r.nombre+'"','success');
   }
-  const urlInvitacion=t=>location.origin+'/?unirse='+encodeURIComponent(t);
+  const urlInvitacion=t=>SITIO+'/?unirse='+encodeURIComponent(t);
   async function abrirInvitar(g){
     const {data,error}=await db.rpc('link_grupo',{p_grupo:g.id});
     if(error||!data){showT('❌ No se pudo obtener el link','error');return;}
@@ -901,7 +901,7 @@ export function App(){
     const {data}=await db.from('grupos_publicos').select('token').eq('grupo_id',grupoId).maybeSingle();
     setLinkPublico(data?.token||null);
   }
-  const urlPublica=t=>`${location.origin}/?tabla=${t}`;
+  const urlPublica=t=>`${SITIO}/?tabla=${t}`;
   async function activarLinkPublico(){
     const {error}=await db.from('grupos_publicos').insert({grupo_id:currentGrupo.id});
     if(error){showT('❌ '+error.message,'error');return;}
