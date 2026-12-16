@@ -742,3 +742,12 @@
   - `vigilar.yml` (D-057) también revisa que la página cargue en el dominio y que las fuentes anden: si algo falla,
     mail de GitHub a Franco.
   - La función de pruebas quedó sin el agente de navegador para ESPN (muestra 403 ahí): actualizarla la próxima vez.
+
+### D-059 — Empujar el ingreso con Google
+- **Fecha:** 2026-12-16
+- **Estado:** En producción.
+- **Contexto:** el mail de recuperar la contraseña depende de EmailJS (con tope por mes); quien entra con Google no lo
+  necesita. El botón de Google estaba abajo de todo.
+- **Decisión:** en Iniciar sesión y Registrarse, "Continuar con Google" va primero y más grande; debajo, "o con usuario y
+  contraseña". A quien entra con contraseña y no conectó Google le aparece un cartel arriba (después del de los avisos,
+  de a uno por vez) con "Conectar Google" y ✕; se muestra hasta que lo conecta o lo cierra (`sdg_cartel_google_<id>`).
