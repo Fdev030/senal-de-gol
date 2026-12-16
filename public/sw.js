@@ -11,8 +11,22 @@ const AVISOS_URL = (ES_PRUEBAS ? 'https://ptdovhnxremcssitgchk.supabase.co' : 'h
 // Clave pública de los avisos (la misma que VAPID_PUBLIC de js/config.js).
 const VAPID_PUBLIC = 'BKOyTYwRj6qd8735fgqM4YJK4ikno5ZCYMdfOqc3Aq8LS-imMmL54Mz4RPDLTpFyq4tspoAQpxlMekxWaqUq5qk';
 
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => {
+// Mudanza (D-056): senaldegol.netlify.app redirige a señaldegol.com.ar, salvo este archivo. En la dirección vieja el
+// service worker da de baja los avisos de ese celular (si no, al activarlos en el dominio nuevo llegarían dos veces),
+// borra lo guardado y se desinstala. La próxima vez que se abra, Netlify manda al dominio nuevo.
+const VIEJO = self.location.hostname === 'senaldegol.netlify.app';
+if (VIEJO) {
+  self.addEventListener('install', () => self.skipWaiting());
+  self.addEventListener('activate', e => e.waitUntil((async () => {
+    try { const s = await self.registration.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch (err) {}
+    for (const k of await caches.keys()) await caches.delete(k);
+    await self.registration.unregister();
+    for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => {});
+  })()));
+}
+
+if (!VIEJO) self.addEventListener('install', () => self.skipWaiting());
+if (!VIEJO) self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k !== CACHE && k !== CACHE_SUB) await caches.delete(k);
     await self.clients.claim();
@@ -20,7 +34,7 @@ self.addEventListener('activate', e => {
   })());
 });
 
-self.addEventListener('fetch', e => {
+if (!VIEJO) self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith((async () => {
@@ -38,7 +52,7 @@ self.addEventListener('fetch', e => {
 });
 
 // ── Avisos push ── (los manda la función avisos-push: {titulo, cuerpo, tag, url})
-self.addEventListener('push', e => {
+if (!VIEJO) self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { cuerpo: e.data && e.data.text() }; }
   e.waitUntil(Promise.all([guardarSuscripcion(), self.registration.showNotification(d.titulo || 'Señal de Gol', {
@@ -52,7 +66,7 @@ self.addEventListener('push', e => {
 });
 
 // Al tocar el aviso: si la app ya está abierta la trae al frente; si no, la abre.
-self.addEventListener('notificationclick', e => {
+if (!VIEJO) self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin).href;
   e.waitUntil((async () => {
@@ -96,7 +110,7 @@ async function renovarSuscripcion(viejo, nueva) {
   await guardarSuscripcion(nueva.endpoint);
   return resultado;
 }
-self.addEventListener('pushsubscriptionchange', e => {
+if (!VIEJO) self.addEventListener('pushsubscriptionchange', e => {
   e.waitUntil(renovarSuscripcion(e.oldSubscription && e.oldSubscription.endpoint, e.newSubscription)
     .catch(err => console.error('renovar suscripción', err)));
 });
@@ -104,7 +118,7 @@ self.addEventListener('pushsubscriptionchange', e => {
 // La página avisa cada vez que registra la suscripción (así la dirección guardada siempre es la última).
 // Solo en la base de pruebas: "probar-renovacion" simula el cambio (da de baja la suscripción y hace lo mismo que el
 // evento del navegador), y contesta el resultado por el canal del mensaje.
-self.addEventListener('message', e => {
+if (!VIEJO) self.addEventListener('message', e => {
   const tipo = e.data && e.data.tipo;
   if (tipo === 'guardar-suscripcion') e.waitUntil(guardarSuscripcion());
   if (tipo === 'probar-renovacion' && ES_PRUEBAS) {

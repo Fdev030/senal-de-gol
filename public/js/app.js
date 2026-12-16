@@ -868,7 +868,7 @@ export function App(){
   }
   async function compartirInvitacion(){
     const texto=`Sumate a mi grupo "${linkInv.grupo.nombre}" en Señal de Gol, el prode de fútbol:`;
-    if(navigator.share){try{await navigator.share({title:'Señal de Gol',text:texto,url:linkInv.url});return;}catch(e){if(e?.name==='AbortError')return;}}
+    if(navigator.share){try{/* El link va dentro del texto: en el campo url el navegador lo pasa a punycode (xn--…) (D-055). */await navigator.share({title:'Señal de Gol',text:`${texto} ${linkInv.url}`});return;}catch(e){if(e?.name==='AbortError')return;}}
     copiarInvitacion();
   }
   async function cambiarInvitacion(){
@@ -916,7 +916,7 @@ export function App(){
   }
   async function compartirLinkPublico(){
     const url=urlPublica(linkPublico);
-    if(navigator.share){try{await navigator.share({title:`${currentGrupo.nombre} · Señal de Gol`,text:`Tabla de posiciones de ${currentGrupo.nombre}`,url});return;}catch(e){if(e?.name==='AbortError')return;}}
+    if(navigator.share){try{await navigator.share({title:`${currentGrupo.nombre} · Señal de Gol`,text:`Tabla de posiciones de ${currentGrupo.nombre}: ${url}`});return;}catch(e){if(e?.name==='AbortError')return;}}
     try{await navigator.clipboard.writeText(url);showT('📋 Link copiado','success');}catch(e){window.prompt('Copiá el link:',url);}
   }
   // ── Pozo o premios del grupo (solo texto: la app no cobra ni maneja dinero) ──

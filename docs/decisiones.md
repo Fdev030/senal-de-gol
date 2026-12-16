@@ -700,3 +700,21 @@
   - Buscadores: descripción, `canonical` y Open Graph en `index.html` (canonical también en las otras páginas),
     `robots.txt` y `sitemap.xml`. Las copias de Netlify y pages.dev le dicen a Google que la principal es el dominio.
   - Sin tocar `cuentas.senaldegol.netlify.app` (mails internos de las cuentas).
+  - Botón Compartir (invitación y tabla pública): el link va dentro de `text` y no en `url`, porque en `url` el
+    navegador lo vuelve a pasar a punycode. Google Search Console verificado por DNS: Cloudflare creó el TXT con el
+    nombre repetido (`señaldegol.com.ar.señaldegol.com.ar`, por la ñ) y se corrigió a `@` a mano.
+
+### D-056 — Mudanza de Netlify al dominio propio
+- **Fecha:** 2026-12-16
+- **Estado:** En producción.
+- **Contexto:** Netlify gratis va por créditos (un deploy ~15 y el tráfico también gasta; en 0 pausa la página).
+  Cloudflare Pages, donde está `señaldegol.com.ar`, no tiene tope de tráfico. Franco pidió pasar a todos.
+- **Decisión:**
+  - `netlify.toml`: todo `senaldegol.netlify.app/*` redirige (301) a `https://xn--sealdegol-m6a.com.ar/:splat` con los
+    mismos parámetros, salvo `/sw.js`.
+  - `sw.js` en la dirección vieja: da de baja los avisos de ese celular (para que no lleguen dos veces cuando se
+    activen en el dominio nuevo), borra la caché y se desinstala. En el dominio nuevo funciona igual que antes.
+  - Después del deploy, Netlify con los builds frenados: los push solo publican en Cloudflare (gratis).
+  - Cada usuario tiene que entrar al dominio nuevo, iniciar sesión, instalar la app y activar los avisos.
+  - Íconos `icono-192` e `icono-512` (purpose any) con fondo verde, desde el maskable: con las esquinas transparentes
+    el celular les ponía fondo blanco al instalar.
