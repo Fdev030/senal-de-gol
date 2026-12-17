@@ -41,7 +41,7 @@ export function TablaPublica({token}){
       h('tbody',null,actual.tabla.map((f,i)=>{
         if(f.pts!==prev){rank++;prev=f.pts;}
         return h('tr',{key:f.nombre,className:i%2===1?'stbl-alt':''},
-          h('td',null,h('span',{style:{fontWeight:800,color:'var(--tx2)',whiteSpace:'nowrap'}},ordinalPuesto(rank))),
+          h('td',null,h('span',{style:{fontWeight:800,color:'var(--tx2)',whiteSpace:'nowrap'}},f.total>0?ordinalPuesto(rank):'—')),
           h('td',null,h('span',{style:{fontWeight:700,fontSize:13}},f.nombre)),
           h('td',{className:'c'},h('span',{className:'pts-n'},f.pts)),
           h('td',{className:'c'},`${f.aP}/${f.total}`),

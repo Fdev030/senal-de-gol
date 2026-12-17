@@ -119,7 +119,7 @@ function bajar(nombre,texto,tipo){
 }
 const archivo=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
 // filas: [{nombre,pts,aP,aG,total}] ya ordenadas. Puestos compartidos a igualdad de puntos, como en la tabla.
-function conPuestos(filas){let p=0,prev=null;return filas.map(f=>{if(f.pts!==prev){p++; /* 1,1,2: como Estadísticas */prev=f.pts;}return {...f,puesto:p};});}
+function conPuestos(filas){let p=0,prev=null;return filas.map(f=>{if(f.pts!==prev){p++; /* 1,1,2: como Estadísticas */prev=f.pts;}return {...f,puesto:f.total>0?p:'—'};});}
 export function exportarPlanilla(grupo,titulo,filas){
   const c=v=>{const s=String(v??'');return /[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;};
   const lineas=[['Puesto','Jugador','Puntos','Aciertos','Exactos','Partidos'].join(';'),
@@ -129,6 +129,6 @@ export function exportarPlanilla(grupo,titulo,filas){
 }
 export function textoResumen(grupo,titulo,filas){
   const med=['🥇','🥈','🥉'];
-  const lista=conPuestos(filas).map(f=>`${f.puesto<=3?med[f.puesto-1]:f.puesto+'°'} ${f.nombre}: ${f.pts} pts (${f.aG} exacto${f.aG===1?'':'s'})`);
+  const lista=conPuestos(filas).map(f=>`${f.puesto==='—'?'—':f.puesto<=3?med[f.puesto-1]:f.puesto+'°'} ${f.nombre}: ${f.pts} pts (${f.aG} exacto${f.aG===1?'':'s'})`);
   return [`⚽ ${grupo.nombre} — ${titulo}`,'',...lista,'',`Tabla completa en Señal de Gol: ${SITIO}`].join('\n');
 }

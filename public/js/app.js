@@ -441,23 +441,14 @@ export function App(){
     await loadMyPreds();await loadAutoCount();
   }
 
-  // Get user IDs for a group filter
-  async function getGroupUserIds(grupoId){
-    if(!grupoId)return null;
-    const {data}=await db.from('grupo_miembros').select('usuario_id').eq('grupo_id',grupoId);
-    return (data||[]).map(m=>m.usuario_id);
-  }
-
   async function loadCompare(){
     const pedido=++pedidoCmp.current;
     if(!partidos.length){setAllPreds([]);return;}
-    // Jugadores a mostrar: los del grupo, o (sin grupo) los que tienen pronósticos en esta fecha, y yo.
-    const grupoIds=activeGrupo?await getGroupUserIds(activeGrupo):null;
-    const [{filas:data,error},rr]=await Promise.all([todasLasFilas(()=>db.from('pronosticos').select('*').in('partido_id',partidos.map(p=>p.id))),curT?cargarRandoms(curT.clave):{autos:[],renov:[]}]);
-    const ids=grupoIds||[...(data||[]).map(p=>p.usuario_id),user?.id];
-    const usersToShow=await cargarUsuarios(ids);
+    // Jugadores a mostrar: todos, los mismos que en la tabla de posiciones del torneo (D-062).
+    const [{filas:data,error},tp,rr]=await Promise.all([todasLasFilas(()=>db.from('pronosticos').select('*').in('partido_id',partidos.map(p=>p.id))),db.rpc('tabla_posiciones',{p_torneo:curT?.clave||null,p_fecha:null,p_grupo:activeGrupo||null}),curT?cargarRandoms(curT.clave):{autos:[],renov:[]}]);
     if(pedido!==pedidoCmp.current)return;
-    if(error){console.error('comparativa',error.message);showT('❌ No se pudo cargar la comparativa','error');return;}
+    const usersToShow=(tp.data||[]).map(f=>({id:f.usuario_id,nombre:f.nombre,nombre_real:f.nombre_real,equipo_favorito:f.equipo_favorito})).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
+    if(error||tp.error){console.error('comparativa',(error||tp.error).message);showT('❌ No se pudo cargar la comparativa','error');return;}
     setCompareSinPts(randomsSinPuntos(rr.autos,rr.renov,activeGrupo));
     setAllPreds(data||[]);
     setAllUsers(usersToShow);
@@ -470,7 +461,7 @@ export function App(){
     if(pedido!==pedidoStats.current)return;
     if(error){console.error('tabla_posiciones',error.message);showT('❌ No se pudo cargar la tabla','error');setStatsData([]);return;}
     // En un grupo se muestra el nombre real. Una fila por jugador: dos con el mismo nombre no se suman (D-060).
-    setStatsData((data||[]).map(u=>({id:u.usuario_id,nombre:activeGrupo?(u.nombre_real||u.nombre):u.nombre,equipo:u.equipo_favorito||'',pts:u.pts,aP:u.ap,aG:u.ag,total:u.total})).sort((a,b)=>b.pts-a.pts));
+    setStatsData((data||[]).map(u=>({id:u.usuario_id,nombre:activeGrupo?(u.nombre_real||u.nombre):u.nombre,equipo:u.equipo_favorito||'',pts:u.pts,aP:u.ap,aG:u.ag,total:u.total})).sort((a,b)=>b.pts-a.pts||(b.total>0)-(a.total>0)));
   }
 
   async function loadChampions(){
@@ -1092,12 +1083,12 @@ export function App(){
     if(u.error||!u.data){setPerfilData({error:true});return;}
     if(!cat.error&&cat.data?.length)catalogoLogros.current=cat.data;
     const filas=tabla.data||[];let puesto=null,prev=null,rank=0;
-    filas.forEach(f=>{if(f.pts!==prev){rank++;prev=f.pts;}if(f.usuario_id===id)puesto=rank;});
+    filas.forEach(f=>{if(f.pts!==prev){rank++;prev=f.pts;}if(f.usuario_id===id&&f.total>0)puesto=rank;});
     const yo=filas.find(f=>f.usuario_id===id);
     const t=temps.data||[];
     const susGrupos=new Set((mg.data||[]).map(m=>m.grupo_id));
     const comunes=id===user.id?[]:misGrupos.filter(g=>susGrupos.has(g.id));
-    setPerfilData({u:u.data,puesto,total:filas.length,yo,comunes,
+    setPerfilData({u:u.data,puesto,total:filas.filter(f=>f.total>0).length,yo,comunes,
       logros:armarLogros(catalogoLogros.current||[],lg.data||[]),
       oro:t.filter(x=>x.primer_id===id),plata:t.filter(x=>x.segundo_id===id),bronce:t.filter(x=>x.tercer_id===id)});
   }
@@ -1746,7 +1737,7 @@ export function App(){
                 const pctP=u.total>0?Math.round(u.aP/u.total*100):0,pctG=u.total>0?Math.round(u.aG/u.total*100):0;
                 const esVos=u.id===user.id;
                 return h('tr',{key:u.id,className:i%2===1?'stbl-alt':''},
-                  h('td',null,h('span',{style:{fontWeight:800,color:'var(--tx2)',whiteSpace:'nowrap'}},ordinalPuesto(rank))),
+                  h('td',null,h('span',{style:{fontWeight:800,color:'var(--tx2)',whiteSpace:'nowrap'}},u.total>0?ordinalPuesto(rank):'—')), // quien no jugó aparece sin puesto (D-062)
                   h('td',null,h('div',{style:{display:'flex',alignItems:'center',gap:8}},h(Avatar,{nombre:u.nombre,nreal:u.nombre,equipo:u.equipo,size:26}),h('span',{className:'link-jugador',onClick:()=>abrirPerfil(u.id),style:{fontWeight:esVos?800:700,fontSize:13,color:esVos?'var(--ac)':'var(--tx)'}},u.nombre,premiumIds.has(u.id)&&h(Insignia,{u:{premium_hasta:'9999-12-31'}}),esVos&&h('span',{style:{fontSize:10,color:'var(--ac)',marginLeft:6}},'(vos)')))),
                   h('td',{className:'c'},h('span',{className:'pts-n'},u.pts)),
                   h('td',null,h('div',{className:'pct-row'},h('div',{className:'pct-bar'},h('div',{className:'pct-fill',style:{width:pctP+'%',background:'var(--lo)'}})),h('span',{className:'pct-txt'},`${u.aP}/${u.total} (${pctP}%)`))),
@@ -1810,7 +1801,7 @@ export function App(){
                 return withPts.map(({u,pts:userPts})=>{
                   if(userPts!==prevPts){rank++;prevPts=userPts;}
                   return h('tr',{key:u.id},
-                    h('td',null,h('span',{style:{fontWeight:800,color:'var(--tx2)',fontSize:11,whiteSpace:'nowrap'}},ordinalPuesto(rank))),
+                    h('td',null,h('span',{style:{fontWeight:800,color:'var(--tx2)',fontSize:11,whiteSpace:'nowrap'}},partidos.some(p=>predDe.has(p.id+'|'+u.id))?ordinalPuesto(rank):'—')),
                     h('td',null,
                       h('div',{style:{display:'flex',alignItems:'center',gap:6}},
                         h(Avatar,{nombre:u.nombre,nreal:u.nombre_real,equipo:u.equipo_favorito,size:22}),

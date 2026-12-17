@@ -29,7 +29,10 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Randoms de quien se suma tarde y fechas sin cierre** (`sql/57`, en producción el 2026-12-17; D-060).
 - [x] **Revisión D-060:** `sql/58` y la página, en producción (2026-12-17).
 - [x] **D-061:** `sql/59` (con copia previa) y la página, en producción (2026-12-17).
-- [ ] **Subir a Supabase las funciones `avisos-push`, `cuentas` y `tabla-publica`** (Franco), después de `sql/59`.
+- [x] **Funciones `avisos-push`, `cuentas` y `tabla-publica`:** subidas por Franco el 2026-12-17.
+- [ ] **Subir de nuevo la función `tabla-publica`** (Franco; D-062). `sql/60` y la página ya están en producción.
+- [ ] **Más de 1000 registrados:** las tablas se cortarían en 1000 filas. Paginarlas antes de llegar.
+- [ ] **Probar en un celular real** un aviso y la elección por torneo, y abrir una 🌐 tabla pública (D-061).
 - [ ] **Reglamento nuevo (Franco):** pegar `docs/reglamento.md` en la página, Reglamento → ✏ Editar.
 - [x] **Premier fechas 1 y 2:** borrados los 40 partidos repetidos o de la otra fecha, sin pronósticos (2026-12-17).
 - [ ] **Cargar el horario de cierre** de las 23 fechas por jugar de Premier (la primera, el 19/12): sin cierre no hay randoms ni aviso de cierre.

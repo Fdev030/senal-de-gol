@@ -754,7 +754,7 @@
 
 ### D-060 — Randoms justos y revisión completa antes del lanzamiento
 - **Fecha:** 2026-12-17
-- **Estado:** sql/57, sql/58 y la página en producción. Falta subir las funciones `avisos-push` y `cuentas`.
+- **Estado:** En producción (sql/57, sql/58, página y funciones).
 - **Contexto:** Franco pidió que no haya fallos con los randoms ni en el resto de la página antes de invitar gente.
 - **Decisión:**
   - Quien se suma con el torneo empezado arranca con 0 puntos y sus 3 randoms; las fechas que ya cerraron no cuentan
@@ -769,7 +769,7 @@
 
 ### D-061 — Partidos postergados, dejar el grupo a otro, avisos por torneo y randoms que no anulan lo propio
 - **Fecha:** 2026-12-17
-- **Estado:** sql/59 y la página en producción. Falta subir las funciones `avisos-push`, `cuentas` y `tabla-publica`.
+- **Estado:** En producción (sql/59, página y funciones).
 - **Contexto:** pedidos de Franco antes del lanzamiento.
 - **Decisión:**
   - **Postergar (VIP, 📅 en el panel):** el partido cierra aparte, en su horario nuevo; sin horario queda abierto. Lo
@@ -782,3 +782,12 @@
     Un torneo nuevo arranca prendido.
   - **Más de 3 randoms:** antes anulaba la fecha entera, también lo cargado por el jugador. Ahora solo quedan sin puntos los
     partidos completados al azar, como dice el reglamento. Al cambiarlo, nadie tenía puntos propios anulados.
+
+### D-062 — En las tablas aparecen todos
+- **Fecha:** 2026-12-17
+- **Estado:** sql/60 y la página en producción. Falta subir la función `tabla-publica`.
+- **Contexto:** Franco pidió que en todas las tablas aparezcan todos los usuarios; solo aparecía quien tenía pronósticos.
+- **Decisión:** `tabla_posiciones` devuelve a todos los del grupo, o a todos los registrados en la general, con 0 si no jugaron.
+  Van al final y con "—" en lugar de puesto. Vale para Estadísticas, Comparativa, En vivo y la tabla pública. Excepciones:
+  cuentas borradas sin pronósticos y temporadas archivadas (solo quienes la jugaron). Los podios siguen exigiendo haber
+  jugado. La función `tabla-publica` ya no tiene su copia de la cuenta: usa `tabla_posiciones`.

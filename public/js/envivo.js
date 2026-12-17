@@ -256,13 +256,17 @@ export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,carg
   const cuenta=pr=>!pr.es_blanco&&!(pr.es_auto&&sin.has(pr.usuario_id+'|'+pr.torneo_clave+'|'+(lista.find(p=>p.id===pr.partido_id)?.fecha?.numero)));
 
   // Tabla del día: puntos de cada uno con los resultados de ahora (en vivo + terminados).
-  const enTabla=gente.filter(u=>!miembros||miembros.has(u.id));
+  // Están todos (D-062): la tabla oficial trae a los del grupo, o a todos los registrados, aunque no hayan jugado.
+  const padron=new Map(gente.map(u=>[u.id,u]));
+  Object.values(oficiales).forEach(fs=>fs.forEach(f=>{if(!padron.has(f.usuario_id))padron.set(f.usuario_id,{id:f.usuario_id,nombre:f.nombre,nombre_real:f.nombre_real,equipo_favorito:f.equipo_favorito});}));
+  const enTabla=[...padron.values()].filter(u=>!miembros||miembros.has(u.id));
   const nombre=u=>activeGrupo?(u.nombre_real||u.nombre):u.nombre;
-  const tabla=enTabla.map(u=>{
+  const delDia=enTabla.map(u=>{
     let pts=0,jugados=0;
     mostrar.forEach(p=>{const r=resultado(p);if(!r)return;const pr=preds.find(x=>x.partido_id===p.id&&x.usuario_id===u.id);if(!pr||!cuenta(pr))return;jugados++;pts+=calcPts(pr,{goles_local:r.l,goles_visitante:r.v})||0;});
     return {u,pts,jugados};
-  }).filter(x=>x.jugados>0).sort((a,b)=>b.pts-a.pts||nombre(a.u).localeCompare(nombre(b.u)));
+  }).sort((a,b)=>b.pts-a.pts||(b.jugados>0)-(a.jugados>0)||nombre(a.u).localeCompare(nombre(b.u)));
+  const tabla=delDia.some(x=>x.jugados>0)?delDia:[];
   let puesto=0,prev=null;
 
   // Tabla en vivo (D-047), por torneo: solo si hay partidos con resultado en vivo que todavía no es oficial.
@@ -272,20 +276,21 @@ export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,carg
   let tablaVivo=null;
   if(tv&&oficiales[tv.clave]){
     const filas=new Map();
-    oficiales[tv.clave].forEach(f=>filas.set(f.usuario_id,{id:f.usuario_id,nombre:activeGrupo?(f.nombre_real||f.nombre):f.nombre,antes:f.pts,suma:0}));
+    oficiales[tv.clave].forEach(f=>filas.set(f.usuario_id,{id:f.usuario_id,nombre:activeGrupo?(f.nombre_real||f.nombre):f.nombre,antes:f.pts,suma:0,jugo:f.total>0}));
     enJuego.filter(p=>p.torneo.clave===tv.clave).forEach(p=>{
       const r=resultado(p);
       preds.filter(x=>x.partido_id===p.id&&cuenta(x)).forEach(pr=>{
         if(miembros&&!miembros.has(pr.usuario_id))return;
         let f=filas.get(pr.usuario_id);
         if(!f){const u=gente.find(g=>g.id===pr.usuario_id);if(!u)return;f={id:u.id,nombre:nombre(u),antes:0,suma:0};filas.set(u.id,f);}
+        f.jugo=true;
         f.suma+=calcPts(pr,{goles_local:r.l,goles_visitante:r.v})||0;
       });
     });
     const lst=[...filas.values()].map(f=>({...f,ahora:f.antes+f.suma}));
     const puestoDe=(campo,f)=>1+new Set(lst.filter(x=>x[campo]>f[campo]).map(x=>x[campo])).size; // empatados comparten puesto (1,1,2: como Estadísticas)
     tablaVivo=lst.map(f=>({...f,pAntes:puestoDe('antes',f),pAhora:puestoDe('ahora',f)}))
-      .sort((a,b)=>b.ahora-a.ahora||a.pAntes-b.pAntes||a.nombre.localeCompare(b.nombre));
+      .sort((a,b)=>b.ahora-a.ahora||!!b.jugo-!!a.jugo||a.pAntes-b.pAntes||a.nombre.localeCompare(b.nombre));
   }
 
   const colorPts=pts=>pts===4?'var(--gold)':pts===2?'var(--ac)':pts===1?'var(--lo)':'var(--dg)';
@@ -326,8 +331,8 @@ export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,carg
     tabla.length>0&&h('div',{className:'ev-tabla'},
       h('div',{className:'ev-tabla-tit'},`📈 Así va ${dia===0?'el día':dia<0?'ayer':'mañana'}${activeGrupo?' en el grupo':''}`),
       h('div',{className:'ev-tabla-sub'},'Puntos de estos partidos con los resultados de ahora. Los del en vivo pueden cambiar; los oficiales los carga el Admin.'),
-      tabla.map(({u,pts})=>{if(pts!==prev){puesto++;prev=pts;}return h('div',{key:u.id,className:`ev-fila${u.id===user.id?' ev-yo':''}`},
-        h('span',{className:'ev-pos'},ordinalPuesto(puesto)),
+      tabla.map(({u,pts,jugados})=>{if(pts!==prev){puesto++;prev=pts;}return h('div',{key:u.id,className:`ev-fila${u.id===user.id?' ev-yo':''}`},
+        h('span',{className:'ev-pos'},jugados>0?ordinalPuesto(puesto):'—'),
         h('span',{className:'link-jugador',onClick:()=>abrirPerfil(u.id)},nombre(u)),
         h('b',null,pts));})),
     tablaVivo&&tablaVivo.length>0&&h('div',{className:'ev-tabla'},
@@ -341,7 +346,7 @@ export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,carg
         return ver.map(f=>{
           const d=f.pAntes-f.pAhora;
           return h('div',{key:f.id,className:`ev-fila ev-f5${f.id===user.id?' ev-yo':''}`},
-            h('span',{className:'ev-pos'},ordinalPuesto(f.pAhora)),
+            h('span',{className:'ev-pos'},f.jugo?ordinalPuesto(f.pAhora):'—'),
             h('span',{className:`ev-mov ${d>0?'sube':d<0?'baja':''}`,title:d?`Antes ${ordinalPuesto(f.pAntes)}`:'Sin cambios'},d>0?`▲${d}`:d<0?`▼${-d}`:'='),
             h('span',{className:'link-jugador',style:{flex:1},onClick:()=>abrirPerfil(f.id)},f.nombre),
             h('span',{className:'ev-suma'},f.suma?`+${f.suma}`:''),
