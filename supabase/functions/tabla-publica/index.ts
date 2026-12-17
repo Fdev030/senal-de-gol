@@ -22,6 +22,7 @@ type Pred = {
   torneo_clave: string;
   goles_local: number;
   goles_visitante: number;
+  es_auto: boolean;
   es_blanco: boolean;
   partidos: { goles_local: number | null; goles_visitante: number | null; fechas: { numero: number } | null } | null;
 };
@@ -97,7 +98,7 @@ async function armar(db: SupabaseClient, token: string) {
 
   const [preds, autos, renov] = await Promise.all([
     todas<Pred>((a, b) => db.from("pronosticos")
-      .select("usuario_id,torneo_clave,goles_local,goles_visitante,es_blanco,partidos(goles_local,goles_visitante,fechas(numero))")
+      .select("usuario_id,torneo_clave,goles_local,goles_visitante,es_auto,es_blanco,partidos(goles_local,goles_visitante,fechas(numero))")
       .in("usuario_id", ids).order("id").range(a, b)),
     todas<Auto>((a, b) => db.from("autos_usados").select("usuario_id,torneo_clave,fecha_numero,creado_en")
       .in("usuario_id", ids).order("id").range(a, b)),
@@ -117,7 +118,7 @@ async function armar(db: SupabaseClient, token: string) {
       const t = (tablas[clave] = tablas[clave] || new Map());
       if (!t.has(p.usuario_id)) t.set(p.usuario_id, { nombre, pts: 0, aP: 0, aG: 0, total: 0 });
     }
-    if (p.es_blanco || sinPts.has(`${p.usuario_id}|${p.torneo_clave}|${p.partidos?.fechas?.numero}`)) continue;
+    if (p.es_blanco || (p.es_auto && sinPts.has(`${p.usuario_id}|${p.torneo_clave}|${p.partidos?.fechas?.numero}`))) continue;
     const r = p.partidos;
     if (!r || r.goles_local == null || r.goles_visitante == null) continue;
     const pts = calcPts(p.goles_local, p.goles_visitante, r.goles_local, r.goles_visitante);

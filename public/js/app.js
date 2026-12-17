@@ -138,6 +138,8 @@ export function App(){
   const [dlVal,setDlVal]=useState('');
   const [showPM,setShowPM]=useState(false);
   const [editP,setEditP]=useState(null);
+  const [posterga,setPosterga]=useState(null); // {p, horario, cargando}: postergar un partido (VIP)
+  const [salirG,setSalirG]=useState(null); // {grupo, gente, nuevo, cargando}: el admin elige quién queda antes de salir
   const [pmSaving,setPmSaving]=useState(false);
   const [pmErr,setPmErr]=useState('');
   const [apiSeason,setApiSeason]=useState('2025');
@@ -642,8 +644,11 @@ export function App(){
   // PRONÓSTICOS
   // Igual que partido_cerrado() en la base (sql/57): con horario de cierre, cierra la fecha entera; sin horario, cada
   // partido cierra cuando empieza o cuando tiene resultado.
-  const cerradoP=p=>fechaObj?.deadline?new Date()>=new Date(fechaObj.deadline):p.goles_local!=null||(!!p.horario&&new Date()>=new Date(p.horario));
-  const isClosed=fechaObj?.deadline?new Date()>=new Date(fechaObj.deadline):partidos.length>0&&partidos.every(cerradoP);
+  // Un partido postergado (D-061) cierra aparte, en su horario nuevo, aunque la fecha ya haya cerrado.
+  const cerroFecha=!!fechaObj?.deadline&&new Date()>=new Date(fechaObj.deadline);
+  const cerradoP=p=>fechaObj?.deadline&&!p.postergado?cerroFecha:p.goles_local!=null||(!!p.horario&&new Date()>=new Date(p.horario));
+  const isClosed=fechaObj?.deadline&&!partidos.some(p=>p.postergado)?cerroFecha:partidos.length>0&&partidos.every(cerradoP);
+  const postergadosAbiertos=partidos.filter(p=>p.postergado&&!cerradoP(p));
   const algunoCerrado=partidos.some(cerradoP);
   const golValido=x=>/^\d{1,2}$/.test(String(x))&&+x<=20;
   const vacio=x=>x===undefined||x===null||x==='';
@@ -703,6 +708,24 @@ export function App(){
     setShowPM(false);
     await loadFP();
     showT('✓ Guardado','success');
+  }
+  // Postergar (D-061): lo hace la base (postergar_partido). El resto de la fecha no se toca.
+  const textoHorario=p=>p.postergado?`📅 Postergado · ${p.horario?fmtDate(p.horario):'día a confirmar'}`:'🕒 '+fmtDate(p.horario);
+  async function guardarPostergado(){
+    if(!posterga||posterga.cargando)return;
+    if(posterga.horario&&new Date(posterga.horario)<=new Date()){showT('⚠ El día nuevo tiene que ser más adelante','warning');return;}
+    setPosterga(x=>({...x,cargando:true}));
+    const {data,error}=await db.rpc('postergar_partido',{p_partido:posterga.p.id,p_horario:posterga.horario?new Date(posterga.horario).toISOString():null});
+    if(error){setPosterga(x=>x&&({...x,cargando:false}));showT('❌ '+error.message,'error');return;}
+    setPosterga(null);await loadFP();showT(data>0?`📅 Partido postergado. ${data===1?'Se sacó 1 random':`Se sacaron ${data} randoms`} de ese partido`:'📅 Partido postergado','success');
+  }
+  async function quitarPostergacion(){
+    if(!posterga||posterga.cargando)return;
+    if(!window.confirm('¿El partido se juega en su día original? Vuelve a cerrar junto con su fecha.'))return;
+    setPosterga(x=>({...x,cargando:true}));
+    const {error}=await db.rpc('quitar_postergacion',{p_partido:posterga.p.id});
+    if(error){setPosterga(x=>x&&({...x,cargando:false}));showT('❌ '+error.message,'error');return;}
+    setPosterga(null);await loadFP();showT('✓ El partido vuelve a su día original','success');
   }
   async function deletePartido(id){
     if(!window.confirm('¿Eliminar este partido?'))return;
@@ -951,12 +974,20 @@ export function App(){
     setLinkInv({...linkInv,url:urlInvitacion(data)});showT('🔄 Link nuevo listo','success');
   }
 
-  async function leaveGrupo(grupoId,grupoNombre){
-    if(!window.confirm(`¿Abandonar el grupo "${grupoNombre}"?`))return;
-    const {error}=await db.from('grupo_miembros').delete().eq('grupo_id',grupoId).eq('usuario_id',user.id);
-    if(error){showT('❌ No se pudo salir del grupo: '+error.message,'error');return;}
-    await loadMisGrupos();showT(`✓ Abandonaste "${grupoNombre}"`,'success');
-    if(chatScope===grupoId)setChatScope(null);
+  // El admin no se va sin dejar a otro en su lugar (D-061). Lo controla la base (salir_de_grupo).
+  async function leaveGrupo(g){
+    if(!g.isAdmin){if(window.confirm(`¿Abandonar el grupo "${g.nombre}"?`))await confirmarSalida(g,null);return;}
+    const {data,error}=await db.from('grupo_miembros').select('usuario_id,usuarios(nombre,nombre_real)').eq('grupo_id',g.id).neq('usuario_id',user.id);
+    if(error){showT('❌ No se pudieron cargar los participantes: '+error.message,'error');return;}
+    setSalirG({grupo:g,gente:data||[],nuevo:'',cargando:false});
+  }
+  async function confirmarSalida(g,nuevo){
+    setSalirG(x=>x&&({...x,cargando:true}));
+    const {error}=await db.rpc('salir_de_grupo',{p_grupo:g.id,p_nuevo_admin:nuevo});
+    if(error){setSalirG(x=>x&&({...x,cargando:false}));showT('❌ No se pudo salir del grupo: '+error.message,'error');return;}
+    const quien=nuevo&&salirG?.gente.find(m=>m.usuario_id===nuevo)?.usuarios;
+    setSalirG(null);await loadMisGrupos();showT(`✓ Saliste de "${g.nombre}"${quien?`. Ahora lo maneja ${quien.nombre_real||quien.nombre}`:''}`,'success');
+    if(chatScope===g.id)setChatScope(null);
   }
 
   async function deleteGrupo(grupoId,grupoNombre){
@@ -1175,7 +1206,7 @@ export function App(){
   const permisoAvisos=pushPosible?Notification.permission:'no';
   // Avisos opcionales (D-034): chat, menciones y logros (D-048). Los importantes no se apagan desde la app.
   const [showAvisos,setShowAvisos]=useState(false);
-  const [prefAvisos,setPrefAvisos]=useState({chat:true,menciones:true,logros:true,chats_apagados:[]});
+  const [prefAvisos,setPrefAvisos]=useState({chat:true,menciones:true,logros:true,chats_apagados:[],torneos_apagados:[]});
   const [avisoTit,setAvisoTit]=useState('');const [avisoTxt,setAvisoTxt]=useState('');
   async function suscripcionActual(){if(!pushPosible)return null;const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription();}
   // Registra (o vuelve a registrar) este celular para los avisos de esta cuenta. Devuelve true si quedó guardado.
@@ -1211,9 +1242,9 @@ export function App(){
     setShowAvisos(true);
     // Mientras carga no se guarda nada: si no, al cambiar de cuenta se podían grabar las preferencias de la anterior.
     setPrefAvisos(p=>({...p,cargando:true}));
-    const {data,error}=await db.from('avisos_preferencias').select('chat,menciones,logros,chats_apagados').eq('usuario_id',user.id).maybeSingle();
+    const {data,error}=await db.from('avisos_preferencias').select('chat,menciones,logros,chats_apagados,torneos_apagados').eq('usuario_id',user.id).maybeSingle();
     if(error){console.error('avisos_preferencias',error.message);return;}
-    setPrefAvisos(data?{...data,chats_apagados:data.chats_apagados||[]}:{chat:true,menciones:true,logros:true,chats_apagados:[]});
+    setPrefAvisos(data?{...data,chats_apagados:data.chats_apagados||[],torneos_apagados:data.torneos_apagados||[]}:{chat:true,menciones:true,logros:true,chats_apagados:[],torneos_apagados:[]});
   }
   async function cambiarPrefAviso(campo,valor){
     if(prefAvisos.cargando)return;
@@ -1225,6 +1256,12 @@ export function App(){
   function cambiarAvisoChat(clave,prendido){
     const resto=(prefAvisos.chats_apagados||[]).filter(x=>x!==clave);
     cambiarPrefAviso('chats_apagados',prendido?resto:[...resto,clave]);
+  }
+  // Torneo por torneo (D-061): guarda las claves apagadas, así un torneo nuevo arranca prendido.
+  async function cambiarAvisoTorneo(clave,prendido){
+    const resto=(prefAvisos.torneos_apagados||[]).filter(x=>x!==clave);
+    await cambiarPrefAviso('torneos_apagados',prendido?resto:[...resto,clave]);
+    cargarCampana(); // la base esconde los de los torneos apagados
   }
   // Campanita (D-034): los avisos importantes de los últimos 30 días, también para quien no dio permiso.
   // "Visto" se guarda en el celular. Se consulta al entrar y al volver a la app (como mucho cada 10 minutos).
@@ -1344,7 +1381,7 @@ export function App(){
     if(!fechaObj?.deadline)return isClosed?h('div',{className:'cd closed'},h('span',null,'🔒'),h('div',null,h('div',{className:'cdt'},'Pronósticos cerrados')))
       :h('div',{className:'cd none'},h('span',null,'⏰'),h('div',null,h('div',{className:'cdt'},'Sin horario de cierre'),h('div',{className:'cds'},isVip?'Configuralo en el Panel Admin. Mientras tanto, cada partido cierra cuando empieza':'Cada partido cierra cuando empieza')));
     const ds=fmtDate(fechaObj.deadline);
-    if(countdown!==null&&countdown<=0)return h('div',{className:'cd closed'},h('span',null,'🔒'),h('div',null,h('div',{className:'cdt'},'Pronósticos cerrados'),h('div',{className:'cds'},ds)));
+    if(countdown!==null&&countdown<=0)return h('div',{className:'cd closed'},h('span',null,'🔒'),h('div',null,h('div',{className:'cdt'},'Pronósticos cerrados'),h('div',{className:'cds'},ds),postergadosAbiertos.length>0&&h('div',{className:'cds'},postergadosAbiertos.length===1?'📅 Hay un partido postergado: ese lo podés cargar o cambiar hasta que empiece':`📅 Hay ${postergadosAbiertos.length} partidos postergados: esos los podés cargar o cambiar hasta que empiecen`)));
     const warn=countdown!==null&&countdown<600000;
     return h('div',{className:`cd ${warn?'warn':'open'}`},h('span',null,warn?'⚠':'✅'),h('div',null,h('div',{className:'cdt'},warn?'¡Cerrando pronto!':'Pronósticos abiertos'),h('div',{className:'cds'},`Cierre: ${ds}`)),countdown!==null&&countdown>0&&h('div',{className:`cdclock${warn?' w':''}`},fmtClock(countdown)));
   }
@@ -1466,7 +1503,7 @@ export function App(){
   if(forcePassword&&user)return h('div',{className:'ovl',style:{zIndex:100000}},h('div',{className:'mdl'},h('h3',null,'Elegí tu contraseña nueva'),h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:12}},'Por seguridad, actualizá tu contraseña para continuar.'),passErr&&h('div',{className:'mdl-err'},passErr),h('label',{className:'mlbl'},'Nueva contraseña'),h('input',{className:'mi',type:'password',value:newP,onChange:e=>setNewP(e.target.value)}),h('label',{className:'mlbl'},'Repetir contraseña'),h('input',{className:'mi',type:'password',value:newP2,onChange:e=>setNewP2(e.target.value)}),h('div',{className:'mda'},h('button',{className:'btn-g',onClick:updateForcedPassword},'Guardar'))));
   // ════════════════════════════════
   const autoBanned=autoUsed>=AUTO_LIMIT;
-  const sinPtsCmp=pred=>pred.es_blanco||compareSinPts.has(pred.usuario_id+'|'+pred.torneo_clave+'|'+curF);
+  const sinPtsCmp=pred=>pred.es_blanco||(pred.es_auto&&compareSinPts.has(pred.usuario_id+'|'+pred.torneo_clave+'|'+curF)); // lo que cargó la persona suma siempre
   const hasApi=!!LEAGUE_MAP[curT?.clave];
   const filteredChamps=champData.filter(c=>{if(champFilterT&&c.torneos?.clave!==champFilterT)return false;if(champFilterY&&c.anio!==champFilterY)return false;return true;});
 
@@ -1487,7 +1524,7 @@ export function App(){
   // Panel "estado de la fecha" (solo el VIP): quién tiene todos los pronósticos, quién algunos y quién ninguno.
   function EstadoFecha(){
     const nom=u=>activeGrupo?(u.nombre_real||u.nombre):u.nombre;
-    const puedeRecordar=!isClosed;
+    const puedeRecordar=!isClosed&&!cerroFecha;
     if(!estadoOpen)return h('div',{style:{margin:'0 0 12px'}},h('button',{className:'bol',onClick:()=>setEstadoOpen(true)},'📋 Estado de la fecha'));
     const completos=(estado||[]).filter(e=>e.total>0&&e.cargados>=e.total);
     const parciales=(estado||[]).filter(e=>e.cargados>0&&e.cargados<e.total);
@@ -1504,7 +1541,7 @@ export function App(){
         grupo('✅ Completos',completos,e=>nom(e)),
         grupo('🟡 Les faltan algunos',parciales,e=>`${nom(e)} ${e.cargados}/${e.total}`),
         grupo('⏳ Sin pronosticar',nada,e=>nom(e)),
-        isClosed&&h('div',{style:{fontSize:11,color:'var(--tx3)'}},'La fecha ya cerró: a los que les faltaban se les cargaron randoms o quedaron en blanco.'),
+        (isClosed||cerroFecha)&&h('div',{style:{fontSize:11,color:'var(--tx3)'}},'La fecha ya cerró: a los que les faltaban se les cargaron randoms o quedaron en blanco.'),
         puedeRecordar&&(parciales.length+nada.length)>0&&h('button',{className:'bvip',style:{marginTop:4},onClick:()=>mandarRecordatorio(parciales.length+nada.length)},`📣 Recordar a los que faltan (${parciales.length+nada.length})`)
       ));
   }
@@ -1654,12 +1691,12 @@ export function App(){
               partidos.map(p=>{
                 const pred=myPreds[p.id];
                 let saved=h('span',{style:{color:'var(--tx3)',fontSize:11,fontWeight:600}},'—');
-                if(pred){if(pred.es_blanco||misSinPts.has(user.id+'|'+curT.clave+'|'+curF))saved=h('span',{className:'sblank'},'SIN PTS');else if(pred.es_auto)saved=h('span',{className:'sauto'},`${pred.goles_local}-${pred.goles_visitante} 🎲`);else saved=h('span',{className:'ssaved'},`${pred.goles_local}-${pred.goles_visitante}`);}
+                if(pred){if(pred.es_blanco||(pred.es_auto&&misSinPts.has(user.id+'|'+curT.clave+'|'+curF)))saved=h('span',{className:'sblank'},'SIN PTS');else if(pred.es_auto)saved=h('span',{className:'sauto'},`${pred.goles_local}-${pred.goles_visitante} 🎲`);else saved=h('span',{className:'ssaved'},`${pred.goles_local}-${pred.goles_visitante}`);}
                 return h('div',{key:p.id,className:'prow pron'},
                   h('div',{className:'eqs'},
                     h(ShieldImg,{nombre:p.equipo_local,size:26}),h('span',{className:'eql'},p.equipo_local),h('span',{className:'vs'},'vs'),h('span',{className:'eqv'},p.equipo_visitante),h(ShieldImg,{nombre:p.equipo_visitante,size:26}),
                     cerradoP(p)&&h('span',{className:'lkico'},'🔒'),
-                    p.horario&&h('span',{style:{display:'block',width:'100%',fontSize:11,color:'var(--tx3)',fontWeight:600,marginTop:2}},'🕒 '+fmtDate(p.horario))
+                    (p.horario||p.postergado)&&h('span',{style:{display:'block',width:'100%',fontSize:11,color:p.postergado?'var(--wn,#d97706)':'var(--tx3)',fontWeight:600,marginTop:2}},textoHorario(p))
                   ),
                   h('div',{className:'cc'},h('input',{className:'si',type:'number',min:0,max:20,placeholder:'0',disabled:cerradoP(p),value:inputs[p.id+'_l']??'',onChange:e=>setInputs(prev=>({...prev,[p.id+'_l']:e.target.value}))}),h('span',{className:'sp'},'-'),h('input',{className:'si',type:'number',min:0,max:20,placeholder:'0',disabled:cerradoP(p),value:inputs[p.id+'_v']??'',onChange:e=>setInputs(prev=>({...prev,[p.id+'_v']:e.target.value}))})),
                   h('div',{className:'cc'},saved),
@@ -1758,7 +1795,8 @@ export function App(){
                         h('span',null,' vs '),
                         h(ShieldImg,{nombre:p.equipo_visitante,size:34})
                       ),
-                      p.goles_local!=null&&h('div',{style:{fontSize:13,fontWeight:700,letterSpacing:1}},`${p.goles_local} - ${p.goles_visitante}`)
+                      p.goles_local!=null&&h('div',{style:{fontSize:13,fontWeight:700,letterSpacing:1}},`${p.goles_local} - ${p.goles_visitante}`),
+                      p.goles_local==null&&p.postergado&&h('div',{style:{fontSize:10,fontWeight:700}},'📅 Postergado')
                     )
                   ))
                 )
@@ -1851,7 +1889,7 @@ export function App(){
                 h('div',{className:'mg-info'},
                   h('div',{className:'mg-name'},g.nombre),
                   h('div',{className:'mg-tags'},
-                    h('span',{className:'mg-role'},g.isAdmin?'👑 Creador / Admin':'Miembro'),
+                    h('span',{className:'mg-role'},g.isAdmin?'👑 Admin':'Miembro'),
                     esPro(g)&&h('span',{className:'pro-bdg'},'⭐ PRO'),
                     g.pedidos>0&&h('span',{className:'pro-bdg mg-pedidos',title:'Pedidos para entrar: aceptalos en Miembros'},`🙋 ${g.pedidos} ${g.pedidos===1?'pedido':'pedidos'}`)),
                   g.isAdmin&&h('div',{className:'mg-code'},'🔑 Código: ',h('b',null,g.codigo))
@@ -1863,8 +1901,7 @@ export function App(){
                   h('button',{className:'bedl',onClick:async()=>{await loadGrupoMembers(g.id);setCurrentGrupo(g);setResetTorneoGrupo('');if(g.isAdmin||isVip){loadLinkPublico(g.id);loadPremiosForm(g.id);}setShowGrupoMembers(true);}},
                     '👤 Miembros'),
                   g.isAdmin&&h('button',{className:'bdel',onClick:()=>deleteGrupo(g.id,g.nombre)},'🗑 Eliminar'),
-                  // El creador no puede salir: el grupo quedaba sin admin y él seguía en la tabla. Si no lo quiere más, lo elimina.
-                  g.creador_id!==user.id&&h('button',{className:'bdel',onClick:()=>leaveGrupo(g.id,g.nombre)},'🚪 Salir')
+                  h('button',{className:'bdel',onClick:()=>leaveGrupo(g)},'🚪 Salir')
                 )
               ))
             )
@@ -2024,7 +2061,8 @@ export function App(){
             ),
             partidos.length===0?h('div',{style:{color:'var(--tx3)',fontSize:12,fontWeight:600}},'Sin partidos.')
             :partidos.map(p=>h('div',{key:p.id,className:'pvr'},
-                h('div',{className:'eqs',style:{flex:1}},h(ShieldImg,{nombre:p.equipo_local,size:22}),h('span',{className:'eql'},p.equipo_local),h('span',{className:'vs'},'vs'),h('span',{className:'eqv'},p.equipo_visitante),h(ShieldImg,{nombre:p.equipo_visitante,size:22}),h('span',{style:{display:'block',width:'100%',fontSize:11,color:'var(--tx3)',fontWeight:600,marginTop:2}},p.horario?'🕒 '+fmtDate(p.horario):'⚠ Sin horario')),
+                h('div',{className:'eqs',style:{flex:1}},h(ShieldImg,{nombre:p.equipo_local,size:22}),h('span',{className:'eql'},p.equipo_local),h('span',{className:'vs'},'vs'),h('span',{className:'eqv'},p.equipo_visitante),h(ShieldImg,{nombre:p.equipo_visitante,size:22}),h('span',{style:{display:'block',width:'100%',fontSize:11,color:'var(--tx3)',fontWeight:600,marginTop:2}},p.horario||p.postergado?textoHorario(p):'⚠ Sin horario')),
+                p.goles_local==null&&h('button',{className:'bedl',title:p.postergado?'Cambiar el día nuevo':'Postergar',onClick:()=>setPosterga({p,horario:p.postergado?dtLocal(p.horario):'',cargando:false})},'📅'),
                 h('button',{className:'bedl',onClick:()=>{setEditP({id:p.id,local:p.equipo_local,visitante:p.equipo_visitante,horario:dtLocal(p.horario)});setPmErr('');setShowPM(true);}},'✏'),
                 h('button',{className:'bdel',onClick:()=>deletePartido(p.id)},'✕')
               )),
@@ -2104,6 +2142,33 @@ export function App(){
       h('div',{className:'mdl vip-mdl'},h('h3',{style:{color:'var(--vip)'}},`⏰ Cierre — ${curT?.label_fecha||'F'} ${curF}`),h('label',{className:'mlbl'},'Fecha y hora del primer partido'),h('input',{type:'datetime-local',className:'mi',value:dlVal,onChange:e=>setDlVal(e.target.value)}),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>setShowDl(false)},'Cancelar'),h('button',{className:'btn-v',onClick:saveDeadline},'Guardar')))
     ),
 
+    posterga&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setPosterga(null);}},
+      h('div',{className:'mdl vip-mdl'},
+        h('h3',{style:{color:'var(--vip)'}},posterga.p.postergado?'📅 Cambiar el día nuevo':'📅 Postergar partido'),
+        h('div',{style:{fontWeight:700,marginBottom:10}},`${posterga.p.equipo_local} vs ${posterga.p.equipo_visitante}`),
+        h('label',{className:'mlbl'},'Día y horario nuevos (si ya se saben)'),
+        h('input',{type:'datetime-local',className:'mi',value:posterga.horario,onChange:e=>{const v=e.target.value;setPosterga(x=>({...x,horario:v}));}}),
+        h('div',{style:{fontSize:12,color:'var(--tx3)',lineHeight:1.5,marginBottom:10}},'El resto de la fecha sigue igual. Este partido se puede cargar o cambiar hasta que empiece, y lo que cada uno ya había puesto queda. Si a alguien se lo completó un random, ese random se saca. Si todavía no sabés el día, dejalo vacío y cargalo después con el mismo botón.'),
+        h('div',{className:'mda'},
+          h('button',{className:'btn-c',onClick:()=>setPosterga(null)},'Cancelar'),
+          posterga.p.postergado&&h('button',{className:'bol',disabled:posterga.cargando,onClick:quitarPostergacion},'Quitar postergación'),
+          h('button',{className:'btn-v',disabled:posterga.cargando,onClick:guardarPostergado},posterga.cargando?h('span',{className:'spin'}):'Guardar')))
+    ),
+    salirG&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setSalirG(null);}},
+      h('div',{className:'mdl'},
+        h('h3',null,`🚪 Salir de "${salirG.grupo.nombre}"`),
+        salirG.gente.length===0
+          ?h('div',{style:{fontSize:13,lineHeight:1.5,marginBottom:10}},'No hay nadie más en el grupo para dejar como admin. Si no lo querés más, eliminalo.')
+          :h('div',null,
+            h('label',{className:'mlbl'},'¿Quién queda como admin?'),
+            h('select',{className:'mse',value:salirG.nuevo,onChange:e=>{const v=e.target.value;setSalirG(x=>({...x,nuevo:v}));}},
+              h('option',{value:''},'-- Elegí a un participante --'),
+              salirG.gente.map(m=>h('option',{key:m.usuario_id,value:m.usuario_id},m.usuarios?.nombre_real?`${m.usuarios.nombre_real} (${m.usuarios.nombre})`:m.usuarios?.nombre||'Sin nombre'))),
+            h('div',{style:{fontSize:12,color:'var(--tx3)',lineHeight:1.5,margin:'8px 0 10px'}},'Esa persona pasa a manejar el grupo. Si después querés volver, tenés que sumarte de nuevo con el código.')),
+        h('div',{className:'mda'},
+          h('button',{className:'btn-c',onClick:()=>setSalirG(null)},'Cancelar'),
+          salirG.gente.length>0&&h('button',{className:'btn-g',disabled:!salirG.nuevo||salirG.cargando,onClick:()=>confirmarSalida(salirG.grupo,salirG.nuevo)},salirG.cargando?h('span',{className:'spin'}):'Dejar el grupo')))
+    ),
     showPM&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setShowPM(false);}},
       h('div',{className:'mdl vip-mdl'},h('h3',{style:{color:'var(--vip)'}},editP?.id?'✏ Editar Partido':'➕ Nuevo Partido'),pmErr&&h('div',{className:'mdl-err'},pmErr),h('label',{className:'mlbl'},'Equipo Local'),h('input',{type:'text',className:'mi',placeholder:'Ej: River Plate',value:editP?.local||'',onChange:e=>{setEditP(p=>({...p,local:e.target.value}));setPmErr('');}}),h('label',{className:'mlbl'},'Equipo Visitante'),h('input',{type:'text',className:'mi',placeholder:'Ej: Boca Juniors',value:editP?.visitante||'',onChange:e=>{setEditP(p=>({...p,visitante:e.target.value}));setPmErr('');},onKeyDown:e=>e.key==='Enter'&&!pmSaving&&savePartido()}),h('label',{className:'mlbl'},'Fecha y horario del partido (opcional)'),h('input',{type:'datetime-local',className:'mi',value:editP?.horario||'',onChange:e=>{setEditP(p=>({...p,horario:e.target.value}));setPmErr('');}}),h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:8}},'Los partidos se ordenan solos según este horario, del más próximo al más lejano. Si lo dejás vacío, ese partido queda al final de la lista.'),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>setShowPM(false)},'Cancelar'),h('button',{className:'btn-v',onClick:savePartido,disabled:pmSaving},pmSaving?h('span',{className:'spin'}):'Guardar')))
     ),
@@ -2231,7 +2296,7 @@ export function App(){
             return h('div',{key:m.usuario_id,className:'mg-member-row'},
               h('div',{style:{flex:1}},
                 h('span',{style:{fontWeight:700,color:'var(--tx)'}},mName),
-                isCreator&&h('span',{style:{fontSize:10,color:'var(--vip)',marginLeft:6,fontWeight:700}},' 👑 Creador'),
+                isCreator&&h('span',{style:{fontSize:10,color:'var(--vip)',marginLeft:6,fontWeight:700}},' 👑 Admin'),
                 isMe&&h('span',{style:{fontSize:10,color:'var(--ac)',marginLeft:6}},' (vos)')
               ),
               currentGrupo.isAdmin&&!isCreator&&!isMe&&h('button',{className:'bdel',onClick:()=>kickMember(currentGrupo.id,m.usuario_id,mName)},'Eliminar')
@@ -2420,8 +2485,11 @@ export function App(){
     showAvisos&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setShowAvisos(false);}},
       h('div',{className:'mdl'},
         h('h3',null,'🔔 Avisos'),
-        h('label',{className:'mlbl'},'Importantes (llegan siempre)'),
+        h('label',{className:'mlbl'},'Importantes (llegan siempre, de los torneos que elijas)'),
         h('div',{className:'avisos-lista'},['⏰ Cierre de fecha (si te faltan pronósticos)','⚽ Fecha nueva para pronosticar','📣 Avisos del Admin VIP','⏰ Recordatorios de tu grupo'].map(t=>h('div',{key:t,className:'avisos-fila'},h('span',null,t),h('span',{className:'avisos-fijo'},'✓')))),
+        h('label',{className:'mlbl',style:{marginTop:12}},'¿De qué torneos querés avisos?'),
+        h('div',{className:'avisos-lista'},torneos.filter(t=>t.visible!==false).map(t=>h('label',{key:t.id,className:'avisos-fila',style:{cursor:'pointer'}},h('span',{style:{display:'inline-flex',alignItems:'center',gap:8}},h(TorneoIcon,{icono:t.icono,size:20}),t.nombre),h('input',{type:'checkbox',className:'avisos-sw',checked:!(prefAvisos.torneos_apagados||[]).includes(t.clave),onChange:e=>cambiarAvisoTorneo(t.clave,e.target.checked)})))),
+        h('div',{style:{fontSize:12,color:'var(--tx3)',margin:'6px 0 0',lineHeight:1.5}},'Si apagás un torneo no te avisamos de sus fechas nuevas, cierres ni recordatorios. Los mensajes del Admin VIP te llegan igual.'),
         h('label',{className:'mlbl',style:{marginTop:12}},'Opcionales'),
         h('div',{className:'avisos-lista'},
           h('label',{className:'avisos-fila',style:{cursor:'pointer'}},h('span',null,'💬 Mensajes del chat'),h('input',{type:'checkbox',className:'avisos-sw',checked:!!prefAvisos.chat,onChange:e=>cambiarPrefAviso('chat',e.target.checked)})),
@@ -2447,7 +2515,7 @@ export function App(){
         h('div',{style:{fontSize:11,color:'var(--tx3)',marginTop:10}},'Los avisos se borran solos a los 30 días.'),
         h('div',{className:'mda',style:{marginTop:8}},
           campanaVisible.length>0&&h('button',{className:'btn-c',onClick:()=>guardarBorrados([...campanaBorrados,...campanaVisible.map(a=>a.id)])},'Borrar todos'),
-          h('button',{className:'btn-g',onClick:()=>setShowCampana(false)},'Cerrar'))
+          h('button',{className:'bol',onClick:()=>{setShowCampana(false);abrirAvisos();}},'⚙ Elegir torneos'),h('button',{className:'btn-g',onClick:()=>setShowCampana(false)},'Cerrar'))
       )
     ),
 

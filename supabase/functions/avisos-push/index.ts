@@ -7,7 +7,8 @@
 //   * el service worker de un celular, sin sesión:        {tipo:"renovar", viejo, nuevo:{endpoint,p256dh,auth}} (D-049)
 //   * la página del VIP, con su sesión:                   {tipo:"manual", titulo, cuerpo}
 //   * la página del VIP o del admin de un grupo:          {tipo:"recordatorio", fecha_id, grupo_id|null}
-// Importantes (cierre, fecha nueva, manual, recordatorio): llegan siempre y quedan en la campanita (tabla avisos).
+// Importantes (cierre, fecha nueva, manual, recordatorio): llegan siempre y quedan en la campanita (tabla avisos), salvo
+// los de un torneo que el usuario apagó (avisos_preferencias.torneos_apagados, D-061). Los manuales son para todos.
 // Opcionales (chat, menciones y logros): cada usuario los apaga en avisos_preferencias (D-034); el chat, también chat por chat (D-041).
 // Secretos: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, AVISOS_SECRET (+ SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY del sistema).
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -136,8 +137,8 @@ async function suscriptos(db: SupabaseClient): Promise<string[]> {
 
 // Guarda un aviso importante en la campanita de la app (lo ven también quienes no dieron permiso para avisos).
 const DIAS_CAMPANITA = 30;
-async function campanita(db: SupabaseClient, tipo: string, titulo: string, cuerpo: string, grupoId: string | null = null) {
-  const { error } = await db.from("avisos").insert({ tipo, titulo, cuerpo, grupo_id: grupoId });
+async function campanita(db: SupabaseClient, tipo: string, titulo: string, cuerpo: string, grupoId: string | null = null, torneo: string | null = null) {
+  const { error } = await db.from("avisos").insert({ tipo, titulo, cuerpo, grupo_id: grupoId, torneo_clave: torneo });
   if (error) console.error("campanita", error.message);
 }
 
@@ -152,6 +153,13 @@ async function apagados(db: SupabaseClient, campo: "chat" | "menciones" | "logro
   return fuera;
 }
 
+// Torneos que cada uno apagó (D-061): "usuario|clave". Sin fila = todos prendidos.
+async function torneosApagados(db: SupabaseClient): Promise<Set<string>> {
+  const filas = await todas<{ usuario_id: string; torneos_apagados: string[] | null }>((a, b) =>
+    db.from("avisos_preferencias").select("usuario_id,torneos_apagados").neq("torneos_apagados", "{}").order("usuario_id").range(a, b));
+  return new Set(filas.flatMap((r) => (r.torneos_apagados || []).map((c) => `${r.usuario_id}|${c}`)));
+}
+
 // Marca el aviso como mandado. Devuelve false si ya estaba (otra ejecución lo tomó).
 async function marcar(db: SupabaseClient, clave: string) {
   const { error } = await db.from("avisos_enviados").insert({ clave });
@@ -163,10 +171,11 @@ type Fecha = {
   numero: number;
   torneo_id: string;
   deadline: string | null;
-  torneos: { nombre: string; label_fecha: string | null; visible: boolean } | null;
-  partidos: { id: string; created_at: string; horario: string | null }[];
+  torneos: { clave: string; nombre: string; label_fecha: string | null; visible: boolean } | null;
+  partidos: { id: string; created_at: string; horario: string | null; postergado: boolean }[];
 };
-const nombreFecha = (f: Fecha) => `${f.torneos?.nombre} · ${f.torneos?.label_fecha || "Fecha"} ${f.numero}`;
+type Postergado = { id: string; equipo_local: string; equipo_visitante: string; horario: string; fechas: Fecha | null };
+const nombreFecha = (f: Pick<Fecha, "numero" | "torneos">) => `${f.torneos?.nombre} · ${f.torneos?.label_fecha || "Fecha"} ${f.numero}`;
 
 // Sponsor del aviso de cierre (D-040): el mismo que se ve en esa fecha cerrada (fecha > torneo > general, sin los de
 // grupo, porque el aviso es de toda la app). Solo aprobados, activos y vigentes (hora argentina).
@@ -197,9 +206,14 @@ async function revisar(db: SupabaseClient) {
   await db.from("avisos").delete().lt("creado_en", new Date(ahora - DIAS_CAMPANITA * 24 * HORA).toISOString());
   await db.from("push_vencidas").delete().lt("vencida_en", new Date(ahora - 30 * 24 * HORA).toISOString());
   const { data } = await db.from("fechas")
-    .select("id,numero,torneo_id,deadline,torneos(nombre,label_fecha,visible),partidos(id,created_at,horario)")
+    .select("id,numero,torneo_id,deadline,torneos(clave,nombre,label_fecha,visible),partidos(id,created_at,horario,postergado)")
     .or(`deadline.is.null,deadline.gt.${new Date(ahora).toISOString()}`);
-  const fechas = ((data || []) as unknown as Fecha[]).filter((f) => f.torneos?.visible && f.partidos?.length);
+  // Los postergados cierran aparte (más abajo): no cuentan para los avisos de su fecha (D-061).
+  const fechas = ((data || []) as unknown as Fecha[])
+    .map((f) => ({ ...f, partidos: (f.partidos || []).filter((p) => !p.postergado) }))
+    .filter((f) => f.torneos?.visible && f.partidos.length);
+  const fuera = await torneosApagados(db);
+  const quiere = (u: string, f: Pick<Fecha, "torneos">) => !fuera.has(`${u}|${f.torneos?.clave}`);
   const ya = await todas<{ clave: string }>((a, b) => db.from("avisos_enviados").select("clave").order("clave").range(a, b));
   const enviados = new Set(ya.map((r) => r.clave));
 
@@ -211,7 +225,9 @@ async function revisar(db: SupabaseClient) {
   }
   const avisosCierre = new Map<string, Aviso>();
   if (cierran.length) {
-    await campanita(db, "cierre", "⏰ Cierra en menos de 1 hora", `Revisá que tengas todo cargado: ${cierran.map(nombreFecha).join(", ")}`);
+    for (const f of cierran) {
+      await campanita(db, "cierre", "⏰ Cierra en menos de 1 hora", `Revisá que tengas todo cargado: ${nombreFecha(f)}`, null, f.torneos?.clave);
+    }
     const partidoIds = cierran.flatMap((f) => f.partidos.map((p) => p.id));
     const preds = await todas<{ usuario_id: string; partido_id: string }>((a, b) =>
       db.from("pronosticos").select("usuario_id,partido_id").in("partido_id", partidoIds).order("id").range(a, b));
@@ -219,7 +235,7 @@ async function revisar(db: SupabaseClient) {
     const sponsors = await sponsorsVigentes(db);
     const porSponsor = new Map<string, number>(); // avisos con cada sponsor, para su informe
     for (const u of usuarios) {
-      const faltan = cierran.filter((f) => f.partidos.some((p) => !tiene.has(`${u}|${p.id}`)));
+      const faltan = cierran.filter((f) => quiere(u, f) && f.partidos.some((p) => !tiene.has(`${u}|${p.id}`)));
       if (!faltan.length) continue;
       const sp = sponsorDe(sponsors, faltan[0]);
       if (sp) porSponsor.set(sp.id, (porSponsor.get(sp.id) || 0) + 1);
@@ -230,6 +246,26 @@ async function revisar(db: SupabaseClient) {
       });
     }
     for (const [id, n] of porSponsor) await sumarAvisos(db, id, n);
+  }
+
+  // Partidos postergados que empiezan (y cierran) en la próxima hora: un aviso por partido, a quien no lo cargó.
+  const { data: dataPost } = await db.from("partidos")
+    .select("id,equipo_local,equipo_visitante,horario,fechas(numero,torneos(clave,nombre,label_fecha,visible))")
+    .eq("postergado", true).is("goles_local", null)
+    .gt("horario", new Date(ahora).toISOString()).lte("horario", new Date(ahora + HORA).toISOString());
+  const avisosPost: Map<string, Aviso>[] = [];
+  for (const p of (dataPost || []) as unknown as Postergado[]) {
+    const f = p.fechas;
+    const clave = `cierre-post:${p.id}:${p.horario}`; // con el horario: si se vuelve a postergar, se avisa de nuevo
+    if (!f?.torneos?.visible || enviados.has(clave) || !(await marcar(db, clave))) continue;
+    const titulo = "⏰ Partido postergado: cierra en menos de 1 hora";
+    const cuerpo = `${p.equipo_local} vs ${p.equipo_visitante} (${nombreFecha(f)})`;
+    await campanita(db, "cierre", titulo, cuerpo, null, f.torneos.clave);
+    const preds = await todas<{ usuario_id: string }>((a, b) =>
+      db.from("pronosticos").select("usuario_id").eq("partido_id", p.id).order("id").range(a, b));
+    const cargaron = new Set(preds.map((x) => x.usuario_id));
+    avisosPost.push(new Map(usuarios.filter((u) => !cargaron.has(u) && quiere(u, f))
+      .map((u) => [u, { titulo, cuerpo: `Te falta: ${cuerpo}`, tag: `cierre-post-${p.id}` }])));
   }
 
   // Fecha nueva: todos sus partidos tienen día y horario (el VIP puede cargar el fixture sin horarios y completarlos
@@ -248,12 +284,19 @@ async function revisar(db: SupabaseClient) {
   const avisosNueva = new Map<string, Aviso>();
   if (nuevas.length) {
     // tag único: si salen varios en tandas, cada uno queda en el celular (no se tapan) (D-046).
-    const a: Aviso = { titulo: "⚽ Ya podés pronosticar", cuerpo: nuevas.map(nombreFecha).join(", "), tag: `nueva-${Date.now()}`, ttl: DIA_S };
-    await campanita(db, "nueva", a.titulo, a.cuerpo);
-    for (const u of usuarios) avisosNueva.set(u, a);
+    const titulo = "⚽ Ya podés pronosticar", tag = `nueva-${Date.now()}`;
+    for (const f of nuevas) await campanita(db, "nueva", titulo, nombreFecha(f), null, f.torneos?.clave);
+    for (const u of usuarios) {
+      const suyas = nuevas.filter((f) => quiere(u, f));
+      if (suyas.length) avisosNueva.set(u, { titulo, cuerpo: suyas.map(nombreFecha).join(", "), tag, ttl: DIA_S });
+    }
   }
 
   const c = await mandar(db, avisosCierre), n = await mandar(db, avisosNueva);
+  for (const m of avisosPost) {
+    const r = await mandar(db, m);
+    c.enviados += r.enviados; c.intentos += r.intentos; c.errores.push(...r.errores);
+  }
   return {
     cierre: c.enviados,
     nueva: n.enviados,
@@ -419,10 +462,10 @@ async function recordatorio(db: SupabaseClient, quien: string, esVip: boolean, f
     if (!esVip && g.creador_id !== quien && !m?.is_admin) return err("Solo el admin del grupo", 403);
   } else if (!esVip) return err("Solo el Admin VIP", 403);
 
-  const { data: f } = await db.from("fechas").select("id,numero,deadline,torneos(nombre,label_fecha),partidos(id)")
+  const { data: f } = await db.from("fechas").select("id,numero,deadline,torneos(clave,nombre,label_fecha),partidos(id)")
     .eq("id", fechaId).single();
   if (!f) return err("Fecha no encontrada", 404);
-  const fecha = f as unknown as { numero: number; deadline: string | null; torneos: { nombre: string; label_fecha: string | null } | null; partidos: { id: string }[] };
+  const fecha = f as unknown as { numero: number; deadline: string | null; torneos: { clave: string; nombre: string; label_fecha: string | null } | null; partidos: { id: string }[] };
   if (fecha.deadline && Date.parse(fecha.deadline) <= Date.now()) return err("La fecha ya cerró");
   if (!fecha.partidos.length) return err("La fecha no tiene partidos");
 
@@ -433,7 +476,8 @@ async function recordatorio(db: SupabaseClient, quien: string, esVip: boolean, f
     return err(`Ya se mandó un recordatorio hace poco. Podés mandar otro en ${min} minuto${min === 1 ? "" : "s"}.`, 429);
   }
 
-  let destino = (await suscriptos(db)).filter((u) => u !== quien);
+  const fuera = await torneosApagados(db); // D-061
+  let destino = (await suscriptos(db)).filter((u) => u !== quien && !fuera.has(`${u}|${fecha.torneos?.clave}`));
   let titulo = "⏰ Acordate de pronosticar";
   if (grupoId) {
     const { data: g } = await db.from("grupos").select("nombre,creador_id").eq("id", grupoId).single();
@@ -453,7 +497,7 @@ async function recordatorio(db: SupabaseClient, quien: string, esVip: boolean, f
   await db.from("avisos_enviados").upsert({ clave, creado_en: new Date().toISOString() });
   const nombre = `${fecha.torneos?.nombre} · ${fecha.torneos?.label_fecha || "Fecha"} ${fecha.numero}`;
   const a: Aviso = { titulo, cuerpo: `Te faltan pronósticos: ${nombre}`, tag: `recordatorio-${fechaId}`, ttl: DIA_S };
-  await campanita(db, "recordatorio", titulo, `Revisá que tengas todo cargado: ${nombre}`, grupoId);
+  await campanita(db, "recordatorio", titulo, `Revisá que tengas todo cargado: ${nombre}`, grupoId, fecha.torneos?.clave);
   return json({ ...(await mandar(db, new Map(faltan.map((u) => [u, a])))), faltan: faltan.length });
 }
 

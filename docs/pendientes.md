@@ -28,9 +28,10 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       guardar los códigos de respaldo.
 - [x] **Randoms de quien se suma tarde y fechas sin cierre** (`sql/57`, en producción el 2026-12-17; D-060).
 - [x] **Revisión D-060:** `sql/58` y la página, en producción (2026-12-17).
-- [ ] **Subir a Supabase las funciones `avisos-push` y `cuentas`** (Franco).
+- [x] **D-061:** `sql/59` (con copia previa) y la página, en producción (2026-12-17).
+- [ ] **Subir a Supabase las funciones `avisos-push`, `cuentas` y `tabla-publica`** (Franco), después de `sql/59`.
 - [ ] **Reglamento nuevo (Franco):** pegar `docs/reglamento.md` en la página, Reglamento → ✏ Editar.
-- [ ] **Premier fechas 1 y 2:** 30 partidos en lugar de 10 cada una (repetidos y de la otra fecha). Sin pronósticos. Limpiar.
+- [x] **Premier fechas 1 y 2:** borrados los 40 partidos repetidos o de la otra fecha, sin pronósticos (2026-12-17).
 - [ ] **Cargar el horario de cierre** de las 23 fechas por jugar de Premier (la primera, el 19/12): sin cierre no hay randoms ni aviso de cierre.
 
 ### 2. Funcionalidades

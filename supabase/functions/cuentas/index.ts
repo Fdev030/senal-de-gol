@@ -146,9 +146,9 @@ Deno.serve(async (request) => {
         const { data: otros } = await supabase.from("grupo_miembros").select("usuario_id,is_admin,joined_at")
           .eq("grupo_id", g.id).neq("usuario_id", id).order("joined_at");
         if (!otros?.length) { await supabase.from("grupos").delete().eq("id", g.id); continue; }
-        if (!otros.some((m: { is_admin: boolean }) => m.is_admin)) {
-          await supabase.from("grupo_miembros").update({ is_admin: true }).eq("grupo_id", g.id).eq("usuario_id", otros[0].usuario_id);
-        }
+        const nuevo = otros.find((m: { is_admin: boolean }) => m.is_admin) || otros[0];
+        if (!nuevo.is_admin) await supabase.from("grupo_miembros").update({ is_admin: true }).eq("grupo_id", g.id).eq("usuario_id", nuevo.usuario_id);
+        await supabase.from("grupos").update({ creador_id: nuevo.usuario_id }).eq("id", g.id); // D-061
       }
       for (const t of ["grupo_miembros", "push_suscripciones", "comentario_reacciones", "comentarios", "chat_lecturas", "recuperaciones", "claves_viejas"]) {
         const { error } = await supabase.from(t).delete().eq("usuario_id", id);

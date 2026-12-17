@@ -253,7 +253,7 @@ export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,carg
   const hora=p=>Date.parse(p.horario||vivo[p.id]?.hora||0);
   mostrar.sort((a,b)=>(hora(a)-hora(b))||(a.torneo.orden-b.torneo.orden)||(a.posicion-b.posicion));
   const sin=sinPts?randomsSinPuntos(sinPts.autos,sinPts.renov,activeGrupo):new Set();
-  const cuenta=pr=>!pr.es_blanco&&!sin.has(pr.usuario_id+'|'+pr.torneo_clave+'|'+(lista.find(p=>p.id===pr.partido_id)?.fecha?.numero));
+  const cuenta=pr=>!pr.es_blanco&&!(pr.es_auto&&sin.has(pr.usuario_id+'|'+pr.torneo_clave+'|'+(lista.find(p=>p.id===pr.partido_id)?.fecha?.numero)));
 
   // Tabla del día: puntos de cada uno con los resultados de ahora (en vivo + terminados).
   const enTabla=gente.filter(u=>!miembros||miembros.has(u.id));

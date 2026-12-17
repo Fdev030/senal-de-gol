@@ -30,10 +30,11 @@ Ejemplos:
 
 - Si cuando cierra la fecha te falta cargar algún partido, la página te pone **resultados al azar** (de 0 a 4 goles por equipo) en los que te faltan. Eso es un **random** 🎲.
 - Tenés **3 randoms por temporada de cada torneo**. Se gasta uno por fecha, aunque te falte un solo partido.
-- Cuando se te terminan los 3, los partidos que no cargues quedan **sin puntos** (✗ sin pts) hasta la temporada siguiente.
+- Cuando se te terminan los 3, los partidos que no cargues quedan **sin puntos** (✗ sin pts) hasta la temporada siguiente. Los que sí cargaste en esa fecha suman igual.
 - Los randoms solo se usan en los **torneos que jugás**: si en un torneo nunca cargaste un pronóstico, ahí no se te completa nada al azar.
 - Si te sumás con el torneo empezado, arrancás con tus **3 randoms** y las fechas que ya habían cerrado **no cuentan**: no se completan al azar ni te gastan randoms.
 - Los randoms que te quedan aparecen arriba de los partidos (🎲 Randoms).
+- **Partidos postergados 📅:** si se posterga un partido, el resto de la fecha sigue igual. Lo que habías pronosticado en ese partido **queda** y lo podés cambiar hasta que empiece en su día nuevo. Si te lo había completado un random, ese random se saca (y si era lo único que te faltaba en la fecha, lo **recuperás**). Si cuando se juega no lo cargaste, ahí sí se completa con un random.
 - La cuenta es independiente en cada tabla: el **Admin VIP** renueva los randoms de la tabla general, y el **admin de cada grupo** los de su grupo. Por eso una fecha al azar puede sumar en la tabla de un grupo y no en la general.
 
 ## 4. Tablas, estadísticas y En vivo
@@ -54,6 +55,7 @@ Ejemplos:
 - renovar los randoms del grupo;
 - activar una **🌐 tabla pública**: un link para compartir la tabla del grupo con quien quiera, sin que tenga que entrar a la página (muestra los apodos, no los nombres reales);
 - cargar los **🏆 premios** del grupo (por ejemplo "1° se lleva el asado"), que los miembros ven en Estadísticas.
+- Cualquiera puede **salir** de un grupo. Si sale el admin, antes elige a qué participante le deja el grupo.
 - Los premios **no pueden ser dinero**: la página no acepta montos, símbolos de moneda ni palabras como "pesos" o "plata" (sí "medalla de plata").
 - **Señal de Gol no cobra por jugar, no maneja dinero de apuestas ni entrega premios.** Lo que acuerde cada grupo es entre sus miembros.
 - Sin ⭐ Premium se puede estar en **hasta 3 grupos** a la vez (a nadie se lo saca de los que ya tiene).
@@ -71,10 +73,10 @@ Ejemplos:
 
 Tocá **🔔 Activar avisos** en el menú (o en el cartel de arriba) y dale permiso a la página. Hay dos tipos:
 
-- **Importantes**, que llegan siempre:
+- **Importantes**, que llegan siempre, de los torneos que elijas (🔔 Avisos → ¿De qué torneos querés avisos?; al principio están todos):
 - ⏰ el **cierre de cada fecha**, una hora antes, si te falta cargar algo;
 - ⚽ cuando hay una **fecha nueva** para pronosticar;
-- 📣 los avisos del Admin VIP;
+- 📣 los avisos del Admin VIP (estos les llegan a todos);
 - ⏰ los recordatorios para que cargues tus pronósticos.
 - **Opcionales**, que podés apagar en **🔔 Avisos**: 💬 los mensajes del chat, 📣 cuando te mencionan y 🏅 cuando ganás un logro.
 

@@ -761,8 +761,24 @@
     (acordado con Franco). Sin horario de cierre, cada partido cierra al empezar o al tener resultado (sql/57).
   - La base decide el torneo, la hora y la marca de random de cada pronóstico, y acepta goles de 0 a 20 (sql/58).
   - 🎲 Aleatorio completa solo lo que falta; si ya está todo cargado, pregunta antes de cambiarlo.
-  - El creador de un grupo no puede "Salir" (el grupo quedaba sin admin): lo elimina.
+  - El creador de un grupo no puede "Salir" (el grupo quedaba sin admin): lo elimina. (Cambiado por D-061.)
   - Eliminar una fecha del medio la deja vacía; solo la última achica el torneo.
   - React y supabase-js se sirven desde `public/lib/` (idénticos a los de npm): si fallaba el otro sitio, la página
     quedaba en blanco.
   - En la pantalla se dice "randoms" siempre (antes también "autos").
+
+### D-061 — Partidos postergados, dejar el grupo a otro, avisos por torneo y randoms que no anulan lo propio
+- **Fecha:** 2026-12-17
+- **Estado:** sql/59 y la página en producción. Falta subir las funciones `avisos-push`, `cuentas` y `tabla-publica`.
+- **Contexto:** pedidos de Franco antes del lanzamiento.
+- **Decisión:**
+  - **Postergar (VIP, 📅 en el panel):** el partido cierra aparte, en su horario nuevo; sin horario queda abierto. Lo
+    cargado queda y se puede cambiar. Si era random, se saca y, si era el único de la fecha, se recupera. Al empezar sin
+    cargarlo se completa con un random (gasta uno si no gastó en esa fecha). Los demás no ven los pronósticos de ese
+    partido hasta que cierra. Se puede volver a postergar o quitar la postergación.
+  - **Salir siendo admin:** hay que elegir a un participante, que pasa a ser admin y creador (`salir_de_grupo`).
+  - **Avisos por torneo:** `torneos_apagados` en `avisos_preferencias` (excepción pedida por Franco a "los importantes
+    llegan siempre", D-034). Afecta cierre, fecha nueva, recordatorios y campanita; los manuales del VIP llegan a todos.
+    Un torneo nuevo arranca prendido.
+  - **Más de 3 randoms:** antes anulaba la fecha entera, también lo cargado por el jugador. Ahora solo quedan sin puntos los
+    partidos completados al azar, como dice el reglamento. Al cambiarlo, nadie tenía puntos propios anulados.
