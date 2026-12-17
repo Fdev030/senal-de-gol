@@ -4,6 +4,15 @@
 
 ## Historial
 
+### 2026-12-16 — Voces de mujeres completas y difusión con el dominio nuevo
+- **Responsable:** Claude Code
+- **Hecho:** las 27 muestras de mujeres que faltaban (31 en total, más 13 de hombres). `animar.html` y `plan.html` con
+  `señaldegol.com.ar` en lugar del link de Netlify. `pendientes.md` al día (dominio, D-053, D-054, redes, stickers).
+- **Verificación:** las 31 muestras duran entre 5,6 y 8 s y tienen sonido (medido, sin escucharlas una por una);
+  sintaxis de `animar.html` correcta.
+  Placa final de los reels y biografía de TikTok: "Gratis y entre amigos" en lugar de "sin apuestas".
+- **Falta:** que Franco avise la mudanza a los usuarios.
+
 ### 2026-12-13 — Voces naturales con Chatterbox, placas y dominio iniciado
 - **Responsable:** Claude Code
 - **Hecho:** Chatterbox multilenguaje en CPU (torch 2.6 CPU, Python 3.11 con uv; arreglos: `torch.load` con

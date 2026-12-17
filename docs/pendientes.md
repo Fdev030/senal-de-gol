@@ -4,7 +4,7 @@
 
 ## Por hacer
 
-Ideas elegidas por Franco el 2026-11-19, de cara al **lanzamiento público en febrero de 2027** (hoy la usan 4 personas).
+Ideas elegidas por Franco el 2026-11-19, de cara al **lanzamiento público del 1/1/2027** (decidido el 2026-12-13; antes era febrero).
 El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 
 ### 1. Técnico y seguridad
@@ -15,23 +15,13 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Limpieza de la base de pruebas** (2026-11-28; ver progreso).
 - [x] **Proxy de partidos** (2026-11-28, en producción; D-015: football-data.org para las ligas europeas).
 - [x] **Partir `index.html`** (2026-11-28, en producción; D-014).
-- [ ] **Dominio propio `senaldegol.com.ar`:** al 2026-11-28 estaba libre (también .com, .ar y la versión con ñ).
-      Comprarlo en nic.ar (ARS 8.500/año; requiere CUIT/CUIL con Clave Fiscal nivel 2). Opcional: `senaldegol.com`
-      en Cloudflare (~USD 11/año) redirigiendo al .com.ar. Después: conectarlo en Netlify (gratis, con HTTPS) y
-      agregar el dominio nuevo a las URLs de redirección del login en Supabase. Hacerlo antes del lanzamiento.
-      Todo investigado (precio, pasos, cambios y peligros) en `docs/dominio.md` (2026-12-06).
-      **2026-12-13:** Franco y su papá iniciaron el registro en nic.ar (seguía libre) y eligieron pagar con
-      Pagomiscuentas; el papá paga el 2026-12-14. Después: cuenta en Cloudflare, Pages desde GitHub (carpeta `public`),
-      delegar en nic.ar a los nameservers de Cloudflare, Netlify redirigiendo al dominio nuevo y cambios de la app.
-      **2026-12-15:** pagado `señaldegol.com.ar` (con ñ) con Visa del papá desde TAD ($8.500; el VEP de Pagomiscuentas
-      no aparece en ICBC porque su sección VEP es solo de ARCA). Se acredita en 24 h; después sigue Cloudflare.
-      **2026-12-16:** delegado a Cloudflare y conectado en Pages (Custom domains, escrito en punycode
-      `xn--sealdegol-m6a.com.ar`: con ñ Cloudflare lo rechaza). Ya sirve la página con HTTPS. Código listo sin subir (D-055).
-      Hecho el 16/12: Supabase de producción con Site URL `https://xn--sealdegol-m6a.com.ar` y Redirect URLs del dominio
-      y de pages.dev (quedan Netlify y localhost); función `cuentas` subida (v18) y push.
-      Falta: (1) `avisos-push` (solo cambia el contacto: subirla la próxima vez que se toque); `pagos` todavía no está en
-      producción; (2) Google Search Console con el dominio y el sitemap; (3) más adelante,
-      Netlify redirigiendo al dominio nuevo, avisando a los usuarios (tienen que volver a entrar e instalar la app).
+- [x] **Dominio propio `señaldegol.com.ar`** (con ñ, a propósito) y mudanza a Cloudflare Pages: en producción desde el
+      2026-12-16 (D-055, D-056), con Search Console y sitemap. Netlify solo redirige. Vence el 13/12/2027.
+- [ ] **Avisar la mudanza a los usuarios (Franco):** tienen que entrar al dominio nuevo, iniciar sesión, instalar la app y
+      activar los avisos de nuevo. En la bio de las redes va `senaldegol.netlify.app`
+      (redirige): Instagram muestra el dominio con ñ en punycode.
+- [ ] **Contacto en `avisos-push`:** solo cambia el contacto; subirla la próxima vez que se toque la función. `pagos` todavía no está en
+      producción (va con la fase 4).
 
 ### 2. Funcionalidades
 - [x] **PWA instalable** (2026-11-28, en producción e instalada en el celular de Franco; D-016).
@@ -77,20 +67,20 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 ### Reglamento
 - [x] Reglamento nuevo (secciones 4, 11 y 12) pegado en la página por Franco el 2026-12-12; todo probado en producción.
 - [x] Desempate del podio de grupo (exactos, después aciertos; D-052): confirmado por el papá de Franco el 2026-12-13.
-- [ ] **Alargue y textos de puntos (D-053) y pelota sin marcas (D-054):** programados el 2026-12-13, sin subir
-      (Franco: push cuando salga otro cambio). Reglamento nuevo ya pegado en la página por Franco el 2026-12-13:
-      desde ahí el VIP carga los resultados con el alargue.
+- [x] **Alargue y textos de puntos (D-053) y pelota sin marcas (D-054):** en producción desde el 2026-12-15. Reglamento
+      nuevo pegado en la página por Franco el 2026-12-13: desde ahí el VIP carga los resultados con el alargue.
 - [x] Cafecito a $1.000 por unidad: cambiado por Franco en cafecito.app el 2026-12-13.
 - [ ] **Redes, primera semana:** placas listas el 2026-12-13 (`docs/difusion/placas.html` → `placas/`: a1–a5 la
-      presentación, b1–b6 "Los del prode", d1–d4 tapas de destacadas). Falta (Franco): crear las cuentas y publicar el 14/12.
-      **2026-12-14:** subida la presentación (a1–a5) en Instagram y también en TikTok (decisión de Franco). Falta "Los del prode".
+      presentación, b1–b6 "Los del prode", d1–d4 tapas de destacadas). Cuentas creadas.
+      **2026-12-14:** subida la presentación (a1–a5) en Instagram y también en TikTok (decisión de Franco).
+      **2026-12-16:** "Los del prode" publicada solo en Instagram; la presentación de TikTok sigue en revisión.
       TikTok le marcó una advertencia a la presentación sin decir la norma; "Estado de la cuenta" sin asuntos pendientes;
       Franco apeló el 14/12. Sospecha: la palabra "apuestas" (o "prode"). En TikTok, textos sin "apuestas".
 - [ ] **Voces de los personajes:** Piper suena robótico y no marca la edad (Franco, 2026-12-13). Hecho el 2026-12-13:
       Chatterbox (MIT) en `~/Proyectos/senal-de-gol-voces/chatterbox-venv` + banco de voces argentinas de Google
       (OpenSLR 61, CC BY-SA 4.0: citar en las descripciones), página `docs/difusion/voces/muestras.html` (elegir voz por
-      personaje o grabar la propia) y `animar.html` con las voces 🎭 y "Emoción". Muestras: 13 hombres listos; las 31
-      mujeres se estaban generando (`voces/armar_muestras.py mujeres` retoma lo que falte). Falta: que Franco elija.
+      personaje o grabar la propia) y `animar.html` con las voces 🎭 y "Emoción". Muestras completas el
+      2026-12-16: 13 hombres y 31 mujeres. Voces elegidas por Franco (guardadas en su navegador).
 - [ ] **Pelota nueva de la Liga:** cuando AFA y Adidas presenten la que reemplace a la Argentum "Gambeta" (las últimas
       salieron a mitad de año), hacer la versión sin marcas como en D-054.
 
@@ -116,8 +106,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       (`docs/difusion/animar.html` + `servidor-voces.py`: escena y chat, gestos, pantallas, voces Piper, grabar video);
       QR de los stickers hechos (`scripts/qr-stickers.sh`, hoja A4 en `docs/difusion/qr/stickers.html`); silueta del logo
       revisada (ver progreso). **2026-12-13:** lanzamiento el **1/1/2027** (decidido por Franco y su papá; plan
-      actualizado) y logo de la página en redes e íconos con el peinado del jugador retocado. Faltan (Franco): crear las cuentas, renovar Clausura y Apertura antes del 22/12, imprimir los stickers con el dominio cuando ande, y
-      subir los íconos nuevos (van con el push de D-053).
+      actualizado) y logo de la página en redes e íconos con el peinado del jugador retocado. Falta (Franco): renovar Clausura y Apertura antes del 22/12.
+      **2026-12-16:** los stickers con QR no se hacen por ahora (el papá ya mandó a hacer los suyos). Ojo si se retoman:
+      `scripts/qr-stickers.sh` apunta a `senaldegol.com.ar` sin ñ, que no es nuestro; hay que corregirlo antes de imprimir.
 - [x] **Logros (D-048):** página en producción desde el 2026-12-12 (push 290dbca), con el reglamento. lista final aprobada, programada y probada en pruebas el 2026-12-11. En producción ya
       están la función `avisos-push` y `sql/52` (Franco, 2026-12-11); la página está en el commit 3595a00 **sin subir**
       (se junta con otros cambios por el cupo de Netlify). El cron `logros` queda prendido (Franco: no hace falta

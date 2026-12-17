@@ -343,7 +343,7 @@ const ORDEN=['profe','tia','fana','colgado','yolodije'];
 const sinTilde=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 const porAlias={};ORDEN.forEach(id=>PJ[id].alias.forEach(a=>porAlias[a]=id));
 const idDe=t=>{const n=sinTilde(t||'');return porAlias[n]||ORDEN.find(id=>n.includes(sinTilde(PJ[id].nombre)))||null;};
-const LINK='senaldegol.netlify.app';
+const LINK='señaldegol.com.ar';
 const GESTOS={festeja:'festeja',festejo:'festeja',festejan:'festeja',grita:'grita',gritando:'grita',enojado:'enojado',enojada:'enojado',enojo:'enojado',triste:'triste',sorpresa:'sorpresa',sorprendido:'sorpresa',sorprendida:'sorpresa',risa:'risa',rie:'risa','se rie':'risa',riendo:'risa',niega:'niega',no:'niega',asiente:'asiente',si:'asiente',piensa:'piensa',pensando:'piensa',senala:'senala',saluda:'saluda',hola:'saluda',celular:'celular',muestra:'celular','muestra el celular':'celular',baila:'baila',bailan:'baila',duerme:'duerme',dormido:'duerme',dormida:'duerme'};
 
 // ═════════════ Guiones de ejemplo ═════════════
@@ -693,7 +693,7 @@ const tipoPantalla=t=>({pronosticos:'pronostico',prode:'pronostico',posiciones:'
 
 // ═════════════ Escena ═════════════
 let modo='escena',corriendo=false,cancelar=false;
-const cierreHTML=()=>`<div class="cierre" id="cierre"><div class="marca">SEÑAL DE GOL</div><div class="lema">El prode de tu grupo</div><div class="caras">${ORDEN.map(id=>`<span style="background:${PJ[id].color}">${cara(id)}</span>`).join('')}</div><div class="chico">Gratis y sin apuestas</div><div class="link">${LINK}</div></div>`;
+const cierreHTML=()=>`<div class="cierre" id="cierre"><div class="marca">SEÑAL DE GOL</div><div class="lema">El prode de tu grupo</div><div class="caras">${ORDEN.map(id=>`<span style="background:${PJ[id].color}">${cara(id)}</span>`).join('')}</div><div class="chico">Gratis y entre amigos</div><div class="link">${LINK}</div></div>`;
 const avisoHTML='<div class="aviso" id="aviso"><div class="ic">⚽</div><div><b>SEÑAL DE GOL · AHORA</b><span id="avtx"></span></div></div>';
 function elencoDe(pasos){const ids=[...new Set(pasos.filter(p=>p.tipo==='dice').map(p=>p.id))];return (ids.length?ids:ORDEN).sort((a,b)=>ORDEN.indexOf(a)-ORDEN.indexOf(b));}
 function armarEscena(ids,entrada){
