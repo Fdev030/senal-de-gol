@@ -751,3 +751,18 @@
 - **Decisión:** en Iniciar sesión y Registrarse, "Continuar con Google" va primero y más grande; debajo, "o con usuario y
   contraseña". A quien entra con contraseña y no conectó Google le aparece un cartel arriba (después del de los avisos,
   de a uno por vez) con "Conectar Google" y ✕; se muestra hasta que lo conecta o lo cierra (`sdg_cartel_google_<id>`).
+
+### D-060 — Randoms justos y revisión completa antes del lanzamiento
+- **Fecha:** 2026-12-17
+- **Estado:** sql/57, sql/58 y la página en producción. Falta subir las funciones `avisos-push` y `cuentas`.
+- **Contexto:** Franco pidió que no haya fallos con los randoms ni en el resto de la página antes de invitar gente.
+- **Decisión:**
+  - Quien se suma con el torneo empezado arranca con 0 puntos y sus 3 randoms; las fechas que ya cerraron no cuentan
+    (acordado con Franco). Sin horario de cierre, cada partido cierra al empezar o al tener resultado (sql/57).
+  - La base decide el torneo, la hora y la marca de random de cada pronóstico, y acepta goles de 0 a 20 (sql/58).
+  - 🎲 Aleatorio completa solo lo que falta; si ya está todo cargado, pregunta antes de cambiarlo.
+  - El creador de un grupo no puede "Salir" (el grupo quedaba sin admin): lo elimina.
+  - Eliminar una fecha del medio la deja vacía; solo la última achica el torneo.
+  - React y supabase-js se sirven desde `public/lib/` (idénticos a los de npm): si fallaba el otro sitio, la página
+    quedaba en blanco.
+  - En la pantalla se dice "randoms" siempre (antes también "autos").

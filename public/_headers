@@ -5,3 +5,7 @@
 # Los íconos casi no cambian: se guardan una semana sin preguntar.
 /iconos/*
   Cache-Control: public, max-age=604800
+# Librerías: la versión está en el nombre del archivo, así que nunca cambian: se guardan un año.
+/lib/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

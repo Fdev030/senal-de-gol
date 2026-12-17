@@ -10,7 +10,7 @@ Prode (pronósticos de partidos de fútbol) para un grupo de usuarios. Proyecto 
 | Capa | Tecnología | Versión | Estado |
 |------|------------|---------|--------|
 | Frontend | `index.html` + `css/estilos.css` + módulos ES en `js/`, sin build; React 18.2 UMD (sin JSX: `h()` = `React.createElement`) | 18.2.0 (cdnjs) | En uso |
-| Base de datos | Supabase (PostgREST) con la clave `anon` | supabase-js@2 (jsdelivr) | En uso |
+| Base de datos | Supabase (PostgREST) con la clave `anon` | supabase-js 2.120.0 (`public/lib/`, D-060) | En uso |
 | Correo | EmailJS: solo recuperar la contraseña (función `cuentas`) | API REST | En uso |
 | WhatsApp | CallMeBot desde la Edge Function `aviso-chat` | — | Apagado desde el 2026-12-12 (D-051) |
 | Hosting | Cloudflare Pages (`senal-de-gol.pages.dev`) con el dominio `señaldegol.com.ar`; Netlify solo redirige (D-056) | — | En uso |

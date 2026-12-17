@@ -119,7 +119,7 @@ function bajar(nombre,texto,tipo){
 }
 const archivo=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
 // filas: [{nombre,pts,aP,aG,total}] ya ordenadas. Puestos compartidos a igualdad de puntos, como en la tabla.
-function conPuestos(filas){let p=0,prev=null;return filas.map((f,i)=>{if(f.pts!==prev){p=i+1;prev=f.pts;}return {...f,puesto:p};});}
+function conPuestos(filas){let p=0,prev=null;return filas.map(f=>{if(f.pts!==prev){p++; /* 1,1,2: como Estadísticas */prev=f.pts;}return {...f,puesto:p};});}
 export function exportarPlanilla(grupo,titulo,filas){
   const c=v=>{const s=String(v??'');return /[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;};
   const lineas=[['Puesto','Jugador','Puntos','Aciertos','Exactos','Partidos'].join(';'),

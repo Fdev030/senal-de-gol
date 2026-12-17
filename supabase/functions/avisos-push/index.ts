@@ -43,15 +43,20 @@ function iguales(a: string, b: string) {
 type Envio = { enviados: number; intentos: number; errores: string[] };
 async function mandar(db: SupabaseClient, porUsuario: Map<string, Aviso>): Promise<Envio> {
   if (!porUsuario.size) return { enviados: 0, intentos: 0, errores: [] };
-  const { data } = await db.from("push_suscripciones").select("id,usuario_id,endpoint,p256dh,auth")
-    .in("usuario_id", [...porUsuario.keys()]);
+  // De a tandas: muchos usuarios no entran en un solo pedido, y cada pedido devuelve como mucho 1000 filas (D-060).
+  const ids = [...porUsuario.keys()];
+  const data: Suscripcion[] = [];
+  for (let i = 0; i < ids.length; i += 150) {
+    data.push(...await todas<Suscripcion>((a, b) => db.from("push_suscripciones").select("id,usuario_id,endpoint,p256dh,auth")
+      .in("usuario_id", ids.slice(i, i + 150)).order("id").range(a, b)));
+  }
   let enviados = 0;
   const vencidas: string[] = [];
   const errores: string[] = [];
   // D-046: un celular puede tener varias cuentas (una fila por cuenta, mismo endpoint). Si el aviso es el mismo, sale
   // una sola vez; si es distinto (ej. una mención para una de las cuentas), sale cada uno.
   const vistos = new Set<string>();
-  const filas = ((data || []) as Suscripcion[]).filter((s) => {
+  const filas = data.filter((s) => {
     const a = porUsuario.get(s.usuario_id)!;
     const clave = `${s.endpoint}|${a.titulo}|${a.cuerpo}`;
     if (vistos.has(clave)) return false;
@@ -139,8 +144,12 @@ async function campanita(db: SupabaseClient, tipo: string, titulo: string, cuerp
 // Quiénes apagaron un aviso opcional ("chat", "menciones" o "logros"). Sin fila = prendido.
 async function apagados(db: SupabaseClient, campo: "chat" | "menciones" | "logros", usuarios: string[]): Promise<Set<string>> {
   if (!usuarios.length) return new Set();
-  const { data } = await db.from("avisos_preferencias").select("usuario_id").eq(campo, false).in("usuario_id", usuarios);
-  return new Set((data || []).map((r: { usuario_id: string }) => r.usuario_id));
+  const fuera = new Set<string>();
+  for (let i = 0; i < usuarios.length; i += 150) {
+    const { data } = await db.from("avisos_preferencias").select("usuario_id").eq(campo, false).in("usuario_id", usuarios.slice(i, i + 150));
+    for (const r of (data || []) as { usuario_id: string }[]) fuera.add(r.usuario_id);
+  }
+  return fuera;
 }
 
 // Marca el aviso como mandado. Devuelve false si ya estaba (otra ejecución lo tomó).
@@ -230,6 +239,8 @@ async function revisar(db: SupabaseClient) {
     if (enviados.has(`nueva:${f.id}`)) continue;
     if (f.deadline && Date.parse(f.deadline) - ahora <= HORA) continue;
     if (f.partidos.some((p) => !p.horario)) continue;
+    // Ya empezaron todos los partidos (fecha vieja cargada después): no hay nada para pronosticar (D-060).
+    if (f.partidos.every((p) => Date.parse(p.horario!) <= ahora)) continue;
     const ultimo = Math.max(...f.partidos.map((p) => Date.parse(p.created_at)));
     if (ahora - ultimo < ESPERA_FECHA_NUEVA) continue;
     if (await marcar(db, `nueva:${f.id}`)) nuevas.push(f);

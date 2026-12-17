@@ -48,6 +48,12 @@ Deno.serve(async (request) => {
       let row = (await supabase.from("usuarios").select("id,nombre,email").eq("nombre", usuario).maybeSingle()).data;
       if (!row) row = (await supabase.from("usuarios").select("id,nombre,email").eq("nombre", norm(usuario)).maybeSingle()).data;
       if (!row && usuario.includes("@")) row = (await supabase.from("usuarios").select("id,nombre,email").eq("email", usuario.toLowerCase()).maybeSingle()).data;
+      // "juanp" entra aunque se haya registrado como "JuanP" (la base no deja dos nombres que solo cambien en eso, D-042).
+      if (!row) {
+        const patron = usuario.replace(/\s+/g, " ").replace(/[\\%_]/g, "\\$&");
+        const parecidos = (await supabase.from("usuarios").select("id,nombre,email").ilike("nombre", patron).limit(2)).data || [];
+        if (parecidos.length === 1) row = parecidos[0];
+      }
       if (!row) return err("Usuario o email no encontrado.", 404);
       const existing = await authAdmin.getUserById(row.id);
       // El mail de acceso es el interno, salvo en cuentas creadas con Google que después se pusieron contraseña (D-045).

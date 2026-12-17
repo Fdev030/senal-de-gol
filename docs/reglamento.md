@@ -8,7 +8,7 @@ Señal de Gol es un prode: pronosticás el resultado de los partidos y sumás pu
 - Podés cambiar tus pronósticos todas las veces que quieras **hasta el cierre de la fecha**. El cierre aparece arriba de los partidos, con la cuenta regresiva.
 - Cuando la fecha cierra ya no se puede cargar ni cambiar nada. Desde ese momento se ven los pronósticos de todos en **Comparativa** (ver sección 4).
 - Antes del cierre nadie ve lo que pronosticaste vos.
-- El botón **🎲 Aleatorio** te completa la fecha con resultados al azar. Es como cargarlos a mano: no gasta randoms.
+- El botón **🎲 Aleatorio** te completa con resultados al azar los partidos que te falten. Es como cargarlos a mano: no gasta randoms.
 
 ## 2. Puntos
 
@@ -29,16 +29,17 @@ Ejemplos:
 ## 3. Si te olvidás de pronosticar: los randoms
 
 - Si cuando cierra la fecha te falta cargar algún partido, la página te pone **resultados al azar** (de 0 a 4 goles por equipo) en los que te faltan. Eso es un **random** 🎲.
-- Tenés **3 randoms por torneo en cada temporada**. Se gasta uno por fecha, aunque te falte un solo partido.
+- Tenés **3 randoms por temporada de cada torneo**. Se gasta uno por fecha, aunque te falte un solo partido.
 - Cuando se te terminan los 3, los partidos que no cargues quedan **sin puntos** (✗ sin pts) hasta la temporada siguiente.
 - Los randoms solo se usan en los **torneos que jugás**: si en un torneo nunca cargaste un pronóstico, ahí no se te completa nada al azar.
-- Los randoms disponibles aparecen arriba de los partidos (🎲 autos disponibles).
+- Si te sumás con el torneo empezado, arrancás con tus **3 randoms** y las fechas que ya habían cerrado **no cuentan**: no se completan al azar ni te gastan randoms.
+- Los randoms que te quedan aparecen arriba de los partidos (🎲 Randoms).
 - La cuenta es independiente en cada tabla: el **Admin VIP** renueva los randoms de la tabla general, y el **admin de cada grupo** los de su grupo. Por eso una fecha al azar puede sumar en la tabla de un grupo y no en la general.
 
 ## 4. Tablas, estadísticas y En vivo
 
 - **Estadísticas:** la tabla de posiciones, con puntos, aciertos de partido y resultados exactos. Se puede ver por torneo, por fecha, de todos o de un grupo. A igualdad de puntos, se comparte el puesto.
-- **🔍 Comparativa:** una tabla con lo que pronosticó cada uno en una fecha, para comparar. Arriba elegís el **torneo** y la **fecha**, y si querés ver a **todos** o solo a los de uno de tus **grupos**. Cada **columna** es un partido (con los escudos y, si ya terminó, el resultado) y cada **fila** es un jugador, con su puesto y el **total** de puntos de esa fecha. En cada casillero está lo que pronosticó y los puntos que le dio, con un color: 🟡 4 puntos, 🟢 2, 🔵 1 y 🔴 0 (🎲 auto es un random, ✗ sin pts es un partido que no suma y — es que no lo cargó). Hasta que la fecha cierra solo ves **tus** pronósticos; los de los demás aparecen después del cierre. Con los botones **−** y **+** achicás o agrandás la tabla para verla entera en el celular.
+- **🔍 Comparativa:** una tabla con lo que pronosticó cada uno en una fecha, para comparar. Arriba elegís el **torneo** y la **fecha**, y si querés ver a **todos** o solo a los de uno de tus **grupos**. Cada **columna** es un partido (con los escudos y, si ya terminó, el resultado) y cada **fila** es un jugador, con su puesto y el **total** de puntos de esa fecha. En cada casillero está lo que pronosticó y los puntos que le dio, con un color: 🟡 4 puntos, 🟢 2, 🔵 1 y 🔴 0 (🎲 es un random, ✗ sin pts es un partido que no suma y — es que no lo cargó). Hasta que la fecha cierra solo ves **tus** pronósticos; los de los demás aparecen después del cierre. Con los botones **−** y **+** achicás o agrandás la tabla para verla entera en el celular.
 - **Temporadas:** cuando termina la temporada de un torneo, el Admin VIP la renueva: la tabla de ese torneo vuelve a cero para todos (también en los grupos) y las fechas arrancan de nuevo en la 1. Cada torneo se renueva cuando termina el suyo. Lo jugado no se pierde: en Estadísticas, elegí el torneo y después la **Temporada** para ver la tabla final de las anteriores. La tabla de **Todos** suma solo las temporadas que se están jugando.
 - **Campeones:** el podio de cada temporada, que guarda el Admin VIP al renovarla, y el **🏛️ Salón de la fama**, con los títulos y podios de cada jugador. El podio de cada grupo se guarda solo al renovar (cuenta para el logro 🏆 Podio y aparece en la tarjeta de jugador): si hay empate en puntos, desempatan los resultados exactos y después los aciertos de partido.
 - **🔴 En vivo:** los partidos cargados de ayer, hoy y mañana, con el resultado y el minuto mientras se juegan, y cómo va quedando la tabla del día (📈 Así va el día). Es solo para seguirlos: los puntos se calculan con el resultado oficial que carga el Admin VIP (con el alargue, sin los penales).
@@ -56,7 +57,7 @@ Ejemplos:
 - Los premios **no pueden ser dinero**: la página no acepta montos, símbolos de moneda ni palabras como "pesos" o "plata" (sí "medalla de plata").
 - **Señal de Gol no cobra por jugar, no maneja dinero de apuestas ni entrega premios.** Lo que acuerde cada grupo es entre sus miembros.
 - Sin ⭐ Premium se puede estar en **hasta 3 grupos** a la vez (a nadie se lo saca de los que ya tiene).
-- **⭐ Grupos Pro** (para empresas, clubes y escuelas: los detalles están en senaldegol.netlify.app/empresas.html): el admin le pone el **logo** y el **color** del grupo, elige qué **torneos** cuentan para su tabla, puede pedir **aprobación para entrar**, deja un **mensaje fijado** y baja la tabla en planilla. El grupo no muestra sponsors. El plan dura la temporada y tiene un tope de jugadores; al vencer, el grupo sigue andando como uno gratis, con toda su historia. Se paga desde **Grupos → Miembros** o por WhatsApp.
+- **⭐ Grupos Pro** (para empresas, clubes y escuelas: los detalles están en señaldegol.com.ar/empresas.html): el admin le pone el **logo** y el **color** del grupo, elige qué **torneos** cuentan para su tabla, puede pedir **aprobación para entrar**, deja un **mensaje fijado** y baja la tabla en planilla. El grupo no muestra sponsors. El plan dura la temporada y tiene un tope de jugadores; al vencer, el grupo sigue andando como uno gratis, con toda su historia. Se paga desde **Grupos → Miembros** o por WhatsApp.
 
 ## 6. Chat
 

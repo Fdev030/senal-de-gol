@@ -4,6 +4,19 @@
 
 ## Historial
 
+### 2026-12-17 — Revisión completa antes del lanzamiento (D-060)
+- **Responsable:** Claude Code
+- **Hecho:** sql/57 en producción. Arreglos en la página (versión 2026121701): los partidos se ven apenas se entra (antes
+  decía "El Admin VIP debe cargar los partidos" hasta tocar otra fecha), Comparativa y En vivo con más de 1000
+  pronósticos, "Actualizar" del chat, dos jugadores con el mismo nombre real en un grupo, cortes de red al entrar,
+  respuestas viejas al cambiar rápido de fecha, resultados a medias del VIP, partidos repetidos al traerlos dos veces,
+  avisos que se borraban antes de tiempo, grupo que ya no existe, mails largos al entrar. Bienvenida y reglamento nuevos.
+- **Verificado:** sql/58 en pruebas (8 controles). Recorrido en Chrome sin ventana contra la base de pruebas: jugador,
+  VIP, celular de 390 px, registro, grupos, contraseña, borrar cuenta y corte de red. Con 120 jugadores la versión
+  anterior mostraba 65 en la Comparativa; la nueva, los 120.
+- **Sin probar:** celular real, ingreso con Google, mail de recuperar contraseña, pagos, y las funciones `avisos-push` y
+  `cuentas` nuevas (solo sintaxis).
+
 ### 2026-12-16 — Voces de mujeres completas y difusión con el dominio nuevo
 - **Responsable:** Claude Code
 - **Hecho:** las 27 muestras de mujeres que faltaban (31 en total, más 13 de hombres). `animar.html` y `plan.html` con

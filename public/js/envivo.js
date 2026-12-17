@@ -3,7 +3,7 @@
 // rompe). Si un equipo no tiene escudo propio, usa el de ESPN. Solo muestra: los resultados oficiales los sigue guardando el Admin VIP (el prode vale con el alargue, sin los penales).
 import {db,useState,useEffect,useRef,h} from './config.js';
 import {teamLabel} from './equipos.js';
-import {calcPts,ordinalPuesto,randomsSinPuntos} from './utilidades.js';
+import {calcPts,ordinalPuesto,randomsSinPuntos,todasLasFilas} from './utilidades.js';
 import {ShieldImg,TorneoIcon} from './componentes.js';
 
 // Torneo de la app → ligas de ESPN donde buscar sus partidos. Los que no están se buscan en OTRAS.
@@ -158,7 +158,7 @@ export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,carg
       // Pronósticos (los ajenos solo se ven con la fecha cerrada) y randoms que no suman, por torneo.
       const ids=armados.map(p=>p.id);
       if(ids.length){
-        const {data:pr}=await db.from('pronosticos').select('usuario_id,partido_id,torneo_clave,goles_local,goles_visitante,es_auto,es_blanco').in('partido_id',ids);
+        const {filas:pr}=await todasLasFilas(()=>db.from('pronosticos').select('usuario_id,partido_id,torneo_clave,goles_local,goles_visitante,es_auto,es_blanco').in('partido_id',ids));
         const g=await cargarUsuarios([...(pr||[]).map(x=>x.usuario_id),user?.id]);
         if(vale){setPreds(pr||[]);setGente(g);}
         const claves=[...new Set(armados.map(p=>p.torneo.clave))];
@@ -283,7 +283,7 @@ export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,carg
       });
     });
     const lst=[...filas.values()].map(f=>({...f,ahora:f.antes+f.suma}));
-    const puestoDe=(campo,f)=>1+lst.filter(x=>x[campo]>f[campo]).length; // empatados comparten puesto
+    const puestoDe=(campo,f)=>1+new Set(lst.filter(x=>x[campo]>f[campo]).map(x=>x[campo])).size; // empatados comparten puesto (1,1,2: como Estadísticas)
     tablaVivo=lst.map(f=>({...f,pAntes:puestoDe('antes',f),pAhora:puestoDe('ahora',f)}))
       .sort((a,b)=>b.ahora-a.ahora||a.pAntes-b.pAntes||a.nombre.localeCompare(b.nombre));
   }

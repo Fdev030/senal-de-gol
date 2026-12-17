@@ -23,6 +23,16 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [ ] **Contacto en `avisos-push`:** solo cambia el contacto; subirla la próxima vez que se toque la función. `pagos` todavía no está en
       producción (va con la fase 4).
 
+- [ ] **Verificación en dos pasos (Franco):** al 2026-12-17 no está activada en ninguna de las cuentas de las que depende la
+      página: Gmail, GitHub, Supabase, Cloudflare y Netlify. Empezar por Gmail (con ese mail se recuperan las demás) y
+      guardar los códigos de respaldo.
+- [x] **Randoms de quien se suma tarde y fechas sin cierre** (`sql/57`, en producción el 2026-12-17; D-060).
+- [x] **Revisión D-060:** `sql/58` y la página, en producción (2026-12-17).
+- [ ] **Subir a Supabase las funciones `avisos-push` y `cuentas`** (Franco).
+- [ ] **Reglamento nuevo (Franco):** pegar `docs/reglamento.md` en la página, Reglamento → ✏ Editar.
+- [ ] **Premier fechas 1 y 2:** 30 partidos en lugar de 10 cada una (repetidos y de la otra fecha). Sin pronósticos. Limpiar.
+- [ ] **Cargar el horario de cierre** de las 23 fechas por jugar de Premier (la primera, el 19/12): sin cierre no hay randoms ni aviso de cierre.
+
 ### 2. Funcionalidades
 - [x] **PWA instalable** (2026-11-28, en producción e instalada en el celular de Franco; D-016).
 - [x] **Notificaciones push** (2026-11-29, en producción; D-017): cierre de fecha, fecha nueva, chat y aviso manual.
