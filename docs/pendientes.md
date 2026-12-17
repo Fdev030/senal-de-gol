@@ -81,6 +81,10 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       (OpenSLR 61, CC BY-SA 4.0: citar en las descripciones), página `docs/difusion/voces/muestras.html` (elegir voz por
       personaje o grabar la propia) y `animar.html` con las voces 🎭 y "Emoción". Muestras completas el
       2026-12-16: 13 hombres y 31 mujeres. Voces elegidas por Franco (guardadas en su navegador).
+- [ ] **Video desfasado (retomar el 2026-12-18):** en el reel "¿Hoy cerraba?" la imagen se va atrasando respecto del audio
+      (Franco, 2026-12-17). Original: `~/Descargas/senal-de-gol-escena-1797480474620.webm`; el MP4 convertido es
+      `senal-de-gol-hoy-cerraba.mp4`. Ver si el desfase ya está en el .webm (grabación de `animar.html`) o salió de la
+      conversión a 30 cuadros fijos. Arreglarlo antes de grabar la previa del Trofeo de Campeones (sale el 18/12).
 - [ ] **Pelota nueva de la Liga:** cuando AFA y Adidas presenten la que reemplace a la Argentum "Gambeta" (las últimas
       salieron a mitad de año), hacer la versión sin marcas como en D-054.
 
