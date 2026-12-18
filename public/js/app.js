@@ -1,7 +1,7 @@
 // Señal de Gol — La aplicación (componente App).
 import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,SITIO,AUTO_LIMIT,VAPID_PUBLIC,CAFECITO_URL,GOOGLE_LOGIN,db,useState,useEffect,useRef,h} from './config.js';
 import {TEAM_ASSETS,shieldUrl,LEAGUE_MAP,ROUND_HINTS,EQUIPOS_ARG,teamNameFromKey,teamLabel} from './equipos.js';
-import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd,textoConDinero,todasLasFilas} from './utilidades.js';
+import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd,textoConDinero,todasLasFilas,todas} from './utilidades.js';
 import {ShieldImg,TorneoIcon,FiltroCorto} from './componentes.js';
 import {apiFetch,estadoFuentes} from './api.js';
 import {EnVivo} from './envivo.js';
@@ -365,7 +365,7 @@ export function App(){
     return unicos.map(id=>usuariosRef.current.get(id)).filter(Boolean).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
   }
   // Lista completa: solo para el VIP al cargar campeones.
-  async function loadAllUsers(){const {data}=await db.from('usuarios').select('id,nombre,equipo_favorito').order('nombre');setChampUsers(data||[]);}
+  async function loadAllUsers(){const {data}=await todas(()=>db.from('usuarios').select('id,nombre,equipo_favorito'));setChampUsers((data||[]).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'')));}
   async function loadAdminUsers(){const {data}=await db.rpc('usuarios_admin');setAdminUsers(data||[]);} // el email solo lo ve el VIP
   async function loadAdminGrupos(){
     const {data}=await db.from('grupos').select('id,nombre,descripcion,creador_id,created_at,'+COLUMNAS_PRO).order('nombre');
@@ -476,7 +476,7 @@ export function App(){
     const pedido=++pedidoCmp.current;
     if(!partidos.length){setAllPreds([]);return;}
     // Jugadores a mostrar: todos, los mismos que en la tabla de posiciones del torneo (D-062).
-    const [{filas:data,error},tp,rr]=await Promise.all([todasLasFilas(()=>db.from('pronosticos').select('*').in('partido_id',partidos.map(p=>p.id))),db.rpc('tabla_posiciones',{p_torneo:curT?.clave||null,p_fecha:null,p_grupo:activeGrupo||null}),curT?cargarRandoms(curT.clave):{autos:[],renov:[]}]);
+    const [{filas:data,error},tp,rr]=await Promise.all([todasLasFilas(()=>db.from('pronosticos').select('*').in('partido_id',partidos.map(p=>p.id))),todas(()=>db.rpc('tabla_posiciones',{p_torneo:curT?.clave||null,p_fecha:null,p_grupo:activeGrupo||null}),'usuario_id'),curT?cargarRandoms(curT.clave):{autos:[],renov:[]}]);
     if(pedido!==pedidoCmp.current)return;
     const usersToShow=(tp.data||[]).map(f=>({id:f.usuario_id,nombre:f.nombre,nombre_real:f.nombre_real,equipo_favorito:f.equipo_favorito})).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
     if(error||tp.error){console.error('comparativa',(error||tp.error).message);showT('❌ No se pudo cargar la comparativa','error');return;}
@@ -488,7 +488,7 @@ export function App(){
   // Tabla de posiciones: la calcula la base (tabla_posiciones) y devuelve una fila por jugador.
   async function loadStats(){
     const pedido=++pedidoStats.current;
-    const {data,error}=await db.rpc('tabla_posiciones',{p_torneo:statsArch||statsT||null,p_fecha:statsT&&statsF!==null?statsF:null,p_grupo:activeGrupo||null});
+    const {data,error}=await todas(()=>db.rpc('tabla_posiciones',{p_torneo:statsArch||statsT||null,p_fecha:statsT&&statsF!==null?statsF:null,p_grupo:activeGrupo||null}),'usuario_id');
     if(pedido!==pedidoStats.current)return;
     if(error){console.error('tabla_posiciones',error.message);showT('❌ No se pudo cargar la tabla','error');setStatsData([]);return;}
     // En un grupo se muestra el nombre real. Una fila por jugador: dos con el mismo nombre no se suman (D-060).
@@ -564,7 +564,7 @@ export function App(){
       const {data}=await db.from('grupo_miembros').select('usuarios(id,nombre)').eq('grupo_id',scope);
       setChatGente((data||[]).map(m=>m.usuarios).filter(u=>u?.nombre));
     } else {
-      const {data}=await db.from('usuarios').select('id,nombre').order('nombre');
+      const {data:sinOrden}=await todas(()=>db.from('usuarios').select('id,nombre'));const data=(sinOrden||[]).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
       setChatGente((data||[]).filter(u=>u.nombre));
     }
   }
@@ -600,7 +600,7 @@ export function App(){
     return partes;
   }
   // ── Moderación del chat ──
-  async function loadSilenciados(){const {data}=await db.from('usuarios').select('id').eq('chat_silenciado',true);setSilenciados(new Set((data||[]).map(u=>u.id)));}
+  async function loadSilenciados(){const {data}=await todas(()=>db.from('usuarios').select('id').eq('chat_silenciado',true));setSilenciados(new Set((data||[]).map(u=>u.id)));}
   async function silenciar(id,nombre,silenciar){
     if(!window.confirm(silenciar?`¿Silenciar a ${nombre}? Va a poder seguir jugando, pero no va a poder escribir ni reaccionar en el chat.`:`¿Quitarle el silencio a ${nombre}?`))return;
     const {error}=await db.rpc('silenciar_usuario',{u:id,silenciar});
@@ -864,7 +864,7 @@ export function App(){
     if(!curT)return;
     setRenov({temporada:String(new Date().getFullYear()),guardar:true,tabla:null,podio:['','',''],confirma:'',abiertas:0,fechas:null,cargando:false});
     const [{data:tabla},{data:fs}]=await Promise.all([
-      db.rpc('tabla_posiciones',{p_torneo:curT.clave,p_fecha:null,p_grupo:null}),
+      todas(()=>db.rpc('tabla_posiciones',{p_torneo:curT.clave,p_fecha:null,p_grupo:null}),'usuario_id'),
       db.from('fechas').select('id,deadline').eq('torneo_id',curT.id)]);
     const filas=(tabla||[]).filter(f=>f.total>0).sort((a,b)=>b.pts-a.pts||b.ag-a.ag||b.ap-a.ap||a.nombre.localeCompare(b.nombre));
     const ahora=Date.now(),abiertas=(fs||[]).filter(f=>!f.deadline||new Date(f.deadline).getTime()>ahora).length;
@@ -1106,7 +1106,7 @@ export function App(){
     setPerfilVer(id);setPerfilData(null);setVerLogros(false);
     const [u,tabla,temps,mg,lg,cat]=await Promise.all([
       db.from('usuarios').select('id,nombre,equipo_favorito,created_at,estado').eq('id',id).single(),
-      db.rpc('tabla_posiciones',{p_torneo:null,p_fecha:null,p_grupo:null}),
+      todas(()=>db.rpc('tabla_posiciones',{p_torneo:null,p_fecha:null,p_grupo:null}),'usuario_id'),
       db.from('temporadas').select('nombre,anio,primer_id,segundo_id,tercer_id').or(`primer_id.eq.${id},segundo_id.eq.${id},tercer_id.eq.${id}`),
       db.from('grupo_miembros').select('grupo_id').eq('usuario_id',id),
       db.from('logros_usuario').select('codigo,nivel,ganado_en').eq('usuario_id',id),
@@ -1115,7 +1115,7 @@ export function App(){
     if(u.error||!u.data){setPerfilData({error:true});return;}
     await sumarNombresReales([u.data]);
     if(!cat.error&&cat.data?.length)catalogoLogros.current=cat.data;
-    const filas=tabla.data||[];let puesto=null,prev=null,rank=0;
+    const filas=(tabla.data||[]).sort((a,b)=>b.pts-a.pts||a.nombre.localeCompare(b.nombre));let puesto=null,prev=null,rank=0;
     filas.forEach(f=>{if(f.pts!==prev){rank++;prev=f.pts;}if(f.usuario_id===id&&f.total>0)puesto=rank;});
     const yo=filas.find(f=>f.usuario_id===id);
     const t=temps.data||[];
@@ -1174,7 +1174,7 @@ export function App(){
   }
   useEffect(()=>{
     if(!showPerf)return;setPerfTodos(false);setPerfTeamQ('');let vale=true;
-    db.from('usuarios').select('equipo_favorito').not('equipo_favorito','is',null).neq('equipo_favorito','').then(({data,error})=>{
+    todas(()=>db.from('usuarios').select('equipo_favorito').not('equipo_favorito','is',null).neq('equipo_favorito','')).then(({data,error})=>{
       if(error||!vale)return;
       const n={};(data||[]).forEach(u=>{n[u.equipo_favorito]=(n[u.equipo_favorito]||0)+1;});
       const validos=new Set(EQUIPOS_ARG.map(e=>e.k));
@@ -1368,9 +1368,9 @@ export function App(){
   }
   async function loadEstado(){
     setEstado(null);
-    const {data,error}=await db.rpc('estado_fecha',{f:fechaObj.id,g:activeGrupo||null});
+    const {data,error}=await todas(()=>db.rpc('estado_fecha',{f:fechaObj.id,g:activeGrupo||null}),'usuario_id');
     if(error){console.error('estado_fecha',error.message);setEstado([]);return;}
-    setEstado(data||[]);
+    setEstado((data||[]).sort((a,b)=>b.cargados-a.cargados||(a.nombre||'').localeCompare(b.nombre||'')));
   }
   async function mandarRecordatorio(cuantos){
     if(!window.confirm(`¿Mandarle un aviso a ${cuantos===1?'la persona que le faltan':`las ${cuantos} personas que les faltan`} pronósticos? Solo les llega a quienes activaron los avisos.`))return;

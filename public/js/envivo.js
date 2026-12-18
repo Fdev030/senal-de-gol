@@ -3,7 +3,7 @@
 // rompe). Si un equipo no tiene escudo propio, usa el de ESPN. Solo muestra: los resultados oficiales los sigue guardando el Admin VIP (el prode vale con el alargue, sin los penales).
 import {db,useState,useEffect,useRef,h} from './config.js';
 import {teamLabel} from './equipos.js';
-import {calcPts,ordinalPuesto,randomsSinPuntos,todasLasFilas} from './utilidades.js';
+import {calcPts,ordinalPuesto,randomsSinPuntos,todasLasFilas,todas} from './utilidades.js';
 import {ShieldImg,TorneoIcon} from './componentes.js';
 
 // Torneo de la app → ligas de ESPN donde buscar sus partidos. Los que no están se buscan en OTRAS.
@@ -222,7 +222,7 @@ export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,carg
     const pedir=async()=>{
       ultOficial.current=Date.now();
       const filas=await Promise.all(claves.split(',').map(async k=>{
-        const {data,error}=await db.rpc('tabla_posiciones',{p_torneo:k,p_fecha:null,p_grupo:activeGrupo||null});
+        const {data,error}=await todas(()=>db.rpc('tabla_posiciones',{p_torneo:k,p_fecha:null,p_grupo:activeGrupo||null}),'usuario_id');
         if(error)console.error('tabla_posiciones',error.message);
         return [k,data||[]];
       }));

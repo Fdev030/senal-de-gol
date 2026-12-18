@@ -36,7 +36,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [ ] **Captcha en el registro** (decidir): hoy un programa puede crear cuentas en masa, y aparecen en las tablas.
 - [ ] **Partidos viejos sin resultado (Admin VIP):** Clausura F4 Unión–Central Córdoba, F11 Banfield–Rosario Central y
       Sarmiento–River, F17 Boca–Ind. Rivadavia; Mundial F2 Colombia–Rep. del Congo. Tienen pronósticos que no sumaron.
-- [ ] **Más de 1000 registrados:** las tablas se cortarían en 1000 filas. Paginarlas antes de llegar.
+- [ ] **Más de 1000 registrados:** paginado hecho el 2026-12-18 (`todas()` en `utilidades.js`: tablas, estado de la fecha,
+      perfil, En vivo y listas de usuarios), sin publicar: falta probarlo en localhost. `tabla-publica` sigue sin paginar
+      (un grupo con más de 1000 miembros).
 - [ ] **Probar en un celular real** un aviso y la elección por torneo, y abrir una 🌐 tabla pública (D-061).
 - [ ] **Reglamento nuevo (Franco):** pegar `docs/reglamento.md` en la página, Reglamento → ✏ Editar.
 - [x] **Premier fechas 1 y 2:** borrados los 40 partidos repetidos o de la otra fecha, sin pronósticos (2026-12-17).

@@ -31,16 +31,20 @@ export function calcPts(pred,partido){
   return 1;
 }
 // Trae todas las filas de un pedido, de a 1000 (el tope de Supabase). "armar" devuelve el pedido nuevo cada vez.
-export async function todasLasFilas(armar){
+// Supabase corta cada respuesta en 1000 filas: pide de a 1000, en un orden fijo, hasta traer todo. Sirve también para
+// las funciones de la base (db.rpc), con su propia columna para ordenar (por ejemplo usuario_id).
+export async function todasLasFilas(armar,orden='id'){
   let filas=[];
   for(let d=0;d<500000;d+=1000){
-    const {data,error}=await armar().order('id').range(d,d+999);
+    const {data,error}=await armar().order(orden).range(d,d+999);
     if(error)return {filas,error};
     filas=filas.concat(data||[]);
     if(!data||data.length<1000)break;
   }
   return {filas,error:null};
 }
+// Lo mismo, con la forma de respuesta de Supabase ({data,error}) para no cambiar a quien la usa.
+export async function todas(armar,orden='id'){const {filas,error}=await todasLasFilas(armar,orden);return {data:filas,error};}
 export function fmtClock(ms){const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000),s=Math.floor((ms%60000)/1000),p=n=>String(n).padStart(2,'0');return h>0?`${h}:${p(m)}:${p(s)}`:`${p(m)}:${p(s)}`;}
 export function ordinalPuesto(n){
   const medals={1:'🥇',2:'🥈',3:'🥉'};
