@@ -40,7 +40,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [ ] **Probar en un celular real** un aviso y la elección por torneo, y abrir una 🌐 tabla pública (D-061).
 - [ ] **Reglamento nuevo (Franco):** pegar `docs/reglamento.md` en la página, Reglamento → ✏ Editar.
 - [x] **Premier fechas 1 y 2:** borrados los 40 partidos repetidos o de la otra fecha, sin pronósticos (2026-12-17).
-- [ ] **Cargar el horario de cierre** de las 23 fechas por jugar de Premier (la primera, el 19/12): sin cierre no hay randoms ni aviso de cierre.
+- [x] **Cierres de Premier** (2026-12-18): fechas 16 a 38, con el horario del primer partido (la regla de los otros torneos).
+- [ ] **Premier, horarios por confirmar:** la liga confirma los horarios por TV unas semanas antes. Si el Admin VIP cambia
+      el horario del primer partido de una fecha, tiene que cambiar también el cierre (no se mueve solo).
 
 ### 2. Funcionalidades
 - [x] **PWA instalable** (2026-11-28, en producción e instalada en el celular de Franco; D-016).
