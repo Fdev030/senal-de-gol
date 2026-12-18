@@ -65,6 +65,8 @@ export function App(){
   const [statsT,setStatsT]=useState(null);
   const [statsF,setStatsF]=useState(null);
   const [statsArch,setStatsArch]=useState(null); // clave de una temporada archivada elegida en la tabla (D-052)
+  const [statsAnio,setStatsAnio]=useState(null); // D-065: año elegido con "Todos" los torneos (suma también los archivados)
+  const [anios,setAnios]=useState([]);
   const [activeGrupo,setActiveGrupo]=useState(()=>{try{return sessionStorage.getItem('sdg_grupo')||null;}catch(e){return null;}}); // null=Competición General (todos)
   function chooseGrupo(id){setActiveGrupo(id);try{if(id)sessionStorage.setItem('sdg_grupo',id);else sessionStorage.removeItem('sdg_grupo');}catch(e){}}
 
@@ -315,7 +317,8 @@ export function App(){
     if(est==='error'){showT('❌ El pago no se completó','error');return;}
     if(ref&&/^[0-9a-f-]{36}$/.test(ref))esperarPago(ref,showT,async()=>{await cargarPremium();await loadMisGrupos();});
   },[user?.id]);
-  useEffect(()=>{if(page==='stats')loadStats();},[page,statsT,statsF,statsArch,curT,activeGrupo]);
+  useEffect(()=>{if(page==='stats')loadStats();},[page,statsT,statsF,statsArch,statsAnio,curT,activeGrupo]);
+  useEffect(()=>{if(page==='stats'&&!anios.length)db.rpc('anios_jugados').then(({data})=>setAnios(data||[]));},[page]);
   useEffect(()=>{setStatsArch(null);},[statsT]);
   useEffect(()=>{setNomFVal(fechaObj?.nombre||'');},[fechaObj?.id]);
   useEffect(()=>{if(showChamp&&isVip)loadAllUsers();},[showChamp]);
@@ -494,7 +497,7 @@ export function App(){
   // Tabla de posiciones: la calcula la base (tabla_posiciones) y devuelve una fila por jugador.
   async function loadStats(){
     const pedido=++pedidoStats.current;
-    const {data,error}=await todas(()=>db.rpc('tabla_posiciones',{p_torneo:statsArch||statsT||null,p_fecha:statsT&&statsF!==null?statsF:null,p_grupo:activeGrupo||null}),'usuario_id');
+    const {data,error}=await todas(()=>db.rpc('tabla_posiciones',{p_torneo:statsArch||statsT||null,p_fecha:statsT&&statsF!==null?statsF:null,p_grupo:activeGrupo||null,...(!statsT&&statsAnio?{p_anio:statsAnio}:{})}),'usuario_id');
     if(pedido!==pedidoStats.current)return;
     if(error){console.error('tabla_posiciones',error.message);showT('❌ No se pudo cargar la tabla','error');setStatsData([]);return;}
     // En un grupo se muestra el nombre real. Una fila por jugador: dos con el mismo nombre no se suman (D-060).
@@ -1651,7 +1654,7 @@ export function App(){
   const torneosStats=proActivo&&grupoActivo.torneos?.length?torneos.filter(t=>grupoActivo.torneos.includes(t.clave)):torneos;
   const torneoStats=torneos.find(t=>t.clave===statsT);
   const torneoFechasStats=statsArch?archivos.find(t=>t.clave===statsArch):torneoStats;
-  const tituloStats=torneoStats?`${torneoStats.nombre}${statsF!==null?` · ${etiquetaF(torneoFechasStats,statsF,true)}`:''}`:'Todos los torneos';
+  const tituloStats=torneoStats?`${torneoStats.nombre}${statsF!==null?` · ${etiquetaF(torneoFechasStats,statsF,true)}`:''}`:`Todos los torneos${statsAnio?` · ${statsAnio}`:''}`;
   async function copiarResumen(){
     const txt=textoResumen(grupoActivo,tituloStats,statsData);
     try{await navigator.clipboard.writeText(txt);showT('📋 Resumen copiado: pegalo en el mail o el WhatsApp','success');}catch(e){window.prompt('Copiá el resumen:',txt);}
@@ -1753,6 +1756,9 @@ export function App(){
           proActivo&&h(MarcaGrupo,{grupo:grupoActivo}),
           h('div',{className:'filter-label'},'Filtrar por torneo'),
           h(FiltroCorto,{primero:{on:!statsT,onClick:()=>setStatsT(null),contenido:'Todos'},items:torneosStats.map(t=>({k:t.id,on:statsT===t.clave,style:{display:'inline-flex',alignItems:'center',gap:5},onClick:()=>setStatsT(t.clave),contenido:[h(TorneoIcon,{key:'i',icono:t.icono,size:14}),t.nombre]}))}),
+          !statsT&&anios.length>0&&h('div',null,h('div',{className:'filter-label',style:{marginTop:8}},'Año'),h(FiltroCorto,{
+            primero:{on:!statsAnio,onClick:()=>setStatsAnio(null),contenido:'Temporadas actuales'},
+            items:anios.map(a=>({k:a,on:statsAnio===a,onClick:()=>setStatsAnio(a),contenido:String(a)}))})),
           statsT&&archivosDe(statsT).length>0&&h('div',null,h('div',{className:'filter-label',style:{marginTop:8}},'Temporada'),h(FiltroCorto,{
             primero:{on:!statsArch,onClick:()=>{setStatsArch(null);setStatsF(null);},contenido:'Actual'},
             items:archivosDe(statsT).map(a=>({k:a.id,on:statsArch===a.clave,onClick:()=>{setStatsArch(a.clave);setStatsF(null);},contenido:a.temporada||a.nombre}))})),

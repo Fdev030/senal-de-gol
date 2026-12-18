@@ -821,3 +821,13 @@
   (🏷 Nombre de la fecha) y se ve en las pestañas de fechas, la tabla, la comparativa, En vivo, la imagen del fixture y los
   avisos. El editor del cierre tiene "Quitar cierre". El nombre viaja con la fecha cuando se renueva la temporada.
 - **Orden para producción:** `sql/63` → página → `avisos-push` (la función nueva pide la columna).
+
+### D-065 — Tabla de posiciones por año
+- **Fecha:** 2026-12-18
+- **Estado:** `sql/64` en pruebas; página sin publicar.
+- **Contexto:** Franco quería que cualquiera pueda ver cómo salió un torneo en un año. Por torneo ya estaba (selector de
+  temporada, D-052); faltaba un año para todos los torneos juntos.
+- **Decisión:** con "Todos" aparece "Año": suma los partidos de ese año (por horario; si no tiene, el cierre de la fecha) de
+  todos los torneos, archivados incluidos, y muestra solo a quienes jugaron ese año. `tabla_posiciones` recibe `p_anio`
+  (opcional: sin él da lo mismo que antes) y `anios_jugados()` da los años con resultados. Verificado en pruebas: 2026 =
+  temporada actual + Clausura 2026 archivado.
