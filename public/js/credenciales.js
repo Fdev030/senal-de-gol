@@ -5,4 +5,4 @@ export const SUPA_URL  = ES_PRUEBAS ? "https://ptdovhnxremcssitgchk.supabase.co"
 export const SUPA_KEY  = ES_PRUEBAS ? "sb_publishable_e0SV9gOcDvLbVTzTEJNdpg_NKaI9JZ-" : "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZpbW5uaWpib21tYXNrZGd1bGJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4NTYwMjIsImV4cCI6MjA5MDQzMjAyMn0.4vHQ3st2g-ddSrD3IcgfcieakFY2LTdX8CwQgpZwBB8";
 // Captcha del registro (Cloudflare Turnstile, D-066). En pruebas, la clave de prueba de Cloudflare (siempre pasa).
 // Vacía = no se muestra el captcha.
-export const TURNSTILE_KEY = ES_PRUEBAS ? "1x00000000000000000000AA" : "";
+export const TURNSTILE_KEY = ES_PRUEBAS ? "1x00000000000000000000AA" : "0x4AAAAAAG2uEkGgp5iQEtVE";

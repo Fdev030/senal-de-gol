@@ -834,13 +834,13 @@
 
 ### D-066 — Captcha en el registro (Cloudflare Turnstile)
 - **Fecha:** 2026-12-18
-- **Estado:** programado, sin publicar. Falta que Franco cree el widget en Cloudflare.
+- **Estado:** En producción desde el 2026-12-18.
 - **Contexto:** un programa podía crear cuentas en masa, y desde D-062 aparecen todas en las tablas.
 - **Decisión:** Turnstile (gratis, ya usamos Cloudflare; casi siempre se resuelve solo). Solo en el registro con mail: con
   Google no hace falta. La página manda el código en `captcha` y `cuentas` lo verifica con `TURNSTILE_SECRET`; sin ese
   secreto no se pide, así que el orden de publicación no rompe el registro. Clave pública en `credenciales.js`
   (`TURNSTILE_KEY`): en pruebas, la de prueba de Cloudflare (`1x00000000000000000000AA`; secreto de prueba
-  `1x0000000000000000000000000000000AA`); en producción, vacía hasta tener la real.
+  `1x0000000000000000000000000000000AA`); en producción, `0x4AAAAAAG2uEkGgp5iQEtVE`.
 - **Producción:** widget en Cloudflare (dominio con ñ en punycode + `senal-de-gol.pages.dev` + `localhost`) → clave
   pública en `credenciales.js` → secreto `TURNSTILE_SECRET` en la función `cuentas` de producción → subir `cuentas` →
   publicar la página.
