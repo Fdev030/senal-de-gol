@@ -814,7 +814,7 @@
 
 ### D-064 — Nombre propio de las fechas y quitar el cierre
 - **Fecha:** 2026-12-18
-- **Estado:** En producción desde el 2026-12-18 (`sql/63` y página). Falta subir `avisos-push` (Franco).
+- **Estado:** En producción desde el 2026-12-18 (`sql/63`, página y `avisos-push`).
 - **Contexto:** Franco quería llamar a una fecha "Playoffs", "Octavos" u otro nombre, y no podía dejar una fecha sin cierre
   (el editor obligaba a poner fecha y hora).
 - **Decisión:** columna `fechas.nombre` (hasta 30 letras, vacía = "Fecha 17"). El Admin VIP la edita en su panel

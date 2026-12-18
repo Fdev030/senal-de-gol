@@ -20,7 +20,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [ ] **Avisar la mudanza a los usuarios (Franco):** tienen que entrar al dominio nuevo, iniciar sesión, instalar la app y
       activar los avisos de nuevo. En la bio de las redes va `senaldegol.netlify.app`
       (redirige): Instagram muestra el dominio con ñ en punycode.
-- [ ] **Contacto en `avisos-push`:** solo cambia el contacto; subirla la próxima vez que se toque la función. `pagos` todavía no está en
+- [x] **Contacto en `avisos-push`:** subido el 2026-12-18. `pagos` todavía no está en
       producción (va con la fase 4).
 
 - [ ] **Verificación en dos pasos (Franco):** al 2026-12-17 no está activada en ninguna de las cuentas de las que depende la
@@ -34,7 +34,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **D-063 en producción** (2026-12-18): copia `2026-12-18_1339`, `sql/61`, página (f9e164b, APP_VERSION 2026121705) y `sql/62`.
 - [x] **Función `cuentas`** (D-063): subida por Franco el 2026-12-18.
 - [x] **D-064 y D-065 en producción** (2026-12-18): copia `2026-12-18_1936`, `sql/63`, `sql/64` y la página (APP_VERSION 2026121803).
-- [ ] **Subir `avisos-push`** (Franco; D-064): para que los avisos usen el nombre de la fecha. Va también el contacto nuevo.
+- [x] **`avisos-push`** (D-064 y contacto nuevo): subida por Franco el 2026-12-18.
 - [ ] **Captcha en el registro** (decidir): hoy un programa puede crear cuentas en masa, y aparecen en las tablas.
 - [ ] **Partidos viejos sin resultado (Admin VIP):** Clausura F4 Unión–Central Córdoba, F11 Banfield–Rosario Central y
       Sarmiento–River, F17 Boca–Ind. Rivadavia; Mundial F2 Colombia–Rep. del Congo. Tienen pronósticos que no sumaron.
