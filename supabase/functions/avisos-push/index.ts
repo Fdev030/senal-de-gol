@@ -169,13 +169,16 @@ async function marcar(db: SupabaseClient, clave: string) {
 type Fecha = {
   id: string;
   numero: number;
+  nombre: string | null;
   torneo_id: string;
   deadline: string | null;
   torneos: { clave: string; nombre: string; label_fecha: string | null; visible: boolean } | null;
   partidos: { id: string; created_at: string; horario: string | null; postergado: boolean }[];
 };
 type Postergado = { id: string; equipo_local: string; equipo_visitante: string; horario: string; fechas: Fecha | null };
-const nombreFecha = (f: Pick<Fecha, "numero" | "torneos">) => `${f.torneos?.nombre} · ${f.torneos?.label_fecha || "Fecha"} ${f.numero}`;
+// Con nombre propio (D-064) va ese: "Clausura · Octavos"; si no, "Clausura · Fecha 17".
+const nombreFecha = (f: Pick<Fecha, "numero" | "torneos"> & { nombre?: string | null }) =>
+  `${f.torneos?.nombre} · ${f.nombre || `${f.torneos?.label_fecha || "Fecha"} ${f.numero}`}`;
 
 // Sponsor del aviso de cierre (D-040): el mismo que se ve en esa fecha cerrada (fecha > torneo > general, sin los de
 // grupo, porque el aviso es de toda la app). Solo aprobados, activos y vigentes (hora argentina).
@@ -206,7 +209,7 @@ async function revisar(db: SupabaseClient) {
   await db.from("avisos").delete().lt("creado_en", new Date(ahora - DIAS_CAMPANITA * 24 * HORA).toISOString());
   await db.from("push_vencidas").delete().lt("vencida_en", new Date(ahora - 30 * 24 * HORA).toISOString());
   const { data } = await db.from("fechas")
-    .select("id,numero,torneo_id,deadline,torneos(clave,nombre,label_fecha,visible),partidos(id,created_at,horario,postergado)")
+    .select("id,numero,nombre,torneo_id,deadline,torneos(clave,nombre,label_fecha,visible),partidos(id,created_at,horario,postergado)")
     .or(`deadline.is.null,deadline.gt.${new Date(ahora).toISOString()}`);
   // Los postergados cierran aparte (más abajo): no cuentan para los avisos de su fecha (D-061).
   const fechas = ((data || []) as unknown as Fecha[])
@@ -250,7 +253,7 @@ async function revisar(db: SupabaseClient) {
 
   // Partidos postergados que empiezan (y cierran) en la próxima hora: un aviso por partido, a quien no lo cargó.
   const { data: dataPost } = await db.from("partidos")
-    .select("id,equipo_local,equipo_visitante,horario,fechas(numero,torneos(clave,nombre,label_fecha,visible))")
+    .select("id,equipo_local,equipo_visitante,horario,fechas(numero,nombre,torneos(clave,nombre,label_fecha,visible))")
     .eq("postergado", true).is("goles_local", null)
     .gt("horario", new Date(ahora).toISOString()).lte("horario", new Date(ahora + HORA).toISOString());
   const avisosPost: Map<string, Aviso>[] = [];
@@ -462,10 +465,10 @@ async function recordatorio(db: SupabaseClient, quien: string, esVip: boolean, f
     if (!esVip && g.creador_id !== quien && !m?.is_admin) return err("Solo el admin del grupo", 403);
   } else if (!esVip) return err("Solo el Admin VIP", 403);
 
-  const { data: f } = await db.from("fechas").select("id,numero,deadline,torneos(clave,nombre,label_fecha),partidos(id)")
+  const { data: f } = await db.from("fechas").select("id,numero,nombre,deadline,torneos(clave,nombre,label_fecha),partidos(id)")
     .eq("id", fechaId).single();
   if (!f) return err("Fecha no encontrada", 404);
-  const fecha = f as unknown as { numero: number; deadline: string | null; torneos: { clave: string; nombre: string; label_fecha: string | null } | null; partidos: { id: string }[] };
+  const fecha = f as unknown as { numero: number; nombre: string | null; deadline: string | null; torneos: { clave: string; nombre: string; label_fecha: string | null } | null; partidos: { id: string }[] };
   if (fecha.deadline && Date.parse(fecha.deadline) <= Date.now()) return err("La fecha ya cerró");
   if (!fecha.partidos.length) return err("La fecha no tiene partidos");
 
@@ -495,7 +498,7 @@ async function recordatorio(db: SupabaseClient, quien: string, esVip: boolean, f
   const faltan = destino.filter((u) => (cuenta.get(u) || 0) < ids.length);
 
   await db.from("avisos_enviados").upsert({ clave, creado_en: new Date().toISOString() });
-  const nombre = `${fecha.torneos?.nombre} · ${fecha.torneos?.label_fecha || "Fecha"} ${fecha.numero}`;
+  const nombre = `${fecha.torneos?.nombre} · ${fecha.nombre || `${fecha.torneos?.label_fecha || "Fecha"} ${fecha.numero}`}`;
   const a: Aviso = { titulo, cuerpo: `Te faltan pronósticos: ${nombre}`, tag: `recordatorio-${fechaId}`, ttl: DIA_S };
   await campanita(db, "recordatorio", titulo, `Revisá que tengas todo cargado: ${nombre}`, grupoId, fecha.torneos?.clave);
   return json({ ...(await mandar(db, new Map(faltan.map((u) => [u, a])))), faltan: faltan.length });

@@ -149,7 +149,7 @@ export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,carg
       if(fechasCerca?.length){const r=await db.from('partidos').select(cols).is('horario',null).in('fecha_id',fechasCerca.map(f=>f.id));sinHora=(r.data||[]).map(p=>({...p,sinHora:true}));}
       const todos=[...(conHora||[]),...sinHora];
       const fids=[...new Set(todos.map(p=>p.fecha_id))];
-      const {data:fechas}=fids.length?await db.from('fechas').select('id,numero,torneo_id').in('id',fids):{data:[]};
+      const {data:fechas}=fids.length?await db.from('fechas').select('id,numero,nombre,torneo_id').in('id',fids):{data:[]};
       const fm=Object.fromEntries((fechas||[]).map(f=>[f.id,f]));
       const tm=Object.fromEntries(torneos.map(t=>[t.id,t]));
       const armados=todos.map(p=>{const f=fm[p.fecha_id];return {...p,fecha:f,torneo:f&&tm[f.torneo_id]};}).filter(p=>p.torneo);
@@ -307,7 +307,7 @@ export function EnVivo({user,torneos,cargarUsuarios,activeGrupo,abrirPerfil,carg
         const misPts=mio&&r&&cuenta(mio)?calcPts(mio,{goles_local:r.l,goles_visitante:r.v}):null;
         const nuevoTorneo=i===0||mostrar[i-1].torneo.id!==p.torneo.id;
         return h('div',{key:p.id},
-          nuevoTorneo&&h('div',{className:'ev-torneo'},h(TorneoIcon,{icono:p.torneo.icono,size:14}),` ${p.torneo.nombre} · ${p.torneo.label_fecha||'Fecha'} ${p.fecha?.numero??''}`),
+          nuevoTorneo&&h('div',{className:'ev-torneo'},h(TorneoIcon,{icono:p.torneo.icono,size:14}),` ${p.torneo.nombre} · ${p.fecha?.nombre||`${p.torneo.label_fecha||'Fecha'} ${p.fecha?.numero??''}`}`),
           h('div',{className:`ev-card${e?.estado==='vivo'?' ev-on':''}`},
             h('div',{className:'ev-estado'},
               e?h('span',{className:`ev-tag ev-${e.estado}`},e.estado==='vivo'&&h('span',{className:'ev-punto'}),e.etiqueta)

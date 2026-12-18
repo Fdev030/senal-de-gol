@@ -811,3 +811,13 @@
   - **Uso:** se abre la fecha que se está jugando (no siempre la 1); el botón Enviar del chat entra en el celular; se lee el
     porcentaje del zoom.
 - **Queda sin resolver:** creación de cuentas en masa (hace falta un captcha) y que se pueda averiguar si un mail está registrado.
+
+### D-064 — Nombre propio de las fechas y quitar el cierre
+- **Fecha:** 2026-12-18
+- **Estado:** `sql/63` en pruebas; página y `avisos-push` sin publicar.
+- **Contexto:** Franco quería llamar a una fecha "Playoffs", "Octavos" u otro nombre, y no podía dejar una fecha sin cierre
+  (el editor obligaba a poner fecha y hora).
+- **Decisión:** columna `fechas.nombre` (hasta 30 letras, vacía = "Fecha 17"). El Admin VIP la edita en su panel
+  (🏷 Nombre de la fecha) y se ve en las pestañas de fechas, la tabla, la comparativa, En vivo, la imagen del fixture y los
+  avisos. El editor del cierre tiene "Quitar cierre". El nombre viaja con la fecha cuando se renueva la temporada.
+- **Orden para producción:** `sql/63` → página → `avisos-push` (la función nueva pide la columna).

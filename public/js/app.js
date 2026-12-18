@@ -29,7 +29,12 @@ export function App(){
   const [torneos,setTorneos]=useState([]);
   // Temporadas archivadas (D-052): torneos con archivo_de. No van al menú: solo al selector de temporada de la tabla.
   const [archivos,setArchivos]=useState([]);
-  function separarTorneos(data){setArchivos((data||[]).filter(t=>t.archivo_de));return (data||[]).filter(t=>!t.archivo_de);}
+  function separarTorneos(data){setArchivos((data||[]).filter(t=>t.archivo_de));loadNombresF();return (data||[]).filter(t=>!t.archivo_de);}
+  // Nombre propio de una fecha (D-064): "Octavos", "Playoffs"... Sin nombre se muestra "F 17" (o "Fecha 17", larga).
+  const [nombresF,setNombresF]=useState({}); // `${torneo_id}:${numero}` → nombre
+  const [nomFVal,setNomFVal]=useState('');
+  const etiquetaF=(t,n,larga)=>nombresF[(t?.id)+':'+n]||`${t?.label_fecha||(larga?'Fecha':'F')} ${n}`;
+  async function loadNombresF(){const {data}=await db.from('fechas').select('torneo_id,numero,nombre').not('nombre','is',null);setNombresF(Object.fromEntries((data||[]).map(f=>[f.torneo_id+':'+f.numero,f.nombre])));}
   const archivosDe=clave=>{const tt=torneos.find(t=>t.clave===clave);return tt?archivos.filter(a=>a.archivo_de===tt.id).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||'')):[];};
   // Renovar la temporada de un torneo (D-052): datos de la ventana del VIP.
   const [renov,setRenov]=useState(null); // {temporada, guardar, tabla, podio:[id,id,id], confirma, abiertas, fechas, cargando}
@@ -312,6 +317,7 @@ export function App(){
   },[user?.id]);
   useEffect(()=>{if(page==='stats')loadStats();},[page,statsT,statsF,statsArch,curT,activeGrupo]);
   useEffect(()=>{setStatsArch(null);},[statsT]);
+  useEffect(()=>{setNomFVal(fechaObj?.nombre||'');},[fechaObj?.id]);
   useEffect(()=>{if(showChamp&&isVip)loadAllUsers();},[showChamp]);
   useEffect(()=>{if(page!=='stats'||!activeGrupo){setPremiosGrupo(null);return;}db.from('grupo_premios').select('activo,premios,nota').eq('grupo_id',activeGrupo).maybeSingle().then(({data})=>setPremiosGrupo(data||null));},[page,activeGrupo]);
   // Panel "estado de la fecha": se carga al abrirlo y se recarga si cambia la fecha, el grupo o se guardan pronósticos.
@@ -714,6 +720,15 @@ export function App(){
   }
 
   // VIP
+  async function quitarDeadline(){const {error}=await db.from('fechas').update({deadline:null}).eq('id',fechaObj.id);if(error){showT('❌ '+error.message,'error');return;}setFechaObj(prev=>({...prev,deadline:null}));setShowDl(false);showT('✓ La fecha quedó sin cierre','success');}
+  async function guardarNombreF(){
+    const v=nomFVal.trim().replace(/\s+/g,' ').slice(0,30)||null;
+    const {error}=await db.from('fechas').update({nombre:v}).eq('id',fechaObj.id);
+    if(error){showT('❌ '+error.message,'error');return;}
+    setFechaObj(prev=>({...prev,nombre:v}));setNomFVal(v||'');
+    setNombresF(m=>{const n={...m},k=curT.id+':'+curF;if(v)n[k]=v;else delete n[k];return n;});
+    showT(v?`✓ La fecha ahora se llama "${v}"`:'✓ Nombre quitado','success');
+  }
   async function saveDeadline(){if(!dlVal){showT('⚠ Ingresá fecha y hora','warning');return;}const {error}=await db.from('fechas').update({deadline:new Date(dlVal).toISOString()}).eq('id',fechaObj.id);if(error){showT('❌ '+error.message,'error');return;}setFechaObj(prev=>({...prev,deadline:new Date(dlVal).toISOString()}));setShowDl(false);showT('✓ Horario guardado','success');}
   async function savePartido(){
     if(!editP?.local?.trim()||!editP?.visitante?.trim()){setPmErr('Completá ambos equipos.');return;}
@@ -759,7 +774,7 @@ export function App(){
   async function deleteFecha(){
     if(!fechaObj){showT('⚠ No hay fecha seleccionada','warning');return;}
     if(!curT){showT('⚠ No hay torneo seleccionado','warning');return;}
-    if(!window.confirm(`¿Eliminar ${curT?.label_fecha||'Fecha'} ${curF}? Esto borrará todos los partidos y pronósticos de esta fecha.`))return;
+    if(!window.confirm(`¿Eliminar ${etiquetaF(curT,curF,true)}? Esto borrará todos los partidos y pronósticos de esta fecha.`))return;
     // 1. Eliminar pronósticos de los partidos de esta fecha
     const partidoIds=partidos.map(p=>p.id);
     if(partidoIds.length>0){
@@ -773,7 +788,7 @@ export function App(){
     const {error:ef}=await db.from('fechas').delete().eq('id',fechaObj.id);
     if(ef){showT('❌ Error al eliminar fecha: '+ef.message,'error');return;}
     // Una fecha del medio queda vacía: si se achicara el torneo, la última fecha dejaría de verse.
-    if(curF<curT.total_fechas){setRealInp({});await loadFP();showT(`✓ ${curT?.label_fecha||'Fecha'} ${curF} vaciada`,'success');return;}
+    if(curF<curT.total_fechas){setRealInp({});await loadFP();showT(`✓ ${etiquetaF(curT,curF,true)} vaciada`,'success');return;}
     // 4. Era la última: reducir total_fechas del torneo
     const newTotal=Math.max(1,curT.total_fechas-1);
     const {error:et}=await db.from('torneos').update({total_fechas:newTotal}).eq('id',curT.id);
@@ -786,7 +801,7 @@ export function App(){
     setPartidos([]);
     setRealInp({});
     setCurF(newF);
-    showT(`✓ ${curT?.label_fecha||'Fecha'} ${curF} eliminada`,'success');
+    showT(`✓ ${etiquetaF(curT,curF,true)} eliminada`,'success');
   }
 
   async function resetRandomsVip(scopeAllTorneos){
@@ -1398,7 +1413,7 @@ export function App(){
   function FechaTabs(){
     const total=curT?.total_fechas||1,desde=Math.max(1,Math.min((curF||1)-2,total-4));
     return h(FiltroCorto,{key:'fechas-'+(curT?.id||''),fila:'fn',boton:'ft',aLaVista:it=>it.k>=desde&&it.k<desde+5,
-      items:Array.from({length:total},(_,i)=>i+1).map(f=>({k:f,on:f===curF,onClick:()=>setCurF(f),contenido:`${curT?.label_fecha||'F'} ${f}`}))});
+      items:Array.from({length:total},(_,i)=>i+1).map(f=>({k:f,on:f===curF,onClick:()=>setCurF(f),contenido:etiquetaF(curT,f)}))});
   }
 
   function CdBanner(){
@@ -1636,7 +1651,7 @@ export function App(){
   const torneosStats=proActivo&&grupoActivo.torneos?.length?torneos.filter(t=>grupoActivo.torneos.includes(t.clave)):torneos;
   const torneoStats=torneos.find(t=>t.clave===statsT);
   const torneoFechasStats=statsArch?archivos.find(t=>t.clave===statsArch):torneoStats;
-  const tituloStats=torneoStats?`${torneoStats.nombre}${statsF!==null?` · ${torneoStats.label_fecha||'Fecha'} ${statsF}`:''}`:'Todos los torneos';
+  const tituloStats=torneoStats?`${torneoStats.nombre}${statsF!==null?` · ${etiquetaF(torneoFechasStats,statsF,true)}`:''}`:'Todos los torneos';
   async function copiarResumen(){
     const txt=textoResumen(grupoActivo,tituloStats,statsData);
     try{await navigator.clipboard.writeText(txt);showT('📋 Resumen copiado: pegalo en el mail o el WhatsApp','success');}catch(e){window.prompt('Copiá el resumen:',txt);}
@@ -1743,7 +1758,7 @@ export function App(){
             items:archivosDe(statsT).map(a=>({k:a.id,on:statsArch===a.clave,onClick:()=>{setStatsArch(a.clave);setStatsF(null);},contenido:a.temporada||a.nombre}))})),
           statsT&&h('div',null,h('div',{className:'filter-label',style:{marginTop:8}},'Filtrar por fecha'),h(FiltroCorto,{primero:{on:statsF===null,onClick:()=>setStatsF(null),contenido:'Todas'},
             aLaVista:it=>statsUlt?it.k<=statsUlt&&it.k>statsUlt-5:it.k<=5,
-            items:Array.from({length:torneoFechasStats?.total_fechas||14},(_,i)=>i+1).map(f=>({k:f,on:statsF===f,onClick:()=>setStatsF(f),contenido:`${torneoFechasStats?.label_fecha||'F'} ${f}`}))})),
+            items:Array.from({length:torneoFechasStats?.total_fechas||14},(_,i)=>i+1).map(f=>({k:f,on:statsF===f,onClick:()=>setStatsF(f),contenido:etiquetaF(torneoFechasStats,f)}))})),
           misGrupos.length>0&&GrupoFilterTabs({current:activeGrupo,onChange:chooseGrupo}),
           activeGrupo&&premiosGrupo?.activo&&(premiosGrupo.premios||[]).some(Boolean)&&h('div',{className:'premios'},
             h('div',{className:'premios-tit'},'🏆 Premios del grupo'),
@@ -2014,7 +2029,7 @@ export function App(){
           curT&&FechaTabs(),
           curT&&h('div',{className:'ab',style:{marginBottom:14}},
             h('button',{className:'bvip',onClick:()=>{setAddFCount(1);setShowAddF(true);}},'+ Agregar Fechas'),
-            h('button',{className:'bdanger',onClick:deleteFecha},`✕ Eliminar ${curT?.label_fecha||'Fecha'} ${curF}`)
+            h('button',{className:'bdanger',onClick:deleteFecha},`✕ Eliminar ${etiquetaF(curT,curF,true)}`)
           ),
           curT&&h('div',{className:'vsec'},
             h('h4',null,'👁 Visibilidad para Usuarios'),
@@ -2034,6 +2049,13 @@ export function App(){
               h('span',{style:{fontSize:12,color:'var(--tx2)',fontWeight:600}},fechaObj?.deadline?h('span',null,'Actual: ',h('strong',{style:{color:'var(--ac)'}},fmtDate(fechaObj.deadline))):h('span',{style:{color:'var(--tx3)'}},'Sin horario')),
               h('button',{className:'bedl',onClick:()=>{setDlVal(dtLocal(fechaObj?.deadline));setShowDl(true);}},fechaObj?.deadline?'Editar':'Configurar')
             )
+          ),
+          curT&&fechaObj&&h('div',{className:'vsec'},
+            h('h4',null,'🏷 Nombre de la fecha'),
+            h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:8}},`Opcional, por ejemplo "Octavos" o "Playoffs" (hasta 30 letras). Vacío se llama "${curT.label_fecha||'Fecha'} ${curF}".`),
+            h('div',{style:{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}},
+              h('input',{className:'mi',style:{flex:1,minWidth:140,marginBottom:0},maxLength:30,placeholder:`${curT.label_fecha||'Fecha'} ${curF}`,value:nomFVal,onChange:e=>setNomFVal(e.target.value)}),
+              h('button',{className:'bedl',onClick:guardarNombreF,disabled:(nomFVal.trim()||null)===(fechaObj.nombre||null)},'Guardar'))
           ),
           h('div',{className:'vsec'},
             h('h4',null,'📣 Aviso a todos'),
@@ -2161,9 +2183,9 @@ export function App(){
 
     // ════ MODALES ════
 
-    showFix&&curT&&h(FixtureImagen,{torneo:curT,numero:curF,partidos,onClose:()=>setShowFix(false)}),
+    showFix&&curT&&h(FixtureImagen,{torneo:curT,numero:curF,nombreFecha:fechaObj?.nombre,partidos,onClose:()=>setShowFix(false)}),
     showDl&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setShowDl(false);}},
-      h('div',{className:'mdl vip-mdl'},h('h3',{style:{color:'var(--vip)'}},`⏰ Cierre — ${curT?.label_fecha||'F'} ${curF}`),h('label',{className:'mlbl'},'Fecha y hora del primer partido'),h('input',{type:'datetime-local',className:'mi',value:dlVal,onChange:e=>setDlVal(e.target.value)}),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>setShowDl(false)},'Cancelar'),h('button',{className:'btn-v',onClick:saveDeadline},'Guardar')))
+      h('div',{className:'mdl vip-mdl'},h('h3',{style:{color:'var(--vip)'}},`⏰ Cierre — ${etiquetaF(curT,curF)}`),h('label',{className:'mlbl'},'Fecha y hora del primer partido'),h('input',{type:'datetime-local',className:'mi',value:dlVal,onChange:e=>setDlVal(e.target.value)}),h('div',{className:'mda'},fechaObj?.deadline&&h('button',{className:'btn-c',onClick:quitarDeadline},'Quitar cierre'),h('button',{className:'btn-c',onClick:()=>setShowDl(false)},'Cancelar'),h('button',{className:'btn-v',onClick:saveDeadline},'Guardar')))
     ),
 
     posterga&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl')setPosterga(null);}},

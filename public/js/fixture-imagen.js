@@ -52,10 +52,10 @@ export function nombreFixture(n){
   return (e?.lbl||teamLabel(n)||'').toUpperCase();
 }
 
-function titulosPorDefecto(torneo,numero,partidos){
+function titulosPorDefecto(torneo,numero,partidos,nombreFecha){
   const anio=(partidos.find(p=>p.horario)?.horario||new Date().toISOString()).slice(0,4);
   const nombre=(torneo?.nombre||'').replace(/^Torneo\s+/i,'');
-  return {torneo:`${nombre} ${anio}`.toUpperCase(),ronda:`${torneo?.label_fecha||'Fecha'} ${numero}`.toUpperCase()};
+  return {torneo:`${nombre} ${anio}`.toUpperCase(),ronda:(nombreFecha||`${torneo?.label_fecha||'Fecha'} ${numero}`).toUpperCase()};
 }
 
 // Letras: Bebas Neue (equipos, títulos y días), Anton (link) y Roboto Condensed (frase del pie).
@@ -165,8 +165,8 @@ async function dibujar({fondo,tema,icono,titulos,grupo,nombres,parte,partes}){
   return c;
 }
 
-export function FixtureImagen({torneo,numero,partidos,onClose}){
-  const [titulos,setTitulos]=useState(()=>titulosPorDefecto(torneo,numero,partidos));
+export function FixtureImagen({torneo,numero,nombreFecha,partidos,onClose}){
+  const [titulos,setTitulos]=useState(()=>titulosPorDefecto(torneo,numero,partidos,nombreFecha));
   const [nombres,setNombres]=useState(()=>{try{return JSON.parse(localStorage.getItem(GUARDADOS)||'{}');}catch(e){return {};}});
   const [imgs,setImgs]=useState([]); // [{url,blob,nombre}]
   const [cargando,setCargando]=useState(true);
