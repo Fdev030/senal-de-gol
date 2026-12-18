@@ -794,7 +794,7 @@
 
 ### D-063 — Revisión general y de seguridad antes del lanzamiento
 - **Fecha:** 2026-12-17
-- **Estado:** Probado en la base de pruebas. Falta producción: `sql/61` → página → `sql/62` → función `cuentas`, en ese orden.
+- **Estado:** En producción desde el 2026-12-18 (`sql/61`, página f9e164b, `sql/62`; copia previa `2026-12-18_1339`). Falta subir la función `cuentas` (Franco).
 - **Contexto:** Franco pidió revisar toda la página y atacarla como un hacker. Los ataques se hicieron en la base de pruebas.
   Frenados de antes: hacerse admin o premium, ver mails, códigos o pronósticos ajenos antes del cierre, pronosticar una fecha
   cerrada o por otro, cambiar resultados, entrar a un grupo sin código, leer chats ajenos y escribir como otro.
