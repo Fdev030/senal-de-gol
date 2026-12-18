@@ -238,7 +238,7 @@ table.voces button{padding:4px 8px;font-size:12px}
       <button id="rec" class="rojo">⏺ Grabar video</button>
     </div>
     <div class="estado" id="estado"></div>
-    <p class="ayuda">⏺ Grabar video: Chrome te pide qué compartir; elegí <b>esta pestaña</b>. Se graba solo el video vertical, con las voces, y se baja un .webm que CapCut abre y exporta en MP4.</p>
+    <p class="ayuda">⏺ Grabar video: Chrome te pide qué compartir; elegí <b>esta pestaña</b>. Se graba solo el video vertical, con las voces, y se baja un .webm; pasalo a MP4 con <code>bash scripts/webm-a-mp4.sh archivo.webm</code> (respeta los silencios: CapCut puede adelantar la voz).</p>
   </div>
 
   <div class="lado"><div id="marco"><div id="escenario"></div></div></div>
@@ -473,6 +473,10 @@ function audio(){
   if(ctx)return ctx;
   ctx=new AudioContext();analizador=ctx.createAnalyser();analizador.fftSize=1024;
   destino=ctx.createMediaStreamDestination();analizador.connect(ctx.destination);analizador.connect(destino);
+  // Un tono grave a -60 dB, solo hacia la grabación: sin él, en los silencios largos Chrome deja de mandar audio, el
+  // .webm queda con huecos y al pasarlo a MP4 la voz se adelanta a la imagen (reel "¿Hoy cerraba?", 2026-12-18).
+  const tono=ctx.createOscillator(),bajito=ctx.createGain();tono.frequency.value=40;bajito.gain.value=0.001;
+  tono.connect(bajito).connect(destino);tono.start();
   return ctx;
 }
 async function conocerServidor(){
@@ -860,7 +864,7 @@ async function grabar(){
     await espera(400);rec.stop();pantalla.getTracks().forEach(t=>t.stop());await listo;
     const b=new Blob(partes,{type:'video/webm'}),a=document.createElement('a');
     a.href=URL.createObjectURL(b);a.download=`senal-de-gol-${modo}-${Date.now()}.webm`;document.body.appendChild(a);a.click();a.remove();
-    estado(`✓ Video bajado (${(b.size/1048576).toFixed(1)} MB). Abrilo en CapCut para pasarlo a MP4.`);
+    estado(`✓ Video bajado (${(b.size/1048576).toFixed(1)} MB). Pasalo a MP4 con scripts/webm-a-mp4.sh.`);
   }finally{corriendo=false;botones();}
 }
 
