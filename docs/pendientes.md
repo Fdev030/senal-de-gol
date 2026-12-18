@@ -30,9 +30,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Revisión D-060:** `sql/58` y la página, en producción (2026-12-17).
 - [x] **D-061:** `sql/59` (con copia previa) y la página, en producción (2026-12-17).
 - [x] **Funciones `avisos-push`, `cuentas` y `tabla-publica`:** subidas por Franco el 2026-12-17.
-- [ ] **Subir de nuevo la función `tabla-publica`** (Franco; D-062). `sql/60` y la página ya están en producción.
+- [x] **Función `tabla-publica`** (D-062): subida por Franco el 2026-12-18.
 - [x] **D-063 en producción** (2026-12-18): copia `2026-12-18_1339`, `sql/61`, página (f9e164b, APP_VERSION 2026121705) y `sql/62`.
-- [ ] **Subir la función `cuentas`** (Franco; D-063).
+- [x] **Función `cuentas`** (D-063): subida por Franco el 2026-12-18.
 - [ ] **Captcha en el registro** (decidir): hoy un programa puede crear cuentas en masa, y aparecen en las tablas.
 - [ ] **Partidos viejos sin resultado (Admin VIP):** Clausura F4 Unión–Central Córdoba, F11 Banfield–Rosario Central y
       Sarmiento–River, F17 Boca–Ind. Rivadavia; Mundial F2 Colombia–Rep. del Congo. Tienen pronósticos que no sumaron.

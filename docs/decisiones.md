@@ -785,7 +785,7 @@
 
 ### D-062 — En las tablas aparecen todos
 - **Fecha:** 2026-12-17
-- **Estado:** sql/60 y la página en producción. Falta subir la función `tabla-publica`.
+- **Estado:** En producción (sql/60, página y función `tabla-publica`, subida por Franco el 2026-12-18).
 - **Contexto:** Franco pidió que en todas las tablas aparezcan todos los usuarios; solo aparecía quien tenía pronósticos.
 - **Decisión:** `tabla_posiciones` devuelve a todos los del grupo, o a todos los registrados en la general, con 0 si no jugaron.
   Van al final y con "—" en lugar de puesto. Vale para Estadísticas, Comparativa, En vivo y la tabla pública. Excepciones:
@@ -794,7 +794,7 @@
 
 ### D-063 — Revisión general y de seguridad antes del lanzamiento
 - **Fecha:** 2026-12-17
-- **Estado:** En producción desde el 2026-12-18 (`sql/61`, página f9e164b, `sql/62`; copia previa `2026-12-18_1339`). Falta subir la función `cuentas` (Franco).
+- **Estado:** En producción desde el 2026-12-18 (`sql/61`, página f9e164b, `sql/62`; copia previa `2026-12-18_1339`). Función `cuentas` subida por Franco el mismo día.
 - **Contexto:** Franco pidió revisar toda la página y atacarla como un hacker. Los ataques se hicieron en la base de pruebas.
   Frenados de antes: hacerse admin o premium, ver mails, códigos o pronósticos ajenos antes del cierre, pronosticar una fecha
   cerrada o por otro, cambiar resultados, entrar a un grupo sin código, leer chats ajenos y escribir como otro.
