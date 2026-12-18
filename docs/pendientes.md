@@ -36,7 +36,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **D-064 y D-065 en producción** (2026-12-18): copia `2026-12-18_1936`, `sql/63`, `sql/64` y la página (APP_VERSION 2026121803).
 - [x] **`avisos-push`** (D-064 y contacto nuevo): subida por Franco el 2026-12-18.
 - [x] **Captcha en el registro (D-066):** en producción desde el 2026-12-18 (widget, secreto y `cuentas` por Franco).
-- [ ] **Resultados pendientes (Admin VIP, desde 🗄 Temporadas archivadas, D-067):** Clausura 2026 F4 Unión 1-2 Central Córdoba,
+- [x] **Resultados pendientes** (cargados por Franco el 2026-12-18 desde 🗄 Temporadas archivadas, D-067): Clausura 2026 F4 Unión 1-2 Central Córdoba,
       F11 Banfield 1-1 Rosario Central y Sarmiento 1-1 River, F17 Boca 2-0 Ind. Rivadavia, F20 Rosario Central 0-0 River
       (final, River por penales); Mundial F2 Colombia 1-0 RD Congo.
 - [x] **Más de 1000 registrados:** paginado en producción desde el 2026-12-18 (`todas()` en `utilidades.js`: tablas, estado de la fecha,
