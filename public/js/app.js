@@ -35,6 +35,7 @@ export function App(){
   const [renov,setRenov]=useState(null); // {temporada, guardar, tabla, podio:[id,id,id], confirma, abiertas, fechas, cargando}
   const [curT,setCurT]=useState(null);
   const [curF,setCurF]=useState(1);
+  const [fechaDe,setFechaDe]=useState(null); // torneo (y usuario) para el que ya se eligió la fecha que se muestra al entrar
   const [fechaObj,setFechaObj]=useState(null);
   const [partidos,setPartidos]=useState([]);
   const [showFix,setShowFix]=useState(false); // imagen del fixture (VIP)
@@ -202,7 +203,7 @@ export function App(){
     try{sessionStorage.removeItem('sdg_user');}catch(e){}
     let alive=true;
     const hydrate=async(session)=>{if(!session?.user){usuarioActualRef.current=null;if(alive){setUser(null);setScreen(oauthErr?'auth':'landing');}return;}
-    const pedirPerfil=()=>db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,es_admin,debe_cambiar_clave,chat_silenciado,estado').eq('id',session.user.id).maybeSingle();
+    const pedirPerfil=()=>db.from('usuarios').select('id,nombre,equipo_favorito,created_at,es_admin,debe_cambiar_clave,chat_silenciado,estado').eq('id',session.user.id).maybeSingle();
     let {data,error}=await pedirPerfil();
     // Un corte de red no es "no tiene perfil": se reintenta y, si sigue fallando, no se cierra la sesión (D-060).
     for(let i=1;error&&alive&&i<=3;i++){await new Promise(r=>setTimeout(r,i*1500));({data,error}=await pedirPerfil());}
@@ -214,6 +215,7 @@ export function App(){
       // Directo al "Último paso": si quedaba en la portada, la portada ganaba y no se veía (2026-12-12).
       if(prov.length&&!prov.includes('email')){setUser(null);setPerfilNuevo({real:meta.full_name||meta.name||'',email:session.user.email||''});setScreen('auth');return;}
       await db.auth.signOut();setUser(null);setScreen('landing');return;}
+    await sumarNombresReales([data]);if(!alive)return;
     setPerfilNuevo(null);
     const prov=session.user.app_metadata?.providers||['email'];
     const u={...data,isVip:!!data.es_admin,conClave:prov.includes('email'),conGoogle:prov.includes('google')};
@@ -275,7 +277,14 @@ export function App(){
     return ()=>{clearInterval(iv);document.removeEventListener('visibilitychange',alVolver);};
   },[user,misGrupos]);
   // Con sesión: antes de entrar la base no deja leer las fechas, y hay que pedirlas de nuevo al entrar (D-060).
-  useEffect(()=>{if(curT&&user?.id)loadFP();},[curT,curF,user?.id]);
+  useEffect(()=>{if(curT&&user?.id&&fechaDe===curT.id+user.id)loadFP();},[curT,curF,user?.id,fechaDe]);
+  // Al entrar o cambiar de torneo se abre la fecha que se está jugando, no siempre la 1 (D-063).
+  useEffect(()=>{
+    if(!curT?.id||!user?.id)return;
+    let vale=true;pedidoFP.current++;setLoading(true);
+    fechaVigente(curT.id).catch(()=>1).then(n=>{if(!vale)return;setCurF(Math.min(n,curT.total_fechas||n));setFechaDe(curT.id+user.id);});
+    return()=>{vale=false;};
+  },[curT?.id,user?.id]);
   useEffect(()=>{if(user&&partidos.length)loadMyPreds();},[user,partidos]);
   // Premium y cobros (D-038). Si la base todavía no tiene sql/44, todo queda apagado sin romper nada.
   async function cargarPremium(){
@@ -333,19 +342,30 @@ export function App(){
   },[fechaObj,user,isVip]);
 
   async function loadTorneos(){const {data:todos}=await db.from('torneos').select('*').order('orden');const data=separarTorneos(todos);if(data?.length){setTorneos(data);const vis=(isVip?data:data.filter(t=>t.visible!==false));setCurT(vis[0]||data[0]);}}
+  // Nombre real: la base solo da el propio y el de los compañeros de grupo (todos, al VIP). D-063.
+  async function sumarNombresReales(lista,idDe=u=>u.id,poner=(u,r)=>{u.nombre_real=r;}){
+    if(!lista.length)return lista;
+    const {data,error}=await db.rpc('nombres_reales',{p_ids:[...new Set(lista.map(idDe))]});
+    if(error)console.error('nombres_reales',error.message);
+    const m=new Map((data||[]).map(r=>[r.id,r.nombre_real]));
+    lista.forEach(u=>poner(u,m.get(idDe(u))||''));
+    return lista;
+  }
+  const conRealEnMiembro=l=>sumarNombresReales(l,m=>m.usuario_id,(m,r)=>{if(m.usuarios)m.usuarios.nombre_real=r;});
   // Usuarios: se piden solo los que se muestran (no la lista entera: con miles de usuarios pesaría mucho, D-033).
   // Quedan guardados en usuariosRef hasta cambiar de torneo.
   async function cargarUsuarios(ids){
     const unicos=[...new Set(ids)].filter(Boolean);
     const faltan=unicos.filter(id=>!usuariosRef.current.has(id));
     for(let i=0;i<faltan.length;i+=150){
-      const {data}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito').in('id',faltan.slice(i,i+150));
+      const {data}=await db.from('usuarios').select('id,nombre,equipo_favorito').in('id',faltan.slice(i,i+150));
+      await sumarNombresReales(data||[]);
       (data||[]).forEach(u=>usuariosRef.current.set(u.id,u));
     }
     return unicos.map(id=>usuariosRef.current.get(id)).filter(Boolean).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
   }
   // Lista completa: solo para el VIP al cargar campeones.
-  async function loadAllUsers(){const {data}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito').order('nombre');setChampUsers(data||[]);}
+  async function loadAllUsers(){const {data}=await db.from('usuarios').select('id,nombre,equipo_favorito').order('nombre');setChampUsers(data||[]);}
   async function loadAdminUsers(){const {data}=await db.rpc('usuarios_admin');setAdminUsers(data||[]);} // el email solo lo ve el VIP
   async function loadAdminGrupos(){
     const {data}=await db.from('grupos').select('id,nombre,descripcion,creador_id,created_at,'+COLUMNAS_PRO).order('nombre');
@@ -399,10 +419,21 @@ export function App(){
   async function codigosDeGrupos(){const {data}=await db.rpc('codigos_grupos');const m={};(data||[]).forEach(c=>{m[c.id]=c.codigo;});return m;}
 
   async function loadGrupoMembers(grupoId){
-    const {data}=await db.from('grupo_miembros').select('usuario_id,is_admin,usuarios(nombre,nombre_real)').eq('grupo_id',grupoId);
-    setGrupoMiembros(data||[]);
+    const {data}=await db.from('grupo_miembros').select('usuario_id,is_admin,usuarios(nombre)').eq('grupo_id',grupoId);
+    setGrupoMiembros(await conRealEnMiembro(data||[]));
   }
 
+  // La primera fecha con algún partido por jugar; si ya se jugaron todos, la última con partidos. Un partido postergado
+  // no la frena, y uno viejo al que le falta el resultado tampoco.
+  async function fechaVigente(torneoId){
+    const {data,error}=await db.from('fechas').select('numero,partidos(horario,goles_local,postergado)').eq('torneo_id',torneoId).order('numero');
+    if(error)return 1;
+    const con=(data||[]).filter(f=>f.partidos?.length),ayer=Date.now()-86400000;
+    // Un partido sin horario ni resultado solo cuenta si no se jugó ninguna fecha posterior.
+    const jugada=con.reduce((m,f)=>f.partidos.some(p=>p.goles_local!=null)?f.numero:m,0);
+    const viva=con.find(f=>f.partidos.some(p=>p.goles_local==null&&!p.postergado&&(p.horario?Date.parse(p.horario)>ayer:f.numero>=jugada)));
+    return (viva||con[con.length-1])?.numero||1;
+  }
   const pedidoFP=useRef(0),pedidoPreds=useRef(0),pedidoCmp=useRef(0),pedidoStats=useRef(0),pedidoChat=useRef(0);
   async function loadFP(){
     // Solo vale la respuesta del último torneo/fecha elegido (si no, una lenta pisaba a la nueva).
@@ -465,7 +496,7 @@ export function App(){
   }
 
   async function loadChampions(){
-    const {data}=await db.from('temporadas').select(`*,torneos(nombre,icono,clave),u1:usuarios!temporadas_primer_id_fkey(nombre,nombre_real,equipo_favorito),u2:usuarios!temporadas_segundo_id_fkey(nombre,nombre_real,equipo_favorito),u3:usuarios!temporadas_tercer_id_fkey(nombre,nombre_real,equipo_favorito)`).is('grupo_id',null).order('anio',{ascending:false});
+    const {data}=await db.from('temporadas').select(`*,torneos(nombre,icono,clave),u1:usuarios!temporadas_primer_id_fkey(nombre,equipo_favorito),u2:usuarios!temporadas_segundo_id_fkey(nombre,equipo_favorito),u3:usuarios!temporadas_tercer_id_fkey(nombre,equipo_favorito)`).is('grupo_id',null).order('anio',{ascending:false});
     setChampData(data||[]);setChampYears([...new Set((data||[]).map(t=>t.anio).filter(Boolean))].sort((a,b)=>b-a));
   }
   async function loadReglamento(){const {data}=await db.from('reglamento').select('*').limit(1).single();if(data){setRegTxt(data.contenido);setRegId(data.id);setRegDraft(data.contenido);}}
@@ -585,7 +616,7 @@ export function App(){
   }
   async function loadChat(scope=chatScope){
     try{
-      let q=db.from('comentarios').select('*,usuarios(nombre,nombre_real,equipo_favorito)').order('created_at',{ascending:false}).limit(120);
+      let q=db.from('comentarios').select('*,usuarios(nombre,equipo_favorito)').order('created_at',{ascending:false}).limit(120);
       q=filterChatQuery(q,scope||'general');
       const pedido=++pedidoChat.current;
       const {data,error}=await q;
@@ -624,7 +655,7 @@ export function App(){
   }
   async function doVipLogin(){
     if(!vUser.trim()){setVipErr('Ingresá el usuario.');return;}if(!vPass){setVipErr('Ingresá la contraseña.');return;}setVipErr('');
-    try{const data=await invokeCuenta({accion:'login',usuario:vUser.trim(),password:vPass});if(data.clave_corta){setResetToken(data.token);setResetErr('Por seguridad, elegí una contraseña nueva de al menos 6 caracteres.');setShowVipM(false);return;}await cargarPerfilAuth(data.email_interno,vPass);const {data:{user:authUser}}=await db.auth.getUser();const {data:row}=await db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,es_admin,debe_cambiar_clave,chat_silenciado,estado').eq('id',authUser.id).single();if(!row?.es_admin){await db.auth.signOut();setVipErr('Usuario incorrecto.');return;}setShowVipM(false);setVPass('');setVUser('');setPage('vip');}
+    try{const data=await invokeCuenta({accion:'login',usuario:vUser.trim(),password:vPass});if(data.clave_corta){setResetToken(data.token);setResetErr('Por seguridad, elegí una contraseña nueva de al menos 6 caracteres.');setShowVipM(false);return;}await cargarPerfilAuth(data.email_interno,vPass);const {data:{user:authUser}}=await db.auth.getUser();const {data:row}=await db.from('usuarios').select('id,es_admin').eq('id',authUser.id).single();if(!row?.es_admin){await db.auth.signOut();setVipErr('Usuario incorrecto.');return;}setShowVipM(false);setVPass('');setVUser('');setPage('vip');}
     catch(e){setVipErr(e.message==='Usuario o contraseña incorrectos.'?'Contraseña incorrecta.':e.message);}
   }
 
@@ -894,6 +925,7 @@ export function App(){
     const {data:r,error}=await db.rpc('unirse_grupo',{p_nombre:nombre,p_codigo:code,p_grupo:grupoId||null});
     if(error){setGrupoErr(mensajeTope(error.message)||'Error: '+error.message);return;}
     if(r?.error==='no_encontrado'){setGrupoErr('No se encontró ningún grupo con ese nombre y código. Verificá ambos datos.');return;}
+    if(r?.error==='muchos_intentos'){setGrupoErr('Probaste muchas veces. Esperá 15 minutos o pedile el link de invitación al admin del grupo.');return;}
     if(r?.error==='ya_miembro'){setGrupoErr('Ya sos miembro de ese grupo.');return;}
     // Mismo nombre + mismo código en más de un grupo: mostrar el creador de cada uno para elegir el correcto
     if(r?.candidatos){setJoinCandidatos(r.candidatos.map(g=>({...g,creatorName:g.creador})));setGrupoErr('');return;}
@@ -920,7 +952,7 @@ export function App(){
     setPnLoad(true);setPnErr('');
     const {data:r,error}=await db.rpc('crear_mi_perfil',{p_nombre:nombre,p_nombre_real:real});
     setPnLoad(false);
-    if(error){setPnErr('No se pudo crear la cuenta: '+error.message);return;}
+    if(error){setPnErr(error.code==='P0001'?error.message:'No se pudo crear la cuenta: '+error.message);return;}
     const msj={nombre_corto:'El usuario debe tener entre 2 y 40 caracteres.',nombre_real:'Ingresá tu nombre Y apellido real (hasta 60 caracteres).',
       nombre_ocupado:'Ese nombre de usuario ya existe (o uno casi igual). Elegí otro.',
       email_registrado:'Ya tenés una cuenta con ese mail. Entrá con tu usuario y contraseña, y conectá Google desde 👤 Mi perfil.'}[r?.error];
@@ -968,9 +1000,9 @@ export function App(){
   // El admin no se va sin dejar a otro en su lugar (D-061). Lo controla la base (salir_de_grupo).
   async function leaveGrupo(g){
     if(!g.isAdmin){if(window.confirm(`¿Abandonar el grupo "${g.nombre}"?`))await confirmarSalida(g,null);return;}
-    const {data,error}=await db.from('grupo_miembros').select('usuario_id,usuarios(nombre,nombre_real)').eq('grupo_id',g.id).neq('usuario_id',user.id);
+    const {data,error}=await db.from('grupo_miembros').select('usuario_id,usuarios(nombre)').eq('grupo_id',g.id).neq('usuario_id',user.id);
     if(error){showT('❌ No se pudieron cargar los participantes: '+error.message,'error');return;}
-    setSalirG({grupo:g,gente:data||[],nuevo:'',cargando:false});
+    setSalirG({grupo:g,gente:await conRealEnMiembro(data||[]),nuevo:'',cargando:false});
   }
   async function confirmarSalida(g,nuevo){
     setSalirG(x=>x&&({...x,cargando:true}));
@@ -1073,7 +1105,7 @@ export function App(){
     if(!id)return;
     setPerfilVer(id);setPerfilData(null);setVerLogros(false);
     const [u,tabla,temps,mg,lg,cat]=await Promise.all([
-      db.from('usuarios').select('id,nombre,nombre_real,equipo_favorito,created_at,estado').eq('id',id).single(),
+      db.from('usuarios').select('id,nombre,equipo_favorito,created_at,estado').eq('id',id).single(),
       db.rpc('tabla_posiciones',{p_torneo:null,p_fecha:null,p_grupo:null}),
       db.from('temporadas').select('nombre,anio,primer_id,segundo_id,tercer_id').or(`primer_id.eq.${id},segundo_id.eq.${id},tercer_id.eq.${id}`),
       db.from('grupo_miembros').select('grupo_id').eq('usuario_id',id),
@@ -1081,6 +1113,7 @@ export function App(){
       catalogoLogros.current?{data:catalogoLogros.current}:db.from('logros_catalogo').select('codigo,nivel,categoria,emoji,nombre,descripcion,orden').order('orden').order('nivel'),
     ]);
     if(u.error||!u.data){setPerfilData({error:true});return;}
+    await sumarNombresReales([u.data]);
     if(!cat.error&&cat.data?.length)catalogoLogros.current=cat.data;
     const filas=tabla.data||[];let puesto=null,prev=null,rank=0;
     filas.forEach(f=>{if(f.pts!==prev){rank++;prev=f.pts;}if(f.usuario_id===id&&f.total>0)puesto=rank;});
@@ -1167,10 +1200,10 @@ export function App(){
       if(libreErr){setPerfErr('No se pudo revisar el nombre. Intentá nuevamente.');return;}
       if(!libre){setPerfErr('Ese nombre de usuario ya existe (o uno casi igual).');return;}
     }
-    const {error:perfError}=await db.from('usuarios').update({equipo_favorito:perfTeam,nombre_real:perfNReal.trim(),nombre:normUser,estado:perfEstado.trim().slice(0,60)}).eq('id',user.id);
+    const {error:perfError}=await db.from('usuarios').update({equipo_favorito:perfTeam,...(perfNReal.trim()?{nombre_real:perfNReal.trim()}:{}),nombre:normUser,estado:perfEstado.trim().slice(0,60)}).eq('id',user.id);
     if(perfError?.code==='23505'){setPerfErr('Ese nombre de usuario ya existe (o uno casi igual).');return;}
-    if(perfError){setPerfErr('No se pudo guardar: '+perfError.message);return;}
-    setUser(prev=>({...prev,equipo_favorito:perfTeam,nombre_real:perfNReal.trim(),nombre:normUser,estado:perfEstado.trim().slice(0,60)}));
+    if(perfError){setPerfErr(perfError.code==='P0001'?perfError.message:'No se pudo guardar: '+perfError.message);return;}
+    setUser(prev=>({...prev,equipo_favorito:perfTeam,nombre_real:perfNReal.trim()||prev.nombre_real,nombre:normUser,estado:perfEstado.trim().slice(0,60)}));
     setShowPerf(false);setPerfErr('');showT('✓ Perfil actualizado','success');
   }
   async function changePassword(){
@@ -1628,7 +1661,7 @@ export function App(){
       h('div',{className:'mn-inner'},
         mobileItems.map((it,i)=>{
           if(it==='sep')return h(React.Fragment,{key:'s'+i},CAFECITO_URL&&h('a',{className:'mn-btn cafe-mn',href:CAFECITO_URL,target:'_blank',rel:'noopener'},'☕ Cafecito'),h('div',{className:'mn-sep'}));
-          if(it.torneo)return h('button',{key:it.id,className:`mn-btn${curT?.id===it.torneo.id&&['prode','compare','vip'].includes(page)?' on':''}`,onClick:()=>{setCurT(it.torneo);setCurF(1);setPage(isVip?'vip':'prode');}},h('span',{style:{display:'inline-flex',alignItems:'center',gap:5}},h(TorneoIcon,{icono:it.ic,size:14}),it.lb));
+          if(it.torneo)return h('button',{key:it.id,className:`mn-btn${curT?.id===it.torneo.id&&['prode','compare','vip'].includes(page)?' on':''}`,onClick:()=>{setCurT(it.torneo);setPage(isVip?'vip':'prode');}},h('span',{style:{display:'inline-flex',alignItems:'center',gap:5}},h(TorneoIcon,{icono:it.ic,size:14}),it.lb));
           return h('button',{key:it.id,className:`mn-btn${it.vip?' von':''} ${page===it.id?' on':''}`,onClick:()=>setPage(it.id)},`${it.ic} ${it.lb}`);
         })
       )
@@ -1645,7 +1678,7 @@ export function App(){
         CAFECITO_URL&&h('a',{className:'sbit cafe-sb',href:CAFECITO_URL,target:'_blank',rel:'noopener'},h('span',{className:'sbic'},'☕'),'Invitame un cafecito'),
         isVip&&h('div',null,h('hr',{className:'sbdiv'}),h('div',{className:'sblbl vip-l'},'👑 Admin'),h('div',{className:`sbit von${page==='vip'?' on':''}`,onClick:()=>setPage('vip')},h('span',{className:'sbic'},'⚙️'),'Panel Admin'),h('div',{className:`sbit von${page==='admin_users'?' on':''}`,onClick:()=>setPage('admin_users')},h('span',{className:'sbic'},'👤'),'Ver Usuarios'),h('div',{className:`sbit von${page==='admin_grupos'?' on':''}`,onClick:()=>setPage('admin_grupos')},h('span',{className:'sbic'},'👥'),'Ver Grupos'),h('div',{className:`sbit von${page==='numeros'?' on':''}`,onClick:()=>setPage('numeros')},h('span',{className:'sbic'},'📊'),'Números'),h('div',{className:`sbit von${page==='sponsors'?' on':''}`,onClick:()=>setPage('sponsors')},h('span',{className:'sbic'},'🤝'),'Sponsors'),h('div',{className:`sbit von${page==='pagos'?' on':''}`,onClick:()=>setPage('pagos')},h('span',{className:'sbic'},'💳'),'Pagos')),
         h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Torneos'),
-        (isVip?torneos:torneos.filter(t=>t.visible!==false)).map(t=>h('div',{key:t.id,className:`sbit${curT?.id===t.id&&['prode','compare','vip'].includes(page)?' on':''}`,onClick:()=>{setCurT(t);setCurF(1);setPage(isVip?'vip':'prode');}},h('span',{className:'sbic'},h(TorneoIcon,{icono:t.icono,size:15})),h('span',{style:{fontSize:10,lineHeight:1.2}},t.nombre))),
+        (isVip?torneos:torneos.filter(t=>t.visible!==false)).map(t=>h('div',{key:t.id,className:`sbit${curT?.id===t.id&&['prode','compare','vip'].includes(page)?' on':''}`,onClick:()=>{setCurT(t);setPage(isVip?'vip':'prode');}},h('span',{className:'sbic'},h(TorneoIcon,{icono:t.icono,size:15})),h('span',{style:{fontSize:10,lineHeight:1.2}},t.nombre))),
         h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Mi Cuenta'),
         !isVip&&h('div',{className:'sbit',onClick:()=>setShowPerf(true)},h('span',{className:'sbic'},'👤'),'Mi Perfil'),
         !isVip&&user.conClave!==false&&h('div',{className:'sbit',onClick:()=>setShowPass(true)},h('span',{className:'sbic'},'🔑'),'Contraseña'),
@@ -2242,9 +2275,9 @@ export function App(){
           h('h3',null,'👥 Crear Grupo / Prode'),
           grupoErr&&h('div',{className:'mdl-err'},grupoErr),
           h('label',{className:'mlbl'},'Nombre del grupo'),
-          h('input',{type:'text',className:'mi',placeholder:'Ej: Los Cracks de la Oficina',value:grupoForm.nombre,onChange:e=>{setGrupoForm(p=>({...p,nombre:e.target.value}));setGrupoErr('');}}),
+          h('input',{type:'text',className:'mi',placeholder:'Ej: Los Cracks de la Oficina',maxLength:50,value:grupoForm.nombre,onChange:e=>{setGrupoForm(p=>({...p,nombre:e.target.value}));setGrupoErr('');}}),
           h('label',{className:'mlbl'},'Descripción (opcional)'),
-          h('input',{type:'text',className:'mi',placeholder:'Descripción breve',value:grupoForm.descripcion,onChange:e=>setGrupoForm(p=>({...p,descripcion:e.target.value}))}),
+          h('input',{type:'text',className:'mi',placeholder:'Descripción breve',maxLength:200,value:grupoForm.descripcion,onChange:e=>setGrupoForm(p=>({...p,descripcion:e.target.value}))}),
           h('label',{className:'mlbl'},'Código de acceso (mínimo 4 caracteres, lo elegís vos)'),
           h('input',{type:'text',className:'mi',placeholder:'Ej: CRACKS25',value:grupoForm.codigo,maxLength:12,style:{textTransform:'uppercase',letterSpacing:2,fontFamily:"'Bebas Neue'",fontSize:18},onChange:e=>{setGrupoForm(p=>({...p,codigo:e.target.value.toUpperCase()}));setGrupoErr('');}}),
           h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:10}},'💡 Solo vos y los que invites sabrán este código.'),

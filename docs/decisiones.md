@@ -791,3 +791,23 @@
   Van al final y con "—" en lugar de puesto. Vale para Estadísticas, Comparativa, En vivo y la tabla pública. Excepciones:
   cuentas borradas sin pronósticos y temporadas archivadas (solo quienes la jugaron). Los podios siguen exigiendo haber
   jugado. La función `tabla-publica` ya no tiene su copia de la cuenta: usa `tabla_posiciones`.
+
+### D-063 — Revisión general y de seguridad antes del lanzamiento
+- **Fecha:** 2026-12-17
+- **Estado:** Probado en la base de pruebas. Falta producción: `sql/61` → página → `sql/62` → función `cuentas`, en ese orden.
+- **Contexto:** Franco pidió revisar toda la página y atacarla como un hacker. Los ataques se hicieron en la base de pruebas.
+  Frenados de antes: hacerse admin o premium, ver mails, códigos o pronósticos ajenos antes del cierre, pronosticar una fecha
+  cerrada o por otro, cambiar resultados, entrar a un grupo sin código, leer chats ajenos y escribir como otro.
+- **Decisión:**
+  - **Nombre real:** cualquier registrado podía leer el de todos, y la política de privacidad promete que solo lo ven los
+    compañeros de grupo. Ahora sale solo por `nombres_reales`, y por `tabla_posiciones` y `estado_fecha` dentro de un grupo.
+  - **Nombres de usuario:** 2 a 40 caracteres, sin letras de otros alfabetos ni invisibles, y no se puede usar "Admin",
+    "VIP", "Señal de Gol", "Soporte", "Moderador" ni "eliminado-…".
+  - **Códigos de grupo:** 10 intentos fallidos cada 15 minutos por cuenta. Nombre del grupo hasta 50, descripción hasta 200.
+  - **Avisos al celular:** solo a los servicios de Google, Apple, Mozilla y Microsoft.
+  - **`cuentas`:** en una cuenta de Google con contraseña, el mail de acceso se devuelve solo si la contraseña es correcta;
+    3 mails de recuperación por hora por cuenta; largos y formato del mail.
+  - **Página:** no se puede mostrar dentro de otra (`_headers`); el HTML del reglamento se neutraliza.
+  - **Uso:** se abre la fecha que se está jugando (no siempre la 1); el botón Enviar del chat entra en el celular; se lee el
+    porcentaje del zoom.
+- **Queda sin resolver:** creación de cuentas en masa (hace falta un captcha) y que se pueda averiguar si un mail está registrado.

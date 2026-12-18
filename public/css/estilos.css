@@ -310,7 +310,7 @@ header{background:#fff;border-bottom:2px solid var(--bd);padding:0 16px;display:
 .zoom-ctrl{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
 .zoom-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:#fff;color:var(--tx2);font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
 .zoom-btn:hover{border-color:var(--ac);color:var(--ac);}
-.zoom-lbl{font-size:12px;font-weight:700;color:var(--tx2);min-width:40px;text-align:center;}
+.zoom-lbl{font-size:12px;font-weight:700;color:#fff;min-width:40px;text-align:center;}
 .zoom-reset{background:none;border:none;font-size:12px;color:var(--ac);font-weight:700;cursor:pointer;text-decoration:underline;}
 .chat-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;background:#25d366;color:#fff;border-radius:999px;font-size:11px;font-weight:800;line-height:1;}
 .pct-row{display:flex;align-items:center;gap:7px;}
@@ -399,10 +399,10 @@ header{background:#fff;border-bottom:2px solid var(--bd);padding:0 16px;display:
 .chat-ts{font-size:11px;color:var(--tx3);margin-top:3px;font-weight:600;}
 .chat-msg.mine .chat-ts{text-align:right;}
 .chat-inp-row{display:flex;gap:8px;padding:11px 14px;border-top:1px solid var(--sf3);background:var(--sf2);}
-.chat-inp{flex:1;background:#fff;border:1px solid var(--bd);border-radius:9px;padding:10px 14px;color:var(--tx);font-family:'Barlow',sans-serif;font-size:13px;outline:none;font-weight:500;}
+.chat-inp{flex:1;min-width:0;background:#fff;border:1px solid var(--bd);border-radius:9px;padding:10px 14px;color:var(--tx);font-family:'Barlow',sans-serif;font-size:13px;outline:none;font-weight:500;}
 .chat-inp:focus{border-color:var(--ac);}
 .chat-inp::placeholder{color:var(--tx3);}
-.chat-send{background:var(--ac);border:none;border-radius:9px;padding:10px 18px;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
+.chat-send{flex-shrink:0;background:var(--ac);border:none;border-radius:9px;padding:10px 18px;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
 .chat-send:hover{background:#155c2e;}
 .chat-send:disabled{opacity:.4;cursor:not-allowed;}
 .chat-msg-foot{display:flex;align-items:center;gap:10px;margin-top:3px;}

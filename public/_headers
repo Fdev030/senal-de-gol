@@ -1,7 +1,11 @@
 # Caché: el navegador guarda los archivos pero pregunta siempre si cambiaron (no-cache = revalidar). Si no cambiaron,
 # Netlify contesta "304 sin cambios" sin volver a mandarlos: ahorra cupo y las actualizaciones llegan igual al toque.
+# Seguridad (D-063): que nadie pueda mostrar la página adentro de la suya para hacer tocar botones sin querer.
 /*
   Cache-Control: no-cache
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
 # Los íconos casi no cambian: se guardan una semana sin preguntar.
 /iconos/*
   Cache-Control: public, max-age=604800

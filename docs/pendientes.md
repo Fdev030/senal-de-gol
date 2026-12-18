@@ -31,6 +31,10 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **D-061:** `sql/59` (con copia previa) y la página, en producción (2026-12-17).
 - [x] **Funciones `avisos-push`, `cuentas` y `tabla-publica`:** subidas por Franco el 2026-12-17.
 - [ ] **Subir de nuevo la función `tabla-publica`** (Franco; D-062). `sql/60` y la página ya están en producción.
+- [ ] **D-063 en producción:** copia, `sql/61`, página, `sql/62` y después subir `cuentas` (Franco).
+- [ ] **Captcha en el registro** (decidir): hoy un programa puede crear cuentas en masa, y aparecen en las tablas.
+- [ ] **Partidos viejos sin resultado (Admin VIP):** Clausura F4 Unión–Central Córdoba, F11 Banfield–Rosario Central y
+      Sarmiento–River, F17 Boca–Ind. Rivadavia; Mundial F2 Colombia–Rep. del Congo. Tienen pronósticos que no sumaron.
 - [ ] **Más de 1000 registrados:** las tablas se cortarían en 1000 filas. Paginarlas antes de llegar.
 - [ ] **Probar en un celular real** un aviso y la elección por torneo, y abrir una 🌐 tabla pública (D-061).
 - [ ] **Reglamento nuevo (Franco):** pegar `docs/reglamento.md` en la página, Reglamento → ✏ Editar.

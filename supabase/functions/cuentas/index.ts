@@ -40,6 +40,11 @@ Deno.serve(async (request) => {
   const supabase = createClient(url, key);
   const authAdmin = supabase.auth.admin;
   const createAuth = async (id: string, password: string) => authAdmin.createUser({ id, email: internalEmail(id), password, email_confirm: true });
+  // Cliente aparte para verificar una contraseña: así el cliente de servicio no cambia de sesión.
+  const claveCorrecta = async (email: string, password: string) => {
+    const verif = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    return !(await verif.auth.signInWithPassword({ email, password })).error;
+  };
   try {
     if (b.accion === "login") {
       const usuario = typeof b.usuario === "string" ? b.usuario.trim() : "";
@@ -59,7 +64,12 @@ Deno.serve(async (request) => {
       // El mail de acceso es el interno, salvo en cuentas creadas con Google que después se pusieron contraseña (D-045).
       const provs = (existing.data?.user?.app_metadata?.providers as string[] | undefined) || ["email"];
       if (existing.data?.user && !provs.includes("email")) return err("Esta cuenta entra con Google: tocá «Continuar con Google».");
-      if (existing.data?.user) return json({ email_interno: existing.data.user.email || internalEmail(row.id) });
+      if (existing.data?.user) {
+        const acceso = existing.data.user.email || internalEmail(row.id);
+        // Ese mail es el real de la persona: solo se devuelve si la contraseña es correcta (D-063). El interno no dice nada.
+        if (acceso !== internalEmail(row.id) && !(await claveCorrecta(acceso, password))) return err("Usuario o contraseña incorrectos.");
+        return json({ email_interno: acceso });
+      }
       // Contraseña del sistema viejo: está en `claves_viejas`, que solo se lee con service role.
       const vieja = (await supabase.from("claves_viejas").select("password_hash").eq("usuario_id", row.id).maybeSingle()).data;
       if (!vieja?.password_hash) return err("Esta cuenta no tiene contraseña. Usá «¿Olvidaste tu contraseña?» o pedile ayuda al administrador.");
@@ -78,7 +88,8 @@ Deno.serve(async (request) => {
       const nombre = typeof b.nombre === "string" ? b.nombre.trim() : "", real = typeof b.nombre_real === "string" ? b.nombre_real.trim() : "", email = typeof b.email === "string" ? b.email.trim().toLowerCase() : "", password = typeof b.password === "string" ? b.password : "";
       if (nombre.length < 2) return err("El usuario debe tener al menos 2 caracteres.");
       if (real.split(/\s+/).filter(Boolean).length < 2) return err("Ingresá tu nombre Y apellido real (ej: Juan García).");
-      if (!email.includes("@")) return err("Ingresá un email válido.");
+      if (nombre.length > 40 || real.length > 60) return err("El usuario puede tener hasta 40 caracteres y el nombre real hasta 60.");
+      if (email.length > 254 || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(email)) return err("Ingresá un email válido.");
       if (password.length < 6) return err("La contraseña debe tener al menos 6 caracteres.");
       const n = norm(nombre);
       // Repetido aunque cambien mayúsculas, tildes o espacios (D-042, sql/48).
@@ -87,6 +98,7 @@ Deno.serve(async (request) => {
       const { data: duplicateEmail } = await supabase.from("usuarios").select("id").eq("email", email).maybeSingle(); if (duplicateEmail) return err("Ese email ya está registrado.");
       const { data: row, error } = await supabase.from("usuarios").insert({ nombre: n, nombre_real: real, email }).select("id").single();
       if (error?.code === "23505" && /nombre/.test(error.message)) return err("Ese nombre de usuario ya existe (o uno casi igual). Elegí otro.");
+      if (error?.code === "P0001") return err(error.message); // nombre reservado o con letras raras (sql/61)
       if (error || !row) throw error;
       const created = await createAuth(row.id, password);
       if (created.error) { await supabase.from("usuarios").delete().eq("id", row.id); throw created.error; }
@@ -98,6 +110,9 @@ Deno.serve(async (request) => {
       if (!row) return err("No hay ninguna cuenta con ese email.", 404);
       const dueño = (await authAdmin.getUserById(row.id)).data?.user;
       if (dueño && !((dueño.app_metadata?.providers as string[] | undefined) || ["email"]).includes("email")) return err("Esa cuenta no tiene contraseña: entra con Google («Continuar con Google»).");
+      // Hasta 3 mails por hora por cuenta: que nadie le llene la casilla a otro ni gaste el cupo de mails (D-063).
+      const { count } = await supabase.from("recuperaciones").select("id", { count: "exact", head: true }).eq("usuario_id", row.id).gt("expira", new Date().toISOString());
+      if ((count || 0) >= 3) return err("Ya te mandamos varios mails en la última hora. Buscalo también en correo no deseado o probá más tarde.", 429);
       const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) => x.toString(16).padStart(2, "0")).join("");
       const { error } = await supabase.from("recuperaciones").insert({ usuario_id: row.id, token_hash: await sha256(token), expira: new Date(Date.now() + 3600000).toISOString() }); if (error) throw error;
       const serviceId = Deno.env.get("EMAILJS_SERVICE_ID"), templateId = Deno.env.get("EMAILJS_TEMPLATE_RECUPERO"), publicKey = Deno.env.get("EMAILJS_PUBLIC_KEY"), privateKey = Deno.env.get("EMAILJS_PRIVATE_KEY");
@@ -134,10 +149,7 @@ Deno.serve(async (request) => {
       // Cuentas solo con Google (D-045): no tienen contraseña; alcanza con la sesión (y el BORRAR de la página).
       const conClave = ((who.user.app_metadata?.providers as string[] | undefined) || ["email"]).includes("email");
       if (conClave) {
-        // Cliente aparte para verificar la contraseña: así el cliente de servicio no cambia de sesión.
-        const verif = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-        const { error: claveMal } = await verif.auth.signInWithPassword({ email: who.user.email || internalEmail(id), password });
-        if (claveMal) return err("La contraseña no es correcta.", 403);
+        if (!(await claveCorrecta(who.user.email || internalEmail(id), password))) return err("La contraseña no es correcta.", 403);
       }
 
       // Grupos que creó: si quedan miembros, el más antiguo pasa a ser admin; si no queda nadie, se borra el grupo.

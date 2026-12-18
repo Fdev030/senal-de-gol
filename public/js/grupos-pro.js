@@ -35,7 +35,8 @@ export function ConfigPro({grupo,torneos,showT,onGuardado}){
   const [pedidos,setPedidos]=useState(null);
   const [guardando,setGuardando]=useState(false);
   async function cargarPedidos(){
-    const {data}=await db.from('grupo_solicitudes').select('usuario_id,creado_en,usuarios(nombre,nombre_real)').eq('grupo_id',grupo.id).order('creado_en');
+    const {data}=await db.from('grupo_solicitudes').select('usuario_id,creado_en,usuarios(nombre)').eq('grupo_id',grupo.id).order('creado_en');
+    if(data?.length){const {data:r}=await db.rpc('nombres_reales',{p_ids:data.map(p=>p.usuario_id)});data.forEach(p=>{if(p.usuarios)p.usuarios.nombre_real=(r||[]).find(x=>x.id===p.usuario_id)?.nombre_real||'';});}
     setPedidos(data||[]);
   }
   useEffect(()=>{cargarPedidos();},[grupo.id]);
