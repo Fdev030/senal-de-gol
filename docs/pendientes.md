@@ -33,13 +33,13 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Función `tabla-publica`** (D-062): subida por Franco el 2026-12-18.
 - [x] **D-063 en producción** (2026-12-18): copia `2026-12-18_1339`, `sql/61`, página (f9e164b, APP_VERSION 2026121705) y `sql/62`.
 - [x] **Función `cuentas`** (D-063): subida por Franco el 2026-12-18.
-- [ ] **D-064 y D-065 en producción:** copia, `sql/63`, `sql/64`, publicar la página (junto con el paginado) y después
-      subir `avisos-push` (Franco).
+- [x] **D-064 y D-065 en producción** (2026-12-18): copia `2026-12-18_1936`, `sql/63`, `sql/64` y la página (APP_VERSION 2026121803).
+- [ ] **Subir `avisos-push`** (Franco; D-064): para que los avisos usen el nombre de la fecha. Va también el contacto nuevo.
 - [ ] **Captcha en el registro** (decidir): hoy un programa puede crear cuentas en masa, y aparecen en las tablas.
 - [ ] **Partidos viejos sin resultado (Admin VIP):** Clausura F4 Unión–Central Córdoba, F11 Banfield–Rosario Central y
       Sarmiento–River, F17 Boca–Ind. Rivadavia; Mundial F2 Colombia–Rep. del Congo. Tienen pronósticos que no sumaron.
-- [ ] **Más de 1000 registrados:** paginado hecho el 2026-12-18 (`todas()` en `utilidades.js`: tablas, estado de la fecha,
-      perfil, En vivo y listas de usuarios), sin publicar: falta probarlo en localhost. `tabla-publica` sigue sin paginar
+- [x] **Más de 1000 registrados:** paginado en producción desde el 2026-12-18 (`todas()` en `utilidades.js`: tablas, estado de la fecha,
+      perfil, En vivo y listas de usuarios), probado por Franco en localhost. `tabla-publica` sigue sin paginar
       (un grupo con más de 1000 miembros).
 - [ ] **Probar en un celular real** un aviso y la elección por torneo, y abrir una 🌐 tabla pública (D-061).
 - [ ] **Reglamento nuevo (Franco):** pegar `docs/reglamento.md` en la página, Reglamento → ✏ Editar.

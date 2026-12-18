@@ -814,7 +814,7 @@
 
 ### D-064 — Nombre propio de las fechas y quitar el cierre
 - **Fecha:** 2026-12-18
-- **Estado:** `sql/63` en pruebas; página y `avisos-push` sin publicar.
+- **Estado:** En producción desde el 2026-12-18 (`sql/63` y página). Falta subir `avisos-push` (Franco).
 - **Contexto:** Franco quería llamar a una fecha "Playoffs", "Octavos" u otro nombre, y no podía dejar una fecha sin cierre
   (el editor obligaba a poner fecha y hora).
 - **Decisión:** columna `fechas.nombre` (hasta 30 letras, vacía = "Fecha 17"). El Admin VIP la edita en su panel
@@ -824,7 +824,7 @@
 
 ### D-065 — Tabla de posiciones por año
 - **Fecha:** 2026-12-18
-- **Estado:** `sql/64` en pruebas; página sin publicar.
+- **Estado:** En producción desde el 2026-12-18 (`sql/64` y página).
 - **Contexto:** Franco quería que cualquiera pueda ver cómo salió un torneo en un año. Por torneo ya estaba (selector de
   temporada, D-052); faltaba un año para todos los torneos juntos.
 - **Decisión:** con "Todos" aparece "Año": suma los partidos de ese año (por horario; si no tiene, el cierre de la fecha) de
