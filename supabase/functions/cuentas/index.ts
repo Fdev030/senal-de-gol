@@ -30,6 +30,26 @@ function validUrlBase(value: unknown) {
   return SITIO_DEFECTO;
 }
 const err = (message: string, status = 400) => json({ error: message }, status);
+// Captcha del registro (Cloudflare Turnstile, D-066): frena la creación de cuentas en masa. Sin el secreto
+// TURNSTILE_SECRET no se pide (así subir la función antes de configurarlo no rompe el registro).
+async function captchaValido(token: unknown, ip: string | null): Promise<boolean> {
+  const secreto = Deno.env.get("TURNSTILE_SECRET");
+  if (!secreto) return true;
+  if (typeof token !== "string" || !token || token.length > 2048) return false;
+  const datos = new FormData();
+  datos.append("secret", secreto);
+  datos.append("response", token);
+  if (ip) datos.append("remoteip", ip);
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: datos });
+    const v = await r.json() as { success?: boolean; "error-codes"?: string[] };
+    if (!v.success) console.warn("cuentas: captcha rechazado", v["error-codes"]);
+    return v.success === true;
+  } catch (e) {
+    console.error("cuentas: no se pudo verificar el captcha", e);
+    return false;
+  }
+}
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (request.method !== "POST") return err("Método no permitido.", 405);
@@ -91,6 +111,8 @@ Deno.serve(async (request) => {
       if (nombre.length > 40 || real.length > 60) return err("El usuario puede tener hasta 40 caracteres y el nombre real hasta 60.");
       if (email.length > 254 || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(email)) return err("Ingresá un email válido.");
       if (password.length < 6) return err("La contraseña debe tener al menos 6 caracteres.");
+      const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0].trim() || null;
+      if (!(await captchaValido(b.captcha, ip))) return err("No pudimos comprobar que no seas un robot. Volvé a intentarlo.", 403);
       const n = norm(nombre);
       // Repetido aunque cambien mayúsculas, tildes o espacios (D-042, sql/48).
       const { data: libre, error: libreError } = await supabase.rpc("nombre_disponible", { p_nombre: n }); if (libreError) throw libreError;

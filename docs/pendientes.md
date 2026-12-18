@@ -35,9 +35,11 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Función `cuentas`** (D-063): subida por Franco el 2026-12-18.
 - [x] **D-064 y D-065 en producción** (2026-12-18): copia `2026-12-18_1936`, `sql/63`, `sql/64` y la página (APP_VERSION 2026121803).
 - [x] **`avisos-push`** (D-064 y contacto nuevo): subida por Franco el 2026-12-18.
-- [ ] **Captcha en el registro** (decidir): hoy un programa puede crear cuentas en masa, y aparecen en las tablas.
-- [ ] **Partidos viejos sin resultado (Admin VIP):** Clausura F4 Unión–Central Córdoba, F11 Banfield–Rosario Central y
-      Sarmiento–River, F17 Boca–Ind. Rivadavia; Mundial F2 Colombia–Rep. del Congo. Tienen pronósticos que no sumaron.
+- [ ] **Captcha en el registro (D-066):** programado el 2026-12-18. Falta (Franco): crear el widget de Turnstile y el secreto
+      `TURNSTILE_SECRET` en `cuentas` (pasos en D-066).
+- [ ] **Resultados pendientes (Admin VIP, desde 🗄 Temporadas archivadas, D-067):** Clausura 2026 F4 Unión 1-2 Central Córdoba,
+      F11 Banfield 1-1 Rosario Central y Sarmiento 1-1 River, F17 Boca 2-0 Ind. Rivadavia, F20 Rosario Central 0-0 River
+      (final, River por penales); Mundial F2 Colombia 1-0 RD Congo.
 - [x] **Más de 1000 registrados:** paginado en producción desde el 2026-12-18 (`todas()` en `utilidades.js`: tablas, estado de la fecha,
       perfil, En vivo y listas de usuarios), probado por Franco en localhost. `tabla-publica` sigue sin paginar
       (un grupo con más de 1000 miembros).

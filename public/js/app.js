@@ -8,6 +8,8 @@ import {EnVivo} from './envivo.js';
 import {Numeros,registrarVisita} from './numeros.js';
 import {SponsorBanda,SponsorsPanel,SponsorGrupo} from './sponsors.js';
 import {FixtureImagen} from './fixture-imagen.js';
+import {Captcha} from './captcha.js';
+import {TURNSTILE_KEY} from './credenciales.js';
 import {esPro,COLUMNAS_PRO,LogoGrupo,MarcaGrupo,ConfigPro,PlanVip,exportarPlanilla,textoResumen} from './grupos-pro.js';
 import {esPremium,cargarAjustes,esperarPago,Insignia,aplicarTema,PremiumPage,PagosVip,ComprarPro,mensajeTope} from './premium.js';
 
@@ -127,6 +129,7 @@ export function App(){
   const [aNReal,setANReal]=useState('');
   const [aEmail,setAEmail]=useState('');
   const [aPass,setAPass]=useState('');
+  const [captchaTok,setCaptchaTok]=useState(''),[captchaN,setCaptchaN]=useState(0); // D-066
   const [aPass2,setAPass2]=useState('');
   const [aLoad,setALoad]=useState(false);
   const [aErr,setAErr]=useState('');
@@ -660,7 +663,8 @@ export function App(){
 
   async function doRegister(){
     const nombre=aUser.trim();if(!nombre||nombre.length<2){setAErr('El usuario debe tener al menos 2 caracteres.');return;}if(!aNReal.trim()||aNReal.trim().split(' ').filter(Boolean).length<2){setAErr('Ingresá tu nombre Y apellido real (ej: Juan García).');return;}if(!aEmail.trim()||!aEmail.includes('@')){setAErr('Ingresá un email válido.');return;}if(aPass.length<6){setAErr('La contraseña debe tener al menos 6 caracteres.');return;}if(aPass!==aPass2){setAErr('Las contraseñas no coinciden.');return;}
-    setALoad(true);setAErr('');try{const data=await invokeCuenta({accion:'registro',nombre,nombre_real:aNReal.trim(),email:aEmail.trim().toLowerCase(),password:aPass});await cargarPerfilAuth(data.email_interno,aPass);await rellenarRandoms();setALoad(false);}catch(e){setAErr(e.message);setALoad(false);}
+    if(TURNSTILE_KEY&&!captchaTok){setAErr('Esperá un segundo a que se complete la verificación de abajo.');return;}
+    setALoad(true);setAErr('');try{const data=await invokeCuenta({accion:'registro',nombre,nombre_real:aNReal.trim(),email:aEmail.trim().toLowerCase(),password:aPass,captcha:captchaTok});await cargarPerfilAuth(data.email_interno,aPass);await rellenarRandoms();setALoad(false);}catch(e){setAErr(e.message);setALoad(false);setCaptchaTok('');setCaptchaN(n=>n+1);}
   }
   async function doVipLogin(){
     if(!vUser.trim()){setVipErr('Ingresá el usuario.');return;}if(!vPass){setVipErr('Ingresá la contraseña.');return;}setVipErr('');
@@ -1524,6 +1528,7 @@ export function App(){
         h('label',{className:'flbl'},'Repetir Contraseña'),
         h('input',{className:'fi',type:'password',value:aPass2,placeholder:'••••••••',autoComplete:'new-password',onChange:e=>{setAPass2(e.target.value);setAErr('');},onKeyDown:e=>e.key==='Enter'&&doRegister()})
       ),
+      authMode!=='login'&&TURNSTILE_KEY&&h(Captcha,{key:'cap'+captchaN,onToken:setCaptchaTok}),
       h('button',{className:'bp',onClick:authMode==='login'?doLogin:doRegister,disabled:aLoad},
         aLoad?h('span',null,h('span',{className:'spin'}),'Cargando...')
           :authMode==='login'?'INICIAR SESIÓN':'REGISTRARSE'),
@@ -2032,19 +2037,27 @@ export function App(){
           h('div',{className:'stitle',style:{color:'#d9aefb'}},'👑 PANEL ADMIN VIP'),
           h('div',{className:'ssub',style:curT?{display:'flex',alignItems:'center',gap:6}:{}},curT?h(React.Fragment,null,h(TorneoIcon,{icono:curT.icono,size:16}),curT.nombre):'← Seleccioná un torneo del menú lateral'),
           !curT&&h('div',{style:{background:'#f6edfc',border:'1px solid rgba(106,26,154,.3)',borderRadius:10,padding:'18px',textAlign:'center',color:'var(--vip)',fontWeight:700,fontSize:14,marginTop:12}},'👈 Elegí un torneo del menú lateral para comenzar a administrar'),
+          curT?.archivo_de&&h('div',{style:{background:'#fff7e6',border:'1px solid #f5c26b',borderRadius:10,padding:'10px 14px',marginBottom:12,fontSize:12,lineHeight:1.5,display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}},
+            h('span',{style:{flex:1,minWidth:200}},h('strong',null,'🗄 Estás editando una temporada archivada. '),'Podés cargar o corregir resultados: la tabla de esa temporada se actualiza, pero el podio que se guardó al renovar no cambia.'),
+            h('button',{className:'bedl',onClick:()=>{const v=torneos.find(t=>t.id===curT.archivo_de);if(v){setCurT(v);setCurF(1);}}},'← Volver a la temporada actual')),
           curT&&FechaTabs(),
           curT&&h('div',{className:'ab',style:{marginBottom:14}},
             h('button',{className:'bvip',onClick:()=>{setAddFCount(1);setShowAddF(true);}},'+ Agregar Fechas'),
             h('button',{className:'bdanger',onClick:deleteFecha},`✕ Eliminar ${etiquetaF(curT,curF,true)}`)
           ),
-          curT&&h('div',{className:'vsec'},
+          curT&&!curT.archivo_de&&h('div',{className:'vsec'},
             h('h4',null,'👁 Visibilidad para Usuarios'),
             h('div',{style:{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}},
               h('span',{style:{fontSize:12,color:'var(--tx2)',fontWeight:600}},curT.visible!==false?'✅ Visible para todos los usuarios':'🚫 Oculto para los usuarios (vos igual lo seguís viendo)'),
               h('button',{className:'bedl',onClick:async()=>{const nuevoValor=!(curT.visible!==false);const {error}=await db.from('torneos').update({visible:nuevoValor}).eq('id',curT.id);if(error){showT('❌ '+error.message,'error');return;}setTorneos(prev=>prev.map(t=>t.id===curT.id?{...t,visible:nuevoValor}:t));setCurT(prev=>({...prev,visible:nuevoValor}));showT(nuevoValor?'✓ Torneo visible para todos':'✓ Torneo oculto para los usuarios','success');}},curT.visible!==false?'Ocultar':'Mostrar')
             )
           ),
-          curT&&h('div',{className:'vsec'},
+          curT&&!curT.archivo_de&&archivosDe(curT.clave).length>0&&h('div',{className:'vsec'},
+            h('h4',null,'🗄 Temporadas archivadas'),
+            h('div',{style:{fontSize:12,color:'var(--tx2)',marginBottom:8}},'Para cargar o corregir resultados de una temporada que ya renovaste.'),
+            h('div',{style:{display:'flex',gap:8,flexWrap:'wrap'}},archivosDe(curT.clave).map(a=>h('button',{key:a.id,className:'bedl',onClick:()=>{setCurT(a);setCurF(1);}},`✏ ${a.temporada||a.nombre}`)))
+          ),
+          curT&&!curT.archivo_de&&h('div',{className:'vsec'},
             h('h4',null,'🔄 Fin de temporada'),
             h('div',{style:{fontSize:12,color:'var(--tx2)',marginBottom:8,lineHeight:1.5}},'Cuando termina la temporada de este torneo: la tabla vuelve a cero para todos (también en los grupos) y las fechas arrancan de nuevo en la 1. Lo jugado queda guardado y se puede ver en Estadísticas → Temporada.'),
             h('button',{className:'bedl',onClick:abrirRenovar},`Renovar temporada de ${curT.nombre}`)
