@@ -114,6 +114,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       Ruidos al final de algunas frases (gruñidos, "un perro"): los inventa Chatterbox después de la última palabra.
       `servidor-voces.py` ahora los recorta (`cola_voz.py`); se limpiaron 15 de los 50 audios guardados (copia en
       `senal-de-gol-voces/cache-antes-de-recortar-2026-12-18`). Video sin ruidos: `~/Descargas/senal-de-gol-hoy-cerraba-sin-ruidos.mp4`.
+      **Retención (2026-12-18):** `Gancho:` en el guion (texto grande al empezar), palabra que se dice resaltada en el globo,
+      sonidos generados en la página (mensaje, tecleo, aviso, whoosh) y chats sin voces. La música se pone en Instagram/TikTok
+      al publicar (licenciada, a 15–20 %). Falta (Franco): volver a grabar "¿Hoy cerraba?" con un `Gancho:` y grabar la previa.
 - [ ] **Pelota nueva de la Liga:** cuando AFA y Adidas presenten la que reemplace a la Argentum "Gambeta" (las últimas
       salieron a mitad de año), hacer la versión sin marcas como en D-054.
 

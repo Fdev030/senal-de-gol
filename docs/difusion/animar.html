@@ -61,6 +61,11 @@ table.voces button{padding:4px 8px;font-size:12px}
 .globo .quien{font:700 20px "Barlow Condensed";text-transform:uppercase;letter-spacing:.04em}
 .globo .dice{font:700 30px/1.22 Barlow;margin-top:2px}
 .globo .dice .no{opacity:.15}
+.globo .dice .ahora{color:#1f9d55}
+.gancho{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 34px;background:rgba(0,0,0,.55);z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
+.gancho.ver{opacity:1}
+.gancho div{font:800 60px/1.05 "Barlow Condensed";color:#fff;text-align:center;text-shadow:0 4px 0 rgba(0,0,0,.45);transform:scale(.6);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.gancho.ver div{transform:none}
 .globo:after{content:"";position:absolute;bottom:-18px;left:var(--cola,50%);border:12px solid transparent;border-top:12px solid #fff;transform:translateX(-50%)}
 .narra{position:absolute;left:30px;right:30px;top:36%;text-align:center;font:700 42px/1.12 "Barlow Condensed";color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .3s;z-index:6}
 .narra.ver{opacity:1}
@@ -217,7 +222,8 @@ table.voces button{padding:4px 8px;font-size:12px}
         <li><code>Cacho (festeja): texto</code> habla con un gesto. Sin texto, solo hace el gesto: <code>Nico (duerme):</code> (se queda así hasta que vuelve a hablar). <code>Todos (festeja):</code> lo hacen todos.</li>
         <li>Gestos: festeja, grita, enojado, triste, sorpresa, risa, niega, asiente, piensa, señala, saluda, celular, baila, duerme.</li>
         <li><code>Pantalla: tabla Marta</code> aparece el celular con la página. Pantallas: <code>tabla Nombre</code> (sube a la punta), <code>pronostico Atlético Fernet 2-1 Sportivo Mate</code>, <code>puntos Nombre</code> (el que la clavó), <code>grupo Nombre del grupo</code>, <code>aviso texto</code>, <code>fixture</code>. <code>Pantalla: no</code> la saca.</li>
-        <li><code>Aviso: texto</code> notificación arriba. <code>Narrador: texto</code> cartel grande. <code>Título: texto</code> arriba (en el chat, el nombre del grupo). <code>Pausa: 2</code> espera 2 segundos.</li>
+        <li><code>Aviso: texto</code> notificación arriba. <code>Narrador: texto</code> cartel grande. <code>Título: texto</code> arriba (en el chat, el nombre del grupo). <code>Pausa: 2</code> espera 2 segundos. <code>Gancho: ¿Tenés un Nico en el grupo? 😩</code> texto grande al empezar, para que no pasen de largo.</li>
+        <li>En el <b>chat</b> no hay voces: cada mensaje suena como en el celular y se queda el tiempo de leerlo. Ponele música desde Instagram o TikTok al publicar.</li>
       </ul>
     </details>
     <label>Guiones de ejemplo</label>
@@ -349,6 +355,7 @@ const GESTOS={festeja:'festeja',festejo:'festeja',festejan:'festeja',grita:'grit
 // ═════════════ Guiones de ejemplo ═════════════
 const EJ={
  'Previa del Trofeo de Campeones':{modo:'chat',g:`Título: Los del asado ⚽
+Gancho: Mañana es la final y el grupo ya está que arde 🔥
 Cacho: ¡Mañana hay final! Belgrano y River, siete y media de la tarde
 Osvaldo: El campeón del Apertura contra el campeón del Clausura. En el Kempes, en Córdoba
 Marta: ¿De qué color es cada uno?
@@ -371,6 +378,7 @@ Gonza (risa): Gana que no pone el asado, Marta.
 Osvaldo (triste): Según mis cálculos... el asado lo pongo yo.
 Cacho: Tranquilo, Osvaldo. Yo llevo el carbón y el fernet.`},
  'Nico y el aviso':{modo:'escena',g:`Título: Todos tenemos un Nico
+Gancho: ¿Tenés un Nico en el grupo? 😩
 Nico (duerme):
 Osvaldo: Nicolás. Nicolás. La fecha cierra en una hora.
 Nico (sorpresa): ¿Cómo que cierra? Si recién era lunes.
@@ -441,6 +449,7 @@ function leer(txt){
     if(k==='aviso')out.push({tipo:'aviso',texto:t});
     else if(k==='narrador')out.push({tipo:'narrador',texto:t});
     else if(k==='titulo')out.push({tipo:'titulo',texto:t});
+    else if(k==='gancho')out.push({tipo:'gancho',texto:t});
     else if(k==='pausa')out.push({tipo:'pausa',seg:Math.min(10,parseFloat(t.replace(',','.'))||1)});
     else if(k==='pantalla'){const [tp,...r]=t.split(/\s+/);out.push({tipo:'pantalla',pant:sinTilde(tp||''),arg:r.join(' ')});}
     else if(k==='todos')out.push({tipo:'todos',gesto:gesto||'festeja'});
@@ -478,6 +487,33 @@ function audio(){
   const tono=ctx.createOscillator(),bajito=ctx.createGain();tono.frequency.value=40;bajito.gain.value=0.001;
   tono.connect(bajito).connect(destino);tono.start();
   return ctx;
+}
+// Efectos de sonido (2026-12-18): se arman acá, sin archivos (no hay derechos de autor). Van a los parlantes y a la
+// grabación, pero no al analizador: así las bocas no se mueven con ellos.
+function sfx(tipo){
+  const c=audio(),t=c.currentTime,sal=c.createGain();sal.gain.value=.5;sal.connect(c.destination);sal.connect(destino);
+  const tono=(f1,f2,ini,dur,vol,forma='sine')=>{const o=c.createOscillator(),g=c.createGain();o.type=forma;o.frequency.setValueAtTime(f1,t+ini);
+    if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+ini+dur);g.gain.setValueAtTime(0,t+ini);g.gain.linearRampToValueAtTime(vol,t+ini+.008);
+    g.gain.exponentialRampToValueAtTime(.0001,t+ini+dur);o.connect(g).connect(sal);o.start(t+ini);o.stop(t+ini+dur+.05);};
+  const ruido=(ini,dur,f1,f2,vol,q=1.2)=>{const n=Math.max(1,c.sampleRate*dur|0),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=q;
+    f.frequency.setValueAtTime(f1,t+ini);f.frequency.exponentialRampToValueAtTime(f2,t+ini+dur);const g=c.createGain();g.gain.setValueAtTime(0,t+ini);
+    g.gain.linearRampToValueAtTime(vol,t+ini+dur*.4);g.gain.linearRampToValueAtTime(0,t+ini+dur);s.connect(f).connect(g).connect(sal);s.start(t+ini);};
+  if(tipo==='mensaje'){tono(880,null,0,.09,.35);tono(1320,null,.07,.14,.3);}          // llega un mensaje
+  else if(tipo==='tecla')ruido(0,.03,2500,2500,.12,4);                                // alguien escribe
+  else if(tipo==='ding'){tono(1319,null,0,.7,.3);tono(1760,null,.12,.8,.25);}         // aviso al celular
+  else if(tipo==='whoosh')ruido(0,.45,350,3200,.35);                                  // aparece el celular, cambia la escena
+  else if(tipo==='gancho'){ruido(0,.3,600,4000,.25);tono(330,660,.05,.18,.25,'triangle');}
+  setTimeout(()=>sal.disconnect(),3000);
+}
+// Tiempo para leer un mensaje (el chat no tiene voces).
+const lectura=t=>Math.min(4200,Math.max(1400,700+String(t).split(/\s+/).length*300));
+async function mostrarGancho(pasos){
+  const g=pasos.find(p=>p.tipo==='gancho');if(!g?.texto)return false;
+  esc.insertAdjacentHTML('beforeend',`<div class="gancho" id="gancho"><div>${h(g.texto)}</div></div>`);
+  const el=document.getElementById('gancho');await espera(30);sfx('gancho');el.classList.add('ver');
+  await espera(Math.min(3500,1500+g.texto.length*35));el.classList.remove('ver');await espera(260);el.remove();
+  return true;
 }
 async function conocerServidor(){
   const est=document.getElementById('vozestado');
@@ -732,9 +768,9 @@ function armarEscena(ids,entrada){
 }
 const actor=id=>actores.find(a=>a.id===id);
 function enfocar(a){actores.forEach(x=>{x.el.classList.toggle('calla',!!a&&x!==a);x.el.classList.toggle('foco',x===a);});}
-async function mostrarAviso(texto){
+async function mostrarAviso(texto,conVoz=true){
   document.getElementById('avtx').textContent=texto;const av=document.getElementById('aviso');
-  mirar='arriba';av.classList.add('ver');await espera(350);await hablar(texto,'narrador');await espera(600);av.classList.remove('ver');mirar=null;await espera(350);
+  mirar='arriba';av.classList.add('ver');sfx('ding');await espera(350);if(conVoz)await hablar(texto,'narrador');else await espera(lectura(texto));await espera(600);av.classList.remove('ver');mirar=null;await espera(350);
 }
 function globo(a,texto){
   const g=document.getElementById('globo'),d=document.getElementById('dice'),q=document.getElementById('quien');
@@ -744,13 +780,13 @@ function globo(a,texto){
   requestAnimationFrame(()=>{const r=a.el.getBoundingClientRect(),m=esc.getBoundingClientRect(),k=540/m.width;
     g.style.setProperty('--cola',Math.min(470,Math.max(50,((r.left+r.width/2)-m.left)*k-24))+'px');});
   const spans=[...d.children];
-  return f=>{const hasta=Math.floor(f*pal.length);spans.forEach((s,i)=>{if(i<=hasta)s.classList.remove('no');});};
+  return f=>{const hasta=Math.floor(f*pal.length);spans.forEach((s,i)=>{if(i<=hasta)s.classList.remove('no');s.classList.toggle('ahora',i===hasta);});};
 }
 async function correrEscena(pasos){
   armarEscena(elencoDe(pasos),true);
   const tit=document.getElementById('tit'),gl=document.getElementById('globo'),narra=document.getElementById('narra'),tel=document.getElementById('telEsc');
   const t1=pasos.find(p=>p.tipo==='titulo');if(t1)tit.textContent=t1.texto;
-  await espera(1400);
+  await espera(await mostrarGancho(pasos)?300:1400);
   for(const p of pasos){
     if(cancelar)return;
     if(p.tipo==='titulo'){tit.textContent=p.texto;continue;}
@@ -763,7 +799,8 @@ async function correrEscena(pasos){
       if(['no','cerrar','fuera','chau','sacar'].includes(p.pant)){tel.classList.remove('ver');esc.classList.remove('con-tel');mirar=null;await espera(450);continue;}
       const fn=PANT[tipoPantalla(p.pant)]||PANT.tabla,mu=hablante||actores[0];
       const previo=mu.gesto;mu.gesto={n:'celular',t0:ahora()};
-      gl.classList.remove('ver');esc.classList.add('con-tel');tel.classList.add('ver');mirar='tel';
+      gl.classList.remove('ver');esc.classList.add('con-tel');tel.classList.add('ver');mirar='tel';sfx('whoosh');
+      if(tipoPantalla(p.pant)==='aviso')setTimeout(()=>sfx('ding'),450);
       await fn(tel.querySelector('.scr'),p.arg);
       mu.gesto=previo?.fijo?previo:null;mirar=null;continue;
     }
@@ -792,23 +829,27 @@ async function correrChat(pasos){
   const msgs=document.getElementById('msgs'),escribe=document.getElementById('escribe');
   let hora=21*60+4,ultimoId='tia';const hhmm=()=>{hora++;return `${String(Math.floor(hora/60)%24).padStart(2,'0')}:${String(hora%60).padStart(2,'0')}`;};
   const color=id=>id==='colgado'?'#8fb39a':PJ[id].color;
+  await mostrarGancho(pasos);
   for(const p of pasos){
     if(cancelar)return;
     if(p.tipo==='pausa'){await espera(p.seg*1000);continue;}
-    if(p.tipo==='aviso'){await mostrarAviso(p.texto);continue;}
-    if(p.tipo==='narrador'){msgs.insertAdjacentHTML('beforeend',`<div class="msg sis"><div class="burb">${h(p.texto)}</div></div>`);await hablar(p.texto,'narrador');await espera(400);continue;}
+    if(p.tipo==='aviso'){await mostrarAviso(p.texto,false);continue;}
+    if(p.tipo==='narrador'){msgs.insertAdjacentHTML('beforeend',`<div class="msg sis"><div class="burb">${h(p.texto)}</div></div>`);sfx('mensaje');await espera(lectura(p.texto));continue;}
     if(p.tipo==='pantalla'){
       if(['no','cerrar','fuera','chau','sacar'].includes(p.pant))continue;
       const fn=PANT[tipoPantalla(p.pant)]||PANT.tabla,id=ultimoId;
       msgs.insertAdjacentHTML('beforeend',`<div class="msg"><div class="cara" style="background:${PJ[id].color}">${cara(id)}</div><div class="burb"><b style="color:${color(id)}">${PJ[id].nombre}</b><div class="mini"><div class="tel"><div class="scr"></div></div></div><small>${hhmm()}</small></div></div>`);
+      sfx('mensaje');if(tipoPantalla(p.pant)==='aviso')setTimeout(()=>sfx('ding'),450);
       await fn(msgs.lastElementChild.querySelector('.scr'),p.arg);continue;
     }
     if(p.tipo!=='dice'||!p.texto)continue;
     ultimoId=p.id;
     escribe.textContent=`${PJ[p.id].nombre} está escribiendo…`;
-    await espera(Math.min(1600,500+p.texto.length*20));escribe.textContent='';
+    const hasta=performance.now()+Math.min(1600,500+p.texto.length*20);
+    while(performance.now()<hasta&&!cancelar){sfx('tecla');await espera(70+Math.random()*90);}
+    escribe.textContent='';
     msgs.insertAdjacentHTML('beforeend',`<div class="msg"><div class="cara" style="background:${PJ[p.id].color}">${cara(p.id)}</div><div class="burb"><b style="color:${color(p.id)}">${PJ[p.id].nombre}</b>${h(p.texto)}<small>${hhmm()}</small></div></div>`);
-    await hablar(p.texto,p.id);await espera(300);
+    sfx('mensaje');await espera(lectura(p.texto));
   }
 }
 
@@ -816,6 +857,7 @@ async function correrChat(pasos){
 function estado(t){document.getElementById('estado').textContent=t;}
 function botones(){document.getElementById('play').disabled=corriendo;document.getElementById('rec').disabled=corriendo;document.getElementById('stop').disabled=!corriendo;}
 function aDecir(pasos){
+  if(modo==='chat')return [];  // el chat no tiene voces (2026-12-18)
   const l=[];for(const p of pasos){
     if(p.tipo==='dice'&&p.texto)l.push({texto:p.texto,q:p.id});
     else if((p.tipo==='aviso'||p.tipo==='narrador')&&p.texto)l.push({texto:p.texto,q:'narrador'});}
@@ -834,7 +876,8 @@ async function preparar(){
 async function actuar(pasos){
   if(modo==='escena')await correrEscena(pasos);else await correrChat(pasos);
   if(!cancelar&&document.getElementById('concierre').checked){
-    document.getElementById('cierre').classList.add('ver');await hablar('Señal de Gol. El prode de tu grupo.','narrador');await espera(1500);}
+    document.getElementById('cierre').classList.add('ver');sfx(modo==='chat'?'ding':'whoosh');
+    if(modo==='chat')await espera(2800);else{await hablar('Señal de Gol. El prode de tu grupo.','narrador');await espera(1500);}}
 }
 async function reproducir(){
   if(corriendo)return;corriendo=true;cancelar=false;botones();
@@ -858,7 +901,7 @@ async function grabar(){
     const rec=new MediaRecorder(flujo,{mimeType:tipo,videoBitsPerSecond:8e6}),partes=[];
     rec.ondataavailable=e=>e.data.size&&partes.push(e.data);
     const listo=new Promise(r=>rec.onstop=r);
-    estado(piper?'⏺ Grabando con las voces…':'⏺ Grabando sin sonido (la voz del navegador no se graba; prendé el servidor de voces).');
+    estado(modo==='chat'?'⏺ Grabando el chat con sus sonidos…':piper?'⏺ Grabando con las voces…':'⏺ Grabando sin voces (la del navegador no se graba; prendé el servidor de voces).');
     rec.start();await espera(500);
     await actuar(pasos);
     await espera(400);rec.stop();pantalla.getTracks().forEach(t=>t.stop());await listo;
