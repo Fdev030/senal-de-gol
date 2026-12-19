@@ -72,6 +72,20 @@ def chatterbox():
     return _modelo
 
 
+def sin_cola(w, sr):
+    """Saca el ruido que Chatterbox a veces inventa después de la última palabra (gruñidos, "un perro de fondo"),
+    con un fundido de 20 ms para que no quede un chasquido (reel "¿Hoy cerraba?", 2026-12-18)."""
+    from cola_voz import fin_de_voz
+    k = fin_de_voz(w[0].numpy(), sr)
+    if k >= w.shape[1]:
+        return w
+    w = w[:, :k].clone()
+    n = min(int(0.02 * sr), k)
+    import torch
+    w[:, k - n:] *= torch.linspace(1, 0, n)
+    return w
+
+
 def ajustar(crudo, tmp, vel, tono):
     """Velocidad y tono con ffmpeg (rubberband): solo si cambian."""
     filtros = []
@@ -101,6 +115,7 @@ def generar(texto, voz, vel, tono, exag):
                 m = chatterbox()
                 w = m.generate(texto, language_id='es', audio_prompt_path=str(REFS / f'{voz[3:]}.wav'),
                                exaggeration=exag, cfg_weight=0.3 if exag > 0.6 else 0.5)
+                w = sin_cola(w, m.sr)
                 torchaudio.save(str(crudo), w, m.sr)
             crudo = ajustar(crudo, tmp, vel, tono)
         else:

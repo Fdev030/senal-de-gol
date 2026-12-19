@@ -111,6 +111,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       silencios largos Chrome dejó de mandar sonido) y el MP4 pegaba el audio de corrido, hasta ~5 s adelantado. Arreglado:
       `~/Descargas/senal-de-gol-hoy-cerraba-sincronizado.mp4`; `animar.html` graba con un tono inaudible para que no haya
       huecos y `scripts/webm-a-mp4.sh` convierte respetando los tiempos.
+      Ruidos al final de algunas frases (gruñidos, "un perro"): los inventa Chatterbox después de la última palabra.
+      `servidor-voces.py` ahora los recorta (`cola_voz.py`); se limpiaron 15 de los 50 audios guardados (copia en
+      `senal-de-gol-voces/cache-antes-de-recortar-2026-12-18`). Video sin ruidos: `~/Descargas/senal-de-gol-hoy-cerraba-sin-ruidos.mp4`.
 - [ ] **Pelota nueva de la Liga:** cuando AFA y Adidas presenten la que reemplace a la Argentum "Gambeta" (las últimas
       salieron a mitad de año), hacer la versión sin marcas como en D-054.
 
