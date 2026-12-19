@@ -472,11 +472,7 @@ const nombreVoz=v=>v.startsWith('cb:')?'🎭 '+v.slice(3):v;
 function audio(){
   if(ctx)return ctx;
   ctx=new AudioContext();analizador=ctx.createAnalyser();analizador.fftSize=1024;
-  destino=ctx.createMediaStreamDestination();
-  // Limitador: algunas voces pasaban del máximo (pico 1,33) y en el video sonaban rasposas (2026-12-18).
-  const limite=ctx.createDynamicsCompressor();limite.threshold.value=-3;limite.knee.value=0;limite.ratio.value=20;
-  limite.attack.value=0.002;limite.release.value=0.1;
-  analizador.connect(limite);limite.connect(ctx.destination);limite.connect(destino);
+  destino=ctx.createMediaStreamDestination();analizador.connect(ctx.destination);analizador.connect(destino);
   // Un tono grave a -60 dB, solo hacia la grabación: sin él, en los silencios largos Chrome deja de mandar audio, el
   // .webm queda con huecos y al pasarlo a MP4 la voz se adelanta a la imagen (reel "¿Hoy cerraba?", 2026-12-18).
   const tono=ctx.createOscillator(),bajito=ctx.createGain();tono.frequency.value=40;bajito.gain.value=0.001;
