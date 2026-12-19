@@ -43,7 +43,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       perfil, En vivo y listas de usuarios), probado por Franco en localhost. `tabla-publica` sigue sin paginar
       (un grupo con más de 1000 miembros).
 - [ ] **Probar en un celular real** un aviso y la elección por torneo, y abrir una 🌐 tabla pública (D-061).
-- [ ] **Reglamento nuevo (Franco):** pegar `docs/reglamento.md` en la página, Reglamento → ✏ Editar.
+- [x] **Reglamento nuevo:** pegado por Franco el 2026-12-18 (con la tabla por año).
 - [x] **Premier fechas 1 y 2:** borrados los 40 partidos repetidos o de la otra fecha, sin pronósticos (2026-12-17).
 - [x] **Cierres de Premier** (2026-12-18): fechas 16 a 38, con el horario del primer partido (la regla de los otros torneos).
 - [ ] **Premier, horarios por confirmar:** la liga confirma los horarios por TV unas semanas antes. Si el Admin VIP cambia
@@ -164,7 +164,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 ### 3b. Ingresos (D-031, plan completo en `docs/plan-ingresos.md`)
 - [ ] **Fase 0 — Base:** números de uso en el panel del VIP y términos y condiciones hechos el 2026-12-06 (D-032; en
       producción desde el mismo día). Límites gratis medidos (`docs/limites-gratis.md`). Falta: consulta de monotributo (Franco).
-- [ ] **Antes del lanzamiento, por los límites gratis** (`docs/limites-gratis.md`): chat sin mail ni WhatsApp por mensaje
+- [x] **Antes del lanzamiento, por los límites gratis** (resuelto: chat sin mail ni WhatsApp y página en Cloudflare Pages desde el 2026-12-16) (`docs/limites-gratis.md`): chat sin mail ni WhatsApp por mensaje
       (hecho el 2026-12-12, D-051: el papá eligió solo los avisos al celular) y menos pedidos a Netlify
       (o pasar a Cloudflare Pages, **junto con el dominio**). Hechos el 2026-12-06 (D-033): pausar consultas con la app
       oculta y no bajar todos los usuarios.
