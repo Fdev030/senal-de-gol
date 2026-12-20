@@ -51,6 +51,17 @@ h1 em{font-style:normal;color:var(--oro)}
 .dest .circ{position:absolute;left:50%;top:50%;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;background:var(--bg2);border:18px solid var(--oro);display:grid;place-items:center;overflow:hidden}
 .dest .ico{font-size:330px;line-height:1}
 .dest .circ svg{height:620px;width:auto;margin-top:120px;overflow:visible}
+/* carrusel de puntos (c1-c5) */
+.ej{margin-top:40px;width:820px;color:var(--tinta)}
+.ej .r{display:flex;align-items:center;justify-content:space-between;font:700 34px Barlow;padding:16px 0;border-bottom:3px solid #e7e1cf}
+.ej .r:last-child{border:0}
+.ej .eq{width:260px}.ej .eq.d{text-align:right}
+.ej .lbl{font:700 28px Barlow;color:#5b625a;text-transform:uppercase;letter-spacing:1px}
+.pts-big{display:inline-grid;place-items:center;min-width:150px;height:150px;padding:0 26px;border-radius:30px;font:700 120px 'Barlow Condensed';color:var(--tinta);margin-bottom:26px;box-shadow:0 8px 0 rgba(0,0,0,.3)}
+.sello{display:inline-block;font:700 40px 'Barlow Condensed';padding:8px 22px;border-radius:14px;color:var(--tinta)}
+.tel{position:absolute;left:50%;transform:translateX(-50%);width:640px;border:16px solid #111;border-radius:56px;overflow:hidden;background:#fff;box-shadow:0 18px 0 rgba(0,0,0,.35)}
+.tel img{display:block;width:100%}
+.paso{display:inline-grid;place-items:center;width:96px;height:96px;border-radius:50%;background:var(--oro);color:var(--tinta);font:700 64px 'Barlow Condensed';margin-right:22px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -169,6 +180,53 @@ PL.b6=`${marca}<div class="txt" style="text-align:center;top:360px"><h1>¿Quién
   <div class="cancha"></div><div class="pjs">${P.map(([id],i)=>`<div style="text-align:center">${fig(id,300)}<div style="font:700 56px 'Barlow Condensed';margin-top:-6px">${i+1}</div></div>`).join('')}</div>`;
 const D2=[['d1','📐'],['d2','👥'],['d3',null],['d4','🔔']];
 D2.forEach(([k,ico])=>{PL[k]=`<div class="circ">${ico?`<div class="ico">${ico}</div>`:fig('tia',620,'0 20 200 280')}</div>`;});
+
+const EJ=(lineas,pts,col)=>`<div class="tarjeta ej">${lineas.map(([l,a,b])=>`<div class="r"><span class="lbl" style="width:190px">${l}</span><span class="eq">Atl. Fernet</span><div class="gol"><span>${a}</span><span>${b}</span></div><span class="eq d">Sp. Mate</span></div>`).join('')}
+  <div class="r" style="justify-content:center;padding-top:22px"><span class="sello" style="background:${col}">${pts}</span></div></div>`;
+PL.c1=`${marca}<div class="num">1/5</div>
+  <div class="txt"><h1>Los puntos,<br><em>fáciles</em></h1><p>Te lo explica El Profe, con su planilla. Son tres reglas y una aclaración.</p>
+  <div class="tarjeta" style="margin-top:44px;width:640px">
+   <div class="fila"><span style="font-size:44px">🔵</span>Ganador o empate<span class="pts">1</span></div>
+   <div class="fila"><span style="font-size:44px">🟢</span>Exacto<span class="pts">2</span></div>
+   <div class="fila"><span style="font-size:44px">🟡</span>Exacto, 4 goles o más<span class="pts">4</span></div></div></div>
+  <div class="cancha"></div><div class="pjs" style="justify-content:flex-end;padding-right:50px">${fig('profe',600)}</div>`;
+PL.c2=`${marca}<div class="num">2/5</div>
+  <div class="txt"><div class="pts-big" style="background:#7fb3ff">1</div><h1>Acertás quién<br><em>gana</em> (o el empate)</h1>
+  <p>No le pegaste al resultado, pero sí al ganador.</p>
+  ${EJ([['Terminó',2,1],['Pusiste',1,0]],'1 PUNTO','#cfe2ff')}</div>
+  <div class="cancha" style="height:170px"></div>`;
+PL.c3=`${marca}<div class="num">3/5</div>
+  <div class="txt"><div class="pts-big" style="background:#7ed49a">2</div><h1>El resultado <em>exacto</em></h1>
+  <p>En un partido de hasta 3 goles: <span style="white-space:nowrap">0-0, 1-0, 1-1,</span> <span style="white-space:nowrap">2-1 o 3-0.</span></p>
+  ${EJ([['Terminó',2,1],['Pusiste',2,1]],'2 PUNTOS','#c9efd5')}</div>
+  <div class="cancha" style="height:170px"></div>`;
+PL.c4=`${marca}<div class="num">4/5</div>
+  <div class="txt"><div class="pts-big" style="background:#ffd44d">4</div><h1>Exacto, con<br><em>4 goles o más</em></h1>
+  <p>Cuanto más goles, más difícil clavarla. Por eso vale el doble.</p>
+  ${EJ([['Terminó',3,1],['Pusiste',3,1]],'4 PUNTOS','#ffe9a3')}</div>
+  <div class="cancha" style="height:170px"></div>`;
+PL.c5=`${marca}<div class="num">5/5</div>
+  <div class="txt"><h1>El alargue <em>cuenta</em>.<br>Los penales, no.</h1>
+  <p>Si se define por penales, vale cómo terminó el alargue.</p>
+  ${EJ([["A los 90'",1,1],['Alargue',2,2]],'VALE EL 2-2','#ffe9a3')}
+  <p style="font-size:40px">Gratis y sin apuestas.<br>Arrancamos el 1 de enero. ⚽</p></div>
+  <div class="cancha" style="height:170px"></div><div class="pjs" style="justify-content:flex-end;padding-right:40px;bottom:40px">${fig('profe',380)}</div>`;
+
+const TEL=(img,top,crop)=>`<div class="tel" style="top:${top}px;height:${crop}px"><img src="capturas/${img}"></div>`;
+const PASO=(n,tit,sub)=>`${marca}<div class="num">${n+1}/5</div><div class="txt" style="top:150px"><h1 style="font-size:96px"><span class="paso">${n}</span>${tit}</h1>${sub?`<p style="margin-top:18px">${sub}</p>`:''}</div>`;
+PL.e1=`${marca}<div class="num">1/5</div>
+  <div class="txt"><h1>Tu prode,<br><em>en 1 minuto</em> ⏱️</h1><p>Armá el grupo con tus amigos, tu familia o los del laburo.</p>
+  <div class="tarjeta" style="margin-top:44px;width:640px">
+   <div class="fila"><span class="pos">1</span>Entrá</div>
+   <div class="fila"><span class="pos">2</span>Creá el grupo</div>
+   <div class="fila"><span class="pos">3</span>Ponele nombre</div>
+   <div class="fila"><span class="pos">4</span>Mandá el link</div></div></div>
+  <div class="cancha"></div><div class="pjs" style="justify-content:flex-end;padding-right:50px">${fig('tia',580)}</div>`;
+PL.e2=PASO(1,'Entrá','Con tu cuenta de Google o con usuario y contraseña.')+TEL('grupo-1-entrar.png',430,860);
+PL.e3=PASO(2,'Grupos → <em>Crear</em>','En el menú, tocá 👥 Grupos y después + Crear grupo.')+TEL('grupo-2-crear.png',430,860);
+PL.e4=PASO(3,'Ponele <em>nombre</em>','Y un código, por si alguno prefiere entrar con código.')+TEL('grupo-3-nombre.png',450,690);
+PL.e5=PASO(4,'Mandá el <em>link</em>','Por WhatsApp, al grupo de siempre. Quien lo abre, se suma.')+TEL('grupo-4-link.png',450,630)
+  +`<div class="pie" style="bottom:70px;font-size:44px">Y a pronosticar. Abrimos el 1 de enero. ⚽</div>`;
 const sel=new URLSearchParams(location.search).get('p');
 const L=document.getElementById('lista');
 if(sel){document.body.style.background='transparent';L.className='';L.style.padding=0;}

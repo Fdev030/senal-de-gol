@@ -17,7 +17,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Partir `index.html`** (2026-11-28, en producción; D-014).
 - [x] **Dominio propio `señaldegol.com.ar`** (con ñ, a propósito) y mudanza a Cloudflare Pages: en producción desde el
       2026-12-16 (D-055, D-056), con Search Console y sitemap. Netlify solo redirige. Vence el 13/12/2027.
-- [ ] **Avisar la mudanza a los usuarios (Franco):** tienen que entrar al dominio nuevo, iniciar sesión, instalar la app y
+- [x] **Avisar la mudanza a los usuarios (Franco; se lo pasó a su papá para que avise, 2026-12-19):** tienen que entrar al dominio nuevo, iniciar sesión, instalar la app y
       activar los avisos de nuevo. En la bio de las redes va `senaldegol.netlify.app`
       (redirige): Instagram muestra el dominio con ñ en punycode.
 - [x] **Contacto en `avisos-push`:** subido el 2026-12-18. `pagos` todavía no está en
@@ -102,6 +102,11 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       **2026-12-16:** "Los del prode" publicada solo en Instagram; la presentación de TikTok sigue en revisión.
       TikTok le marcó una advertencia a la presentación sin decir la norma; "Estado de la cuenta" sin asuntos pendientes;
       Franco apeló el 14/12. Sospecha: la palabra "apuestas" (o "prode"). En TikTok, textos sin "apuestas".
+- [ ] **Carruseles de fin de diciembre** (2026-12-19): `placas/c1–c5` "Los puntos, fáciles" (28/12) y `placas/e1–e5`
+      "Cómo armar tu grupo en 1 minuto" (23/12), con capturas de la base de pruebas en `docs/difusion/capturas/`
+      (grupo "Los del asado" creado ahí por Prueba1). Chat "Nochebuena en familia" (24/12) reescrito en `animar.html`
+      y probado. Reels "El 2026 de Gonza" (30/12) y "Lanzamiento: ¡ya abrió!" (1/1) agregados a `animar.html` y probados sin voz.
+      Falta (Franco): grabar el chat y los reels (con el servidor de voces; el del 1/1, antes de fin de año) y publicar todo esos días con el texto de `plan.html`.
 - [ ] **Voces de los personajes:** Piper suena robótico y no marca la edad (Franco, 2026-12-13). Hecho el 2026-12-13:
       Chatterbox (MIT) en `~/Proyectos/senal-de-gol-voces/chatterbox-venv` + banco de voces argentinas de Google
       (OpenSLR 61, CC BY-SA 4.0: citar en las descripciones), página `docs/difusion/voces/muestras.html` (elegir voz por
@@ -142,7 +147,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       (`docs/difusion/animar.html` + `servidor-voces.py`: escena y chat, gestos, pantallas, voces Piper, grabar video);
       QR de los stickers hechos (`scripts/qr-stickers.sh`, hoja A4 en `docs/difusion/qr/stickers.html`); silueta del logo
       revisada (ver progreso). **2026-12-13:** lanzamiento el **1/1/2027** (decidido por Franco y su papá; plan
-      actualizado) y logo de la página en redes e íconos con el peinado del jugador retocado. Falta (Franco): renovar Clausura y Apertura antes del 22/12.
+      actualizado) y logo de la página en redes e íconos con el peinado del jugador retocado. Clausura y Apertura renovados por Franco (confirmado el 2026-12-19).
       **2026-12-16:** los stickers con QR no se hacen por ahora (el papá ya mandó a hacer los suyos). Ojo si se retoman:
       `scripts/qr-stickers.sh` apunta a `senaldegol.com.ar` sin ñ, que no es nuestro; hay que corregirlo antes de imprimir.
 - [x] **Logros (D-048):** página en producción desde el 2026-12-12 (push 290dbca), con el reglamento. lista final aprobada, programada y probada en pruebas el 2026-12-11. En producción ya
