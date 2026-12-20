@@ -267,6 +267,17 @@ PL.n2=`${marca}
   <p style="margin:34px auto 0;text-align:center">Global <span style="white-space:nowrap">4-3</span>. Por primera vez en su historia juega la Liga Profesional: en el Apertura 2027 lo vas a tener que pronosticar. 👀</p></div>
   <div class="cancha" style="height:150px"></div>
   <div class="cred" style="color:#e3ece1;text-align:center">Fuentes: ESPN, La Gaceta</div>`;
+// n3: el diseño de n1 con el escudo en vez de la foto (Franco, 2026-12-20: la foto de la sede no se entendía).
+// Fondo con los colores del club; para otro equipo, cambiar los dos colores y el escudo.
+PL.n3=`<div class="foto" style="background:repeating-linear-gradient(115deg,#f2c500 0 90px,#151515 90px 180px)"></div>${marca}
+  <div style="position:absolute;left:0;right:0;top:120px;display:flex;justify-content:center;align-items:center;gap:40px">
+   <img src="${ESC.madryn}" style="width:380px;height:380px;object-fit:contain;filter:drop-shadow(0 14px 0 rgba(0,0,0,.45))">
+   <div class="tarjeta" style="text-align:center;padding:26px 34px"><div style="font:700 110px/1 'Barlow Condensed'">3-2</div>
+    <div style="font:700 34px Barlow;margin-top:8px">vs. Colón</div><div style="font:600 28px Barlow;color:#5b625a;margin-top:6px">Global <span style="white-space:nowrap">4-3</span></div></div></div>
+  <div class="txt" style="top:560px"><span class="etq">ASCENSO</span>
+  <h1 style="margin-top:24px;font-size:104px">Deportivo Madryn,<br><em>por primera vez<br>en Primera</em></h1>
+  <p style="font-size:40px">Le ganó <span style="white-space:nowrap">3-2</span> a Colón en la final del Reducido (<span style="white-space:nowrap">4-3</span> en el global). En el Apertura 2027 lo vas a tener que pronosticar. 👀</p></div>
+  <div class="cred">Fuentes: ESPN, La Gaceta</div>`;
 const sel=new URLSearchParams(location.search).get('p');
 const L=document.getElementById('lista');
 if(sel){document.body.style.background='transparent';L.className='';L.style.padding=0;}
