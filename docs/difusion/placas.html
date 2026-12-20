@@ -227,10 +227,22 @@ PL.e3=PASO(2,'Grupos → <em>Crear</em>','En el menú, tocá 👥 Grupos y despu
 PL.e4=PASO(3,'Ponele <em>nombre</em>','Y un código, por si alguno prefiere entrar con código.')+TEL('grupo-3-nombre.png',450,690);
 PL.e5=PASO(4,'Mandá el <em>link</em>','Por WhatsApp, al grupo de siempre. Quien lo abre, se suma.')+TEL('grupo-4-link.png',450,630)
   +`<div class="pie" style="bottom:70px;font-size:44px">Y a pronosticar. Abrimos el 1 de enero. ⚽</div>`;
+
+// historias (1080x1920): h1 River campeón del Trofeo de Campeones (20/12)
+PL.h1=`${marca}
+  <div class="txt" style="top:230px;text-align:center"><div style="font-size:150px;line-height:1">🏆</div>
+  <h1 style="font-size:104px;margin-top:20px">River, campeón del<br><em>Trofeo de Campeones</em></h1>
+  <div class="tarjeta" style="margin:56px auto 0;width:820px">
+   <div class="part" style="font-size:52px;border:0;padding:6px 0"><span style="width:290px;text-align:left">River</span><div class="gol"><span style="width:110px;height:110px;font-size:76px">4</span><span style="width:110px;height:110px;font-size:76px">0</span></div><span style="width:290px;text-align:right">Belgrano</span></div></div>
+  <p style="margin:36px auto 0;text-align:center;font-size:40px">Sábado 19/12 · Kempes, Córdoba</p>
+  </div>
+  <div class="cancha" style="height:420px"></div>
+  <div class="pjs" style="justify-content:flex-start;padding-left:70px;bottom:60px">${fig('yolodije',470)}</div>
+  <div style="position:absolute;right:70px;bottom:250px;width:520px" class="tarjeta"><div style="font:italic 700 48px/1.2 Barlow">"Yo lo dije. Tengo captura."</div><div style="font:600 32px Barlow;color:#5b625a;margin-top:10px">Gonza, obvio</div></div>`;
 const sel=new URLSearchParams(location.search).get('p');
 const L=document.getElementById('lista');
 if(sel){document.body.style.background='transparent';L.className='';L.style.padding=0;}
-L.innerHTML=Object.entries(PL).filter(([k])=>!sel||k===sel).map(([k,h])=>`<div class="pl${k[0]==='d'?' dest':''}" id="${k}">${h}</div>`).join('');
+L.innerHTML=Object.entries(PL).filter(([k])=>!sel||k===sel).map(([k,h])=>`<div class="pl${'dh'.includes(k[0])?' dest':''}" id="${k}">${h}</div>`).join('');
 }
 </script>
 </body>
