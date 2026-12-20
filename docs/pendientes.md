@@ -106,7 +106,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       "Cómo armar tu grupo en 1 minuto" (23/12), con capturas de la base de pruebas en `docs/difusion/capturas/`
       (grupo "Los del asado" creado ahí por Prueba1). Chat "Nochebuena en familia" (24/12) reescrito en `animar.html`
       y probado. Reels "El 2026 de Gonza" (30/12) y "Lanzamiento: ¡ya abrió!" (1/1) agregados a `animar.html` y probados sin voz.
-      Falta (Franco): grabar el chat y los reels (con el servidor de voces; el del 1/1, antes de fin de año) y publicar todo esos días con el texto de `plan.html`.
+      **Videos grabados por Claude el 2026-12-20** (1080x1920, en `~/Descargas/senal-de-gol-videos/`): "¿Hoy cerraba?" con gancho,
+      Nochebuena, Gonza y lanzamiento. Grabados con un Chrome con ventana (el headless no captura la pestaña) y las voces de Franco.
+      Falta (Franco): escucharlos y publicarlos esos días con el texto de `plan.html` (música en la app, al 15–20 %).
 - [ ] **Voces de los personajes:** Piper suena robótico y no marca la edad (Franco, 2026-12-13). Hecho el 2026-12-13:
       Chatterbox (MIT) en `~/Proyectos/senal-de-gol-voces/chatterbox-venv` + banco de voces argentinas de Google
       (OpenSLR 61, CC BY-SA 4.0: citar en las descripciones), página `docs/difusion/voces/muestras.html` (elegir voz por
@@ -121,7 +123,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       `senal-de-gol-voces/cache-antes-de-recortar-2026-12-18`). Video sin ruidos: `~/Descargas/senal-de-gol-hoy-cerraba-sin-ruidos.mp4`.
       **Retención (2026-12-18):** `Gancho:` en el guion (texto grande al empezar), palabra que se dice resaltada en el globo,
       sonidos generados en la página (mensaje, tecleo, aviso, whoosh) y chats sin voces. La música se pone en Instagram/TikTok
-      al publicar (licenciada, a 15–20 %). Falta (Franco): volver a grabar "¿Hoy cerraba?" con un `Gancho:` y grabar la previa.
+      al publicar (licenciada, a 15–20 %). "¿Hoy cerraba?" con gancho grabado el 2026-12-20; la previa del Trofeo quedó vieja (se jugó el 19/12) y no se graba.
 - [ ] **Pelota nueva de la Liga:** cuando AFA y Adidas presenten la que reemplace a la Argentum "Gambeta" (las últimas
       salieron a mitad de año), hacer la versión sin marcas como en D-054.
 
