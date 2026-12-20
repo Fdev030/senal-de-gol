@@ -29,10 +29,11 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       **2026-12-20:** Gmail no se pudo: todas las verificaciones van al celular del papá de Franco (es el número de la cuenta).
       Ya agregados (20/12): llave de acceso (no quedó en el iPhone de Franco: borrarla) y la app Authenticator, pero falta
       tocar "Activar". Con el papá (alcanza un llamado: que toque "Sí"): cambiar el teléfono por el de Franco, borrar esa llave,
-      activar y bajar los códigos de respaldo. Mientras, Netlify.
+      activar y bajar los códigos de respaldo.
       **GitHub (Fdev030, antes Frandev030): activada el 2026-12-20** con Google Authenticator y recovery codes; git y gh siguen andando.
       **Supabase: activada el 2026-12-20** (Authenticator y códigos de respaldo, entra con mail y contraseña).
-      **Cloudflare: activada el 2026-12-20** (Authenticator y códigos de respaldo).
+      **Cloudflare y Netlify: activadas el 2026-12-20** (Authenticator y códigos de respaldo). Falta el Gmail personal de Franco
+      (correo de recuperación de senaldegol; no depende del papá).
 - [x] **Randoms de quien se suma tarde y fechas sin cierre** (`sql/57`, en producción el 2026-12-17; D-060).
 - [x] **Revisión D-060:** `sql/58` y la página, en producción (2026-12-17).
 - [x] **D-061:** `sql/59` (con copia previa) y la página, en producción (2026-12-17).
