@@ -27,7 +27,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       página: Gmail, GitHub, Supabase, Cloudflare y Netlify. Empezar por Gmail (con ese mail se recuperan las demás) y
       guardar los códigos de respaldo.
       **2026-12-20:** Gmail no se pudo: todas las verificaciones van al celular del papá de Franco (es el número de la cuenta).
-      Hacerla con él y cambiar el teléfono de la cuenta por el de Franco. Mientras, GitHub, Supabase, Cloudflare y Netlify.
+      Ya agregados (20/12): llave de acceso (no quedó en el iPhone de Franco: borrarla) y la app Authenticator, pero falta
+      tocar "Activar". Con el papá (alcanza un llamado: que toque "Sí"): cambiar el teléfono por el de Franco, borrar esa llave,
+      activar y bajar los códigos de respaldo. Mientras, GitHub, Supabase, Cloudflare y Netlify.
 - [x] **Randoms de quien se suma tarde y fechas sin cierre** (`sql/57`, en producción el 2026-12-17; D-060).
 - [x] **Revisión D-060:** `sql/58` y la página, en producción (2026-12-17).
 - [x] **D-061:** `sql/59` (con copia previa) y la página, en producción (2026-12-17).
