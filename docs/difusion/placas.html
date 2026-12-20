@@ -239,6 +239,9 @@ PL.h1=`${marca}
   <div class="cancha" style="height:420px"></div>
   <div class="pjs" style="justify-content:flex-start;padding-left:70px;bottom:60px">${fig('yolodije',470)}</div>
   <div style="position:absolute;right:70px;bottom:250px;width:520px" class="tarjeta"><div style="font:italic 700 48px/1.2 Barlow">"Yo lo dije. Tengo captura."</div><div style="font:600 32px Barlow;color:#5b625a;margin-top:10px">Gonza, obvio</div></div>`;
+// TikTok (2026-12-20): sacó la presentación por "apuestas"/"prode". Para TikTok: t1 + a2 + a3 + a4 + t5, sin esas palabras.
+PL.t1=PL.a1.replace('El prode de <em>tu grupo</em>','Pronosticá el fútbol<br><em>con tu grupo</em>').replace('Gratis y sin apuestas.','Gratis y entre amigos.');
+PL.t5=PL.a5.replace('Gratis y<br><em>sin apuestas</em>','Gratis y<br><em>entre amigos</em>');
 const sel=new URLSearchParams(location.search).get('p');
 const L=document.getElementById('lista');
 if(sel){document.body.style.background='transparent';L.className='';L.style.padding=0;}
