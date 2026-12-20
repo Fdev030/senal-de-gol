@@ -46,6 +46,7 @@ table.voces input{width:58px}
 table.voces button{padding:4px 8px;font-size:12px}
 
 .lado{display:flex;justify-content:center;align-items:flex-start;position:sticky;top:20px;align-self:start}
+.grabando,.grabando *{cursor:none!important}
 #marco{width:min(100%,calc((100vh - 40px)*.5625));aspect-ratio:9/16;position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4);background:#000}
 #escenario{position:absolute;left:0;top:0;width:540px;height:960px;transform-origin:0 0;overflow:hidden;font-family:Barlow,sans-serif}
 #marco:fullscreen{border-radius:0;width:auto;height:100vh;margin:auto}
@@ -932,7 +933,7 @@ async function grabar(){
   try{
     const pasos=await preparar();if(!pasos)return;
     let pantalla;
-    try{pantalla=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false,preferCurrentTab:true,selfBrowserSurface:'include'});}
+    try{pantalla=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30,cursor:'never'},audio:false,preferCurrentTab:true,selfBrowserSurface:'include'});}
     catch(e){estado('Grabación cancelada.');return;}
     const [v]=pantalla.getVideoTracks();
     try{if(window.CropTarget&&v.cropTo)await v.cropTo(await CropTarget.fromElement(marco));}catch(e){}
@@ -942,8 +943,10 @@ async function grabar(){
     rec.ondataavailable=e=>e.data.size&&partes.push(e.data);
     const listo=new Promise(r=>rec.onstop=r);
     estado(modo==='chat'?'⏺ Grabando el chat con sus sonidos…':piper?'⏺ Grabando con las voces…':'⏺ Grabando sin voces (la del navegador no se graba; prendé el servidor de voces).');
+    // Sin el puntero del mouse en el video (Franco, 2026-12-20): Chrome igual lo dibuja si está arriba de la pestaña.
+    document.documentElement.classList.add('grabando');
     rec.start();await espera(500);
-    await actuar(pasos);
+    try{await actuar(pasos);}finally{document.documentElement.classList.remove('grabando');}
     await espera(400);rec.stop();pantalla.getTracks().forEach(t=>t.stop());await listo;
     const b=new Blob(partes,{type:'video/webm'}),a=document.createElement('a');
     a.href=URL.createObjectURL(b);a.download=`senal-de-gol-${modo}-${Date.now()}.webm`;document.body.appendChild(a);a.click();a.remove();

@@ -40,8 +40,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       F11 Banfield 1-1 Rosario Central y Sarmiento 1-1 River, F17 Boca 2-0 Ind. Rivadavia, F20 Rosario Central 0-0 River
       (final, River por penales); Mundial F2 Colombia 1-0 RD Congo.
 - [x] **Más de 1000 registrados:** paginado en producción desde el 2026-12-18 (`todas()` en `utilidades.js`: tablas, estado de la fecha,
-      perfil, En vivo y listas de usuarios), probado por Franco en localhost. `tabla-publica` sigue sin paginar
-      (un grupo con más de 1000 miembros).
+      perfil, En vivo y listas de usuarios), probado por Franco en localhost. `tabla-publica` paginada el 2026-12-20
+      (de a 1000, por `usuario_id`): falta que Franco la suba a producción.
 - [ ] **Probar en un celular real** un aviso y la elección por torneo, y abrir una 🌐 tabla pública (D-061).
 - [x] **Reglamento nuevo:** pegado por Franco el 2026-12-18 (con la tabla por año).
 - [x] **Premier fechas 1 y 2:** borrados los 40 partidos repetidos o de la otra fecha, sin pronósticos (2026-12-17).
@@ -108,7 +108,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       y probado. Reels "El 2026 de Gonza" (30/12) y "Lanzamiento: ¡ya abrió!" (1/1) agregados a `animar.html` y probados sin voz.
       **Videos grabados por Claude el 2026-12-20** (1080x1920, en `~/Descargas/senal-de-gol-videos/`): "¿Hoy cerraba?" con gancho,
       Nochebuena, Gonza y lanzamiento. Grabados con un Chrome con ventana (el headless no captura la pestaña) y las voces de Franco.
-      Falta (Franco): escucharlos y publicarlos esos días con el texto de `plan.html` (música en la app, al 15–20 %).
+      **2026-12-20:** vistos por Franco; "¿Hoy cerraba?" regrabado sin el puntero del mouse (`hoy-cerraba-nico-sin-mouse.mp4`;
+      `animar.html` ahora esconde el cursor mientras graba).
+      Falta (Franco): publicarlos esos días con el texto de `plan.html` (música en la app, al 15–20 %).
 - [ ] **Voces de los personajes:** Piper suena robótico y no marca la edad (Franco, 2026-12-13). Hecho el 2026-12-13:
       Chatterbox (MIT) en `~/Proyectos/senal-de-gol-voces/chatterbox-venv` + banco de voces argentinas de Google
       (OpenSLR 61, CC BY-SA 4.0: citar en las descripciones), página `docs/difusion/voces/muestras.html` (elegir voz por

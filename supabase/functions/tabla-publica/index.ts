@@ -34,10 +34,17 @@ async function armar(db: SupabaseClient, token: string) {
   const { data: torneos } = await db.from("torneos").select("clave,nombre,icono,orden,visible").eq("visible", true).order("orden");
 
   // La cuenta la hace la base (tabla_posiciones), la misma de la pantalla de Estadísticas (D-062).
+  // De a 1000 filas (el tope de Supabase por pedido), igual que todas() en utilidades.js: un grupo puede tener más.
   const tabla = async (clave: string | null): Promise<Fila[]> => {
-    const { data, error } = await db.rpc("tabla_posiciones", { p_torneo: clave, p_fecha: null, p_grupo: grupoId });
-    if (error) throw error;
-    return ((data || []) as { nombre: string; pts: number; ap: number; ag: number; total: number }[])
+    let data: { nombre: string; pts: number; ap: number; ag: number; total: number }[] = [];
+    for (let d = 0; d < 500000; d += 1000) {
+      const { data: parte, error } = await db.rpc("tabla_posiciones", { p_torneo: clave, p_fecha: null, p_grupo: grupoId })
+        .order("usuario_id").range(d, d + 999);
+      if (error) throw error;
+      data = data.concat(parte || []);
+      if (!parte || parte.length < 1000) break;
+    }
+    return data
       .map((f) => ({ nombre: f.nombre, pts: f.pts, aP: f.ap, aG: f.ag, total: f.total }))
       .sort((a, b) => b.pts - a.pts || b.aG - a.aG || b.aP - a.aP || Number(b.total > 0) - Number(a.total > 0) || a.nombre.localeCompare(b.nombre));
   };
