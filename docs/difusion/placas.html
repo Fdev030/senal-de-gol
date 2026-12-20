@@ -279,10 +279,12 @@ PL.n3=`<div class="foto" style="background:repeating-linear-gradient(115deg,#f2c
   <p style="font-size:40px">Le ganó <span style="white-space:nowrap">3-2</span> a Colón en la final del Reducido (<span style="white-space:nowrap">4-3</span> en el global). En el Apertura 2027 lo vas a tener que pronosticar. 👀</p></div>
   <div class="cred">Fuentes: ESPN, La Gaceta</div>`;
 // Plantilla de noticia (la de n3): NOTI({c1,c2 colores de las franjas, esc escudo, tarjeta html, etq, h1, p, fuentes}).
-const NOTI=o=>`<div class="foto" style="background:repeating-linear-gradient(115deg,${o.c1} 0 90px,${o.c2} 90px 180px)"></div>${marca}
+// o.bg reemplaza las franjas; o.esc2 pone un segundo escudo después de la tarjeta (clásicos, finales).
+const NOTI=o=>`<div class="foto" style="background:${o.bg||`repeating-linear-gradient(115deg,${o.c1} 0 90px,${o.c2} 90px 180px)`}"></div>${marca}
   <div style="position:absolute;left:0;right:0;top:120px;display:flex;justify-content:center;align-items:center;gap:40px">
-   ${o.esc?`<img src="${o.esc}" style="width:380px;height:380px;object-fit:contain;filter:drop-shadow(0 14px 0 rgba(0,0,0,.45))">`:''}
-   ${o.tarjeta?`<div class="tarjeta" style="text-align:center;padding:26px 34px">${o.tarjeta}</div>`:''}</div>
+   ${o.esc?`<img src="${o.esc}" style="width:${o.esc2?300:380}px;height:${o.esc2?300:380}px;object-fit:contain;filter:drop-shadow(0 14px 0 rgba(0,0,0,.45))">`:''}
+   ${o.tarjeta?`<div class="tarjeta" style="text-align:center;padding:26px 34px">${o.tarjeta}</div>`:''}
+   ${o.esc2?`<img src="${o.esc2}" style="width:300px;height:300px;object-fit:contain;filter:drop-shadow(0 14px 0 rgba(0,0,0,.45))">`:''}</div>
   <div class="txt" style="top:560px"><span class="etq">${o.etq}</span>
   <h1 style="margin-top:24px;font-size:104px">${o.h1}</h1><p style="font-size:40px">${o.p}</p></div>
   <div class="cred">Fuentes: ${o.fuentes}</div>`;
@@ -300,6 +302,14 @@ PL.n5=NOTI({c1:'#1d6b38',c2:'#0f3520',etq:'LIGA PROFESIONAL 2027',
   h1:'Así se juega<br><em>el 2027</em>',
   p:`El martes 22 a las 11 se sortea el fixture del Apertura. En cuanto salga, lo cargamos para que pronostiques desde la fecha 1. ⚽`,
   fuentes:'MisionesOnline, C5N'});
+ESC.river='https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_80/v1783169886/IMG_9236_wppxvs.png';
+ESC.boca='https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_80/v1783183213/IMG_9248_ugblmr.png';
+PL.n6=NOTI({bg:'linear-gradient(115deg,#f4f4f0 0 30%,#d0021b 30% 40%,#f4f4f0 40% 50%,#0b3d91 50% 62%,#f2c500 62% 72%,#0b3d91 72%)',
+  esc:ESC.river,esc2:ESC.boca,etq:'SUPERCLÁSICO',
+  tarjeta:`<div style="font:700 120px/1 'Barlow Condensed'">2</div><div style="font:700 34px Barlow;margin-top:6px">finales</div><div style="font:600 26px Barlow;color:#5b625a;margin-top:6px">en 2027</div>`,
+  h1:'River y Boca,<br><em>dos finales en 2027</em>',
+  p:'Con el 4-0 a Belgrano, River se aseguró la Supercopa Argentina y la Supercopa Internacional contra Boca. Fecha y sede, a confirmar. ¿Quién se las lleva? 👀',
+  fuentes:'Infobae, El Observador'}).replace('<div class="marca">','<div class="marca" style="background:rgba(12,41,24,.9);padding:6px 18px;border-radius:12px;top:46px;left:50px">');
 const sel=new URLSearchParams(location.search).get('p');
 const L=document.getElementById('lista');
 if(sel){document.body.style.background='transparent';L.className='';L.style.padding=0;}
