@@ -102,6 +102,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       **2026-12-16:** "Los del prode" publicada solo en Instagram; la presentación de TikTok sigue en revisión.
       TikTok le marcó una advertencia a la presentación sin decir la norma; "Estado de la cuenta" sin asuntos pendientes;
       Franco apeló el 14/12. Sospecha: la palabra "apuestas" (o "prode"). En TikTok, textos sin "apuestas".
+      **2026-12-20:** buscada desde otra cuenta, no aparece: TikTok la sacó (solo la ve Franco). Volver a subirla sin "apuestas" ni "prode".
 - [ ] **Carruseles de fin de diciembre** (2026-12-19): `placas/c1–c5` "Los puntos, fáciles" (28/12) y `placas/e1–e5`
       "Cómo armar tu grupo en 1 minuto" (23/12), con capturas de la base de pruebas en `docs/difusion/capturas/`
       (grupo "Los del asado" creado ahí por Prueba1). Chat "Nochebuena en familia" (24/12) reescrito en `animar.html`
