@@ -26,6 +26,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [ ] **Verificación en dos pasos (Franco):** al 2026-12-17 no está activada en ninguna de las cuentas de las que depende la
       página: Gmail, GitHub, Supabase, Cloudflare y Netlify. Empezar por Gmail (con ese mail se recuperan las demás) y
       guardar los códigos de respaldo.
+      **2026-12-20:** Gmail no se pudo: todas las verificaciones van al celular del papá de Franco (es el número de la cuenta).
+      Hacerla con él y cambiar el teléfono de la cuenta por el de Franco. Mientras, GitHub, Supabase, Cloudflare y Netlify.
 - [x] **Randoms de quien se suma tarde y fechas sin cierre** (`sql/57`, en producción el 2026-12-17; D-060).
 - [x] **Revisión D-060:** `sql/58` y la página, en producción (2026-12-17).
 - [x] **D-061:** `sql/59` (con copia previa) y la página, en producción (2026-12-17).
