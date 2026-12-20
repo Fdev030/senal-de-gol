@@ -105,6 +105,8 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       **2026-12-20:** buscada desde otra cuenta, no aparece: TikTok la sacó (solo la ve Franco). Volver a subirla sin "apuestas" ni "prode":
       `placas/t1` + `a2` + `a3` + `a4` + `t5` (hechas el 2026-12-20; el logo de t1 dice "PRODE" chiquito abajo). **Subida por Franco el 2026-12-20** (vieja borrada,
       con "Tu marca" y la etiqueta de IA). Si dura unos días, "prode" no era el problema (los videos lo dicen al cierre).
+      Para TikTok (2026-12-20): carrusel del 23/12 = `placas/te1` + `e2`–`e5`; textos sin esas palabras en `plan.html`
+      ("Para TikTok", 8 posteos del 23/12 al 14/2) y hashtags sin #prode.
 - [ ] **Carruseles de fin de diciembre** (2026-12-19): `placas/c1–c5` "Los puntos, fáciles" (28/12) y `placas/e1–e5`
       "Cómo armar tu grupo en 1 minuto" (23/12), con capturas de la base de pruebas en `docs/difusion/capturas/`
       (grupo "Los del asado" creado ahí por Prueba1). Chat "Nochebuena en familia" (24/12) reescrito en `animar.html`
