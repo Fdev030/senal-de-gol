@@ -45,6 +45,23 @@ h1 em{font-style:normal;color:var(--oro)}
 .marcador .eq{width:300px;text-align:center;font:700 40px 'Barlow Condensed'}
 .marcador .eq img{width:230px;height:230px;object-fit:contain;display:block;margin:0 auto 18px;filter:drop-shadow(0 8px 0 rgba(0,0,0,.3))}
 .marcador .res{font:700 170px/1 'Barlow Condensed';letter-spacing:4px}
+/* historias de las destacadas (1080x1920, prefijo h) */
+.hist .txt{top:290px}
+.hist .big-ico{font-size:130px;margin-bottom:20px}
+.hist h1{font-size:106px}
+.hist .tarjeta{margin-top:40px}
+.hist .txt p{font-size:42px}
+.hist .marca{top:190px}
+.hist .cancha{height:380px!important}
+.hist .pie{bottom:290px!important}
+.big-ico{font-size:200px;line-height:1;margin-bottom:30px}
+.hist .tarjeta{margin-top:56px}
+.hist .fila{font-size:42px;padding:20px 6px}
+.paso-n{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--oro);color:#0c2918;font:700 40px 'Barlow Condensed';margin-right:18px;flex:none}
+.notif{background:rgba(255,255,255,.94);color:#1b1f1a;border-radius:30px;padding:26px 30px;display:flex;gap:22px;align-items:center;font:600 36px/1.25 Barlow;margin-top:22px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.notif b{display:block;font:700 26px Barlow;color:#5b625a;letter-spacing:1px}
+.notif .ic{width:84px;height:84px;border-radius:20px;background:#1a7a3c;display:grid;place-items:center;font-size:48px;flex:none}
+.boton{display:inline-block;background:#1a7a3c;color:#fff;font:700 44px Barlow;border-radius:18px;padding:22px 40px;box-shadow:0 8px 0 #0e4d25}
 /* figuritas */
 .figu{position:absolute;inset:70px 70px 70px;background:var(--crema);border:14px solid #fff;border-radius:44px;overflow:hidden;color:var(--tinta);box-shadow:0 16px 0 rgba(0,0,0,.35)}
 .figu .top{height:760px;display:flex;align-items:flex-end;justify-content:center;position:relative}
@@ -316,10 +333,51 @@ PL.n7=NOTI({bg:'linear-gradient(115deg,#7cc3ea 0 38%,#c8102e 38% 56%,#7cc3ea 56%
   h1:'Arsenal vuelve<br><em>a la Primera Nacional</em>',
   p:`Perdió <span style="white-space:nowrap">1-0</span> con Camioneros en Sarandí, empató el global y lo ganó en los penales. En 2027 lo vas a pronosticar en la Primera Nacional. 👀`,
   fuentes:'Solo Ascenso, Radio Gol'}).replace('<div class="marca">','<div class="marca" style="background:rgba(12,41,24,.9);padding:6px 18px;border-radius:12px;top:46px;left:50px">');
+// Historias de las destacadas (2026-12-20). Sin fechas: quedan fijas en el perfil.
+const HIST=(cuerpo,pie)=>`${marca}<div class="txt">${cuerpo}</div><div class="cancha" style="height:260px"></div>${pie?`<div class="pie" style="bottom:90px;font-size:44px">${pie}</div>`:''}`;
+const FIL=l=>`<div class="tarjeta">${l.map(x=>`<div class="fila"><span>${x}</span></div>`).join('')}</div>`;
+PL.hc6=HIST(`<div class="big-ico">⏰</div><h1>Hasta el<br><em>cierre</em></h1>
+  <p>Cambiás tus pronósticos todas las veces que quieras hasta que cierra la fecha. El cierre está arriba de los partidos, con la cuenta regresiva.</p>
+  <div class="tarjeta"><div style="font:700 44px Barlow">Fecha 3 · Apertura</div><div style="font:700 40px Barlow;color:#c62828;margin-top:10px">⏰ Cierra en 2 h 15 min</div></div>
+  <p>Antes del cierre nadie ve lo tuyo. Después, en 🔍 Comparativa se ven los de todos.</p>`,'Cerró la fecha: ya no se cambia nada. 🔒');
+PL.hc7=HIST(`<div class="big-ico">🎲</div><h1>¿Te olvidaste?<br><em>Random</em></h1>
+  <p>Si cuando cierra la fecha te falta cargar algún partido, la página te pone resultados al azar (de 0 a 4 goles por equipo).</p>
+  ${FIL(['🎲 3 randoms por temporada de cada torneo','📉 Se gasta uno por fecha, aunque te falte un solo partido','✅ Solo en los torneos que jugás'])}`,'Los que te quedan, arriba de los partidos. 🎲');
+PL.hc8=HIST(`<div class="big-ico">🤷</div><h1>El botón<br><em>Aleatorio</em></h1>
+  <p>¿No tenés idea de cómo sale? Tocalo y te completa al azar los partidos que te faltan.</p>
+  <div style="margin-top:56px"><span class="boton">🎲 Aleatorio</span></div>
+  <p>Es como cargarlos a mano: no gasta randoms. Y si querés, después los cambiás.</p>`,'A veces el azar sabe más que el Profe. 📐');
+PL.hg6=HIST(`<div class="big-ico">👥</div><h1>Tu grupo,<br><em>tu tabla</em></h1>
+  <p>Cada grupo tiene lo suyo:</p>
+  ${FIL(['🏆 Su tabla de posiciones','💬 Su chat, con reacciones y menciones','🌐 Tabla pública para compartir (la activa el admin)','🎁 Premios sin plata: "el último pone el asado"'])}`,'Podés estar en varios grupos a la vez. 🙌');
+PL.hv1=HIST(`<div class="big-ico">🔔</div><h1>Que no se te<br><em>pase la fecha</em></h1>
+  <p>Con los avisos prendidos te llega al celular:</p>
+  <div class="notif"><div class="ic">⏰</div><div><b>SEÑAL DE GOL</b>Falta 1 hora para que cierre la fecha. ¡Cargá tus pronósticos!</div></div>
+  <div class="notif"><div class="ic">📅</div><div><b>SEÑAL DE GOL</b>Ya podés pronosticar la fecha nueva.</div></div>
+  <div class="notif"><div class="ic">💬</div><div><b>SEÑAL DE GOL</b>Te mencionaron en el chat del grupo.</div></div>`,'Seguí para ver cómo se prenden. 👉');
+PL.hv2=HIST(`<div class="big-ico">📲</div><h1>Primero,<br><em>instalá la app</em></h1>
+  <div class="tarjeta"><div style="font:700 46px Barlow;margin-bottom:12px">🍎 iPhone</div>
+   <div class="fila" style="padding:12px 6px;font-size:38px"><span class="paso-n">1</span><span>Abrí la página en Safari</span></div>
+   <div class="fila" style="padding:12px 6px;font-size:38px"><span class="paso-n">2</span><span>Tocá Compartir ⬆️</span></div>
+   <div class="fila" style="padding:12px 6px;font-size:38px"><span class="paso-n">3</span><span>"Agregar a inicio"</span></div></div>
+  <div class="tarjeta" style="margin-top:24px"><div style="font:700 46px Barlow;margin-bottom:12px">🤖 Android</div>
+   <div class="fila" style="padding:12px 6px;font-size:38px"><span class="paso-n">1</span><span>Abrí la página en Chrome</span></div>
+   <div class="fila" style="padding:12px 6px;font-size:38px"><span class="paso-n">2</span><span>Tocá ⋮ → "Instalar app"</span></div></div>`,'En iPhone, sin instalar no hay avisos. 📵');
+PL.hv3=HIST(`<div class="big-ico">✅</div><h1>Prendé<br><em>los avisos</em></h1>
+  <p>Abrí la app y tocá:</p>
+  <div style="margin-top:44px"><span class="boton">🔔 Activar avisos</span></div>
+  <p>Está en el cartel de arriba o en el menú. Cuando el celular te pregunte, tocá <b>"Permitir"</b>.</p>`,'Y listo: no se te pasa más ningún cierre. ⏰');
+PL.hv4=HIST(`<div class="big-ico">🏆</div><h1>Elegí<br><em>tus torneos</em></h1>
+  <p>En el menú, 🔔 Avisos → "¿De qué torneos querés avisos?". Marcá solo los que jugás.</p>
+  ${FIL(['☑️ Liga Profesional','☑️ Copa Libertadores','⬜ Champions League'])}
+  <p>Los avisos del Admin VIP te llegan igual.</p>`,'Si los sacás del celular, no te llega nada. 🔕');
+// Versiones sin fecha de c5 y e5 para las destacadas (quedan fijas: no pueden decir "el 1 de enero").
+PL.xc5=PL.c5.replace('Arrancamos el 1 de enero. ⚽','Entrá y armá tu grupo. ⚽');
+PL.xe5=PL.e5.replace('Y a pronosticar. Abrimos el 1 de enero. ⚽','Y a pronosticar. ⚽');
 const sel=new URLSearchParams(location.search).get('p');
 const L=document.getElementById('lista');
 if(sel){document.body.style.background='transparent';L.className='';L.style.padding=0;}
-L.innerHTML=Object.entries(PL).filter(([k])=>!sel||k===sel).map(([k,h])=>`<div class="pl${'dh'.includes(k[0])?' dest':''}" id="${k}">${h}</div>`).join('');
+L.innerHTML=Object.entries(PL).filter(([k])=>!sel||k===sel).map(([k,h])=>`<div class="pl${'dh'.includes(k[0])?' dest':''}${/^h[a-z]/.test(k)?' hist':''}" id="${k}">${h}</div>`).join('');
 }
 </script>
 </body>
