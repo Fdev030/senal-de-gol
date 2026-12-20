@@ -36,6 +36,15 @@ h1 em{font-style:normal;color:var(--oro)}
 .fila .pts{margin-left:auto;font:700 50px 'Barlow Condensed';color:#1a7a3c}
 .fila.up{background:#fff3cf;border-radius:14px}
 .flecha{color:#1e8e3e;font-size:36px}
+/* noticias (2026-12-20): sin personajes; foto libre (Wikimedia) o escudos. Crédito y fuente siempre abajo. */
+.etq{display:inline-block;background:var(--oro);color:#0c2918;font:700 36px 'Barlow Condensed';letter-spacing:2px;padding:8px 22px;border-radius:10px}
+.foto{position:absolute;left:0;right:0;top:0;height:700px;background-size:cover;background-position:center 30%}
+.foto::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(10,34,21,.55),rgba(10,34,21,0) 30%,rgba(10,34,21,0) 55%,#0c2918)}
+.cred{position:absolute;left:64px;right:64px;bottom:40px;font:500 24px/1.35 Barlow;color:#9fb8a5}
+.marcador{display:flex;align-items:center;justify-content:center;gap:44px;margin-top:40px}
+.marcador .eq{width:300px;text-align:center;font:700 40px 'Barlow Condensed'}
+.marcador .eq img{width:230px;height:230px;object-fit:contain;display:block;margin:0 auto 18px;filter:drop-shadow(0 8px 0 rgba(0,0,0,.3))}
+.marcador .res{font:700 170px/1 'Barlow Condensed';letter-spacing:4px}
 /* figuritas */
 .figu{position:absolute;inset:70px 70px 70px;background:var(--crema);border:14px solid #fff;border-radius:44px;overflow:hidden;color:var(--tinta);box-shadow:0 16px 0 rgba(0,0,0,.35)}
 .figu .top{height:760px;display:flex;align-items:flex-end;justify-content:center;position:relative}
@@ -243,6 +252,21 @@ PL.h1=`${marca}
 PL.t1=PL.a1.replace('El prode de <em>tu grupo</em>','Pronosticá el fútbol<br><em>con tu grupo</em>').replace('Gratis y sin apuestas.','Gratis y entre amigos.');
 PL.te1=PL.e1.replace('Tu prode,<br>','Armá tu grupo,<br>').replace('Armá el grupo con tus amigos','Con tus amigos');  // carrusel del 23/12: te1 + e2…e5
 PL.t5=PL.a5.replace('Gratis y<br><em>sin apuestas</em>','Gratis y<br><em>entre amigos</em>');
+// Noticias (feed 1080x1350). n1 con foto de Wikimedia, n2 con escudos. Fuentes chequeadas en 2+ medios.
+const ESC={madryn:'https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_80/v1783309710/IMG_9448_cy4t29.png',
+ colon:'https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_80/v1783309706/IMG_9446_qognzx.png'};
+PL.n1=`<div class="foto" style="background-image:url(noticias/madryn-sede-icardi-ccbysa4.jpg)"></div>${marca}
+  <div class="txt" style="top:560px"><span class="etq">ASCENSO</span>
+  <h1 style="margin-top:24px;font-size:104px">Deportivo Madryn,<br><em>por primera vez<br>en Primera</em></h1>
+  <p style="font-size:40px">Le ganó <span style="white-space:nowrap">3-2</span> a Colón en la final del Reducido (<span style="white-space:nowrap">4-3</span> en el global). En el Apertura 2027 lo vas a tener que pronosticar. 👀</p></div>
+  <div class="cred">Foto: sede del club, Ulises Icardi / Wikimedia Commons (CC BY-SA 4.0) · Fuentes: ESPN, La Gaceta</div>`;
+PL.n2=`${marca}
+  <div class="txt" style="top:180px;text-align:center"><span class="etq">FINAL DEL REDUCIDO</span>
+  <h1 style="margin-top:30px">¡Madryn es<br><em>de Primera!</em></h1>
+  <div class="marcador"><div class="eq"><img src="${ESC.madryn}">Dep. Madryn</div><div class="res">3-2</div><div class="eq"><img src="${ESC.colon}">Colón</div></div>
+  <p style="margin:34px auto 0;text-align:center">Global <span style="white-space:nowrap">4-3</span>. Por primera vez en su historia juega la Liga Profesional: en el Apertura 2027 lo vas a tener que pronosticar. 👀</p></div>
+  <div class="cancha" style="height:150px"></div>
+  <div class="cred" style="color:#e3ece1;text-align:center">Fuentes: ESPN, La Gaceta</div>`;
 const sel=new URLSearchParams(location.search).get('p');
 const L=document.getElementById('lista');
 if(sel){document.body.style.background='transparent';L.className='';L.style.padding=0;}
