@@ -57,6 +57,28 @@ h1 em{font-style:normal;color:var(--oro)}
 .big-ico{font-size:200px;line-height:1;margin-bottom:30px}
 .hist .tarjeta{margin-top:56px}
 .hist .fila{font-size:42px;padding:20px 6px}
+/* fechas y resultados (FECHA, RES, RESF): historia 1080x1920 dentro de la zona segura; .feed para 1080x1350 */
+.fx{position:absolute;left:56px;right:56px;top:250px}
+.fx h1{font-size:90px;margin-top:16px}
+.fx>p{font:600 38px Barlow;color:#e3ece1;margin-top:14px}
+.fx .tarjeta{margin-top:30px;padding:14px 28px}
+.fx .dia{font:700 30px 'Barlow Condensed';letter-spacing:2px;text-transform:uppercase;color:#1a7a3c;padding:12px 0 2px}
+.fxp{display:flex;align-items:center;gap:14px;padding:6px 0;border-bottom:3px solid #e7e1cf}
+.fxp:last-child{border:0}
+.eqn{flex:1;display:flex;align-items:center;gap:14px;font:700 34px Barlow;white-space:nowrap;min-width:0}
+.eqn img{width:54px;height:54px;object-fit:contain;flex:none}
+.fxp .hora{flex:none;width:126px;text-align:center;background:#0f3520;color:#fff;border-radius:12px;font:700 36px/1 'Barlow Condensed';padding:10px 0}
+.fxp .gol{flex:none;gap:8px}
+.fxp .gol span{width:60px;height:60px;font-size:40px;border-radius:12px}
+.pl .fx~.cancha{height:330px!important}
+.pl .fxpie{font-size:42px;bottom:250px!important}
+.fx{z-index:1}
+.fx.feed{top:130px}
+.fx.feed h1{font-size:84px}
+.fx.feed .eqn{font-size:30px}
+.fx.feed .fxp{padding:6px 0}
+.fx.feed~.cancha{height:120px!important}
+.pl .fx.feed~.fxpie{bottom:30px!important;font-size:36px}
 .paso-n{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--oro);color:#0c2918;font:700 40px 'Barlow Condensed';margin-right:18px;flex:none}
 .notif{background:rgba(255,255,255,.94);color:#1b1f1a;border-radius:30px;padding:26px 30px;display:flex;gap:22px;align-items:center;font:600 36px/1.25 Barlow;margin-top:22px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
 .notif b{display:block;font:700 26px Barlow;color:#5b625a;letter-spacing:1px}
@@ -374,6 +396,39 @@ PL.hv4=HIST(`<div class="big-ico">🏆</div><h1>Elegí<br><em>tus torneos</em></
 // Versiones sin fecha de c5 y e5 para las destacadas (quedan fijas: no pueden decir "el 1 de enero").
 PL.xc5=PL.c5.replace('Arrancamos el 1 de enero. ⚽','Entrá y armá tu grupo. ⚽');
 PL.xe5=PL.e5.replace('Y a pronosticar. Abrimos el 1 de enero. ⚽','Y a pronosticar. ⚽');
+// ── Fechas y resultados de cada torneo (2026-12-21) ──
+// Historias (1080x1920, prefijo hf = previa, hr = resultados): FECHA({etq,h1,sub,dias:[{dia,p:[[local,visitante,hora]]}],pie})
+// y RES({etq,h1,sub,dias:[{dia,p:[[local,visitante,gl,gv]]}],pie}). Resumen semanal del feed (1080x1350, prefijo w): RESF(...),
+// mismos datos que RES. Los equipos son claves de EQ: [nombre corto, escudo]. Hora argentina siempre.
+const EQ={};
+const eqs=(lista)=>lista.forEach(([k,n,u])=>EQ[k]=[n,`https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_80/${u}`]);
+eqs([['villa','Aston Villa','v1796646521/IMG_1215_egbscq.png'],['leeds','Leeds','v1796646529/IMG_1226_d235qj.png'],
+ ['everton','Everton','v1796646524/IMG_1222_wlixhh.png'],['sunderland','Sunderland','v1796646532/IMG_1232_rqlpct.png'],
+ ['fulham','Fulham','v1796646527/IMG_1223_ssoxob.png'],['brighton','Brighton','v1796646522/IMG_1218_twruuv.png'],
+ ['ipswich','Ipswich','v1796646525/IMG_1225_kxqyne.png'],['brentford','Brentford','v1796646523/IMG_1217_nme7w7.png'],
+ ['tottenham','Tottenham','v1796646531/IMG_1233_en8u42.png'],['bournemouth','Bournemouth','v1796646521/IMG_1216_t9srup.png'],
+ ['hull','Hull City','v1796646526/IMG_1224_aybnfl.png'],['liverpool','Liverpool','v1796646528/IMG_1227_dj0up2.png'],
+ ['newcastle','Newcastle','v1796646530/IMG_1230_gtoy1k.png'],['city','Man. City','v1796646528/IMG_1228_ecqybw.png'],
+ ['coventry','Coventry','v1796646525/IMG_1220_a0edwl.png'],['chelsea','Chelsea','v1796646522/IMG_1219_vrw7ur.png'],
+ ['united','Man. United','v1796646531/IMG_1229_ixwixm.png'],['forest','N. Forest','v1796646529/IMG_1231_ahthrt.png'],
+ ['palace','C. Palace','v1796646524/IMG_1221_rjmtfp.png'],['arsenal','Arsenal','v1796646521/IMG_1214_y5taw8.png']]);
+const eqL=k=>`<span class="eqn" style="justify-content:flex-end">${EQ[k][0]}<img src="${EQ[k][1]}"></span>`;
+const eqV=k=>`<span class="eqn"><img src="${EQ[k][1]}">${EQ[k][0]}</span>`;
+const FX=(o,centro)=>`${marca}<div class="fx"><span class="etq">${o.etq}</span><h1>${o.h1}</h1>${o.sub?`<p>${o.sub}</p>`:''}
+  <div class="tarjeta">${o.dias.map(d=>`${d.dia?`<div class="dia">${d.dia}</div>`:''}${d.p.map(x=>`<div class="fxp">${eqL(x[0])}${centro(x)}${eqV(x[1])}</div>`).join('')}`).join('')}</div></div>
+  <div class="cancha" style="height:300px"></div>${o.pie?`<div class="pie fxpie">${o.pie}</div>`:''}`;
+const FECHA=o=>FX(o,x=>`<span class="hora">${x[2]}</span>`);
+const RES=o=>FX(o,x=>`<span class="gol"><span>${x[2]}</span><span>${x[3]}</span></span>`);
+const RESF=o=>RES(o).replace('<div class="fx">','<div class="fx feed">');
+// Portada del carrusel semanal (feed): PORTADA({h1,sub,torneos:['🏴 Premier League',...]}). Después, un RESF por torneo.
+const PORTADA=o=>`${marca}<div class="txt" style="top:200px"><span class="etq">RESUMEN DE LA SEMANA</span><h1 style="margin-top:24px">${o.h1}</h1><p>${o.sub}</p>
+  ${FIL(o.torneos).replace('class="tarjeta"','class="tarjeta" style="margin-top:40px"')}</div><div class="cancha" style="height:150px"></div><div class="pie" style="font-size:36px">Deslizá 👉</div>`;
+// Premier League, Boxing Day (26 y 27/12/2026). Horarios: Premier League vía dragonfootball y lapremierleague (UK -3 h).
+PL.hfpl1=FECHA({etq:'PREMIER LEAGUE',h1:'Se juega<br><em>el Boxing Day</em> 🎄',sub:'Sábado 26 y domingo 27 · hora argentina',
+  dias:[{dia:'Sábado 26',p:[['villa','leeds','9:30'],['everton','sunderland','12:00'],['fulham','brighton','12:00'],
+    ['ipswich','brentford','12:00'],['tottenham','bournemouth','12:00'],['hull','liverpool','14:30'],['newcastle','city','17:00']]},
+   {dia:'Domingo 27',p:[['coventry','chelsea','11:00'],['united','forest','13:30'],['palace','arsenal','16:00']]}],
+  pie:'Cargá tu pronóstico antes del cierre ⏰'});
 const sel=new URLSearchParams(location.search).get('p');
 const L=document.getElementById('lista');
 if(sel){document.body.style.background='transparent';L.className='';L.style.padding=0;}

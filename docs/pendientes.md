@@ -49,7 +49,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       (final, River por penales); Mundial F2 Colombia 1-0 RD Congo.
 - [x] **Más de 1000 registrados:** paginado en producción desde el 2026-12-18 (`todas()` en `utilidades.js`: tablas, estado de la fecha,
       perfil, En vivo y listas de usuarios), probado por Franco en localhost. `tabla-publica` paginada el 2026-12-20
-      (de a 1000, por `usuario_id`): falta que Franco la suba a producción.
+      (de a 1000, por `usuario_id`) y subida por Franco (verificada el 2026-12-21).
 - [ ] **Probar en un celular real** un aviso y la elección por torneo, y abrir una 🌐 tabla pública (D-061).
 - [x] **Reglamento nuevo:** pegado por Franco el 2026-12-18 (con la tabla por año).
 - [x] **Premier fechas 1 y 2:** borrados los 40 partidos repetidos o de la otra fecha, sin pronósticos (2026-12-17).
