@@ -336,7 +336,9 @@ const TEMAS={
   base:'linear-gradient(#0a1f45,#06132b)',fin:'#0a1f45',etq:'background:linear-gradient(90deg,#d7262e,#f4b81c 40%,#1a8f4c 70%,#1d6fc9);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4)',borde:'#f4b81c'},
 };
 const LOGO={conmebol:'https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_80/v1797907804/conmebol.0b61f8ff_v032zs.png',
- fifa:'https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_80/v1797907818/fifa.f4b95618_hwtteh.png'};
+ fifa:'https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_80/v1797907818/fifa.f4b95618_hwtteh.png',
+ // Copa América 2028: tiene partes blancas (la copa y el texto), va sin tarjeta crema (logoSolo).
+ copa_america:'https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_80/v1797909249/CA_pyqs3l.png'};
 // Plantilla de noticia (la de n3): NOTI({c1,c2 colores de las franjas, esc escudo, tarjeta html, etq, h1, p, fuentes}).
 // o.bg reemplaza las franjas; o.esc2 pone un segundo escudo después de la tarjeta (clásicos, finales).
 // o.tema (TEMAS: libertadores, sudamericana, conmebol, champions, mundial) pone fondo, base y etiqueta de la competición;
@@ -344,7 +346,8 @@ const LOGO={conmebol:'https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_
 const NOTI=o=>{const t=TEMAS[o.tema]||{};const bg=o.bg||t.bg||`repeating-linear-gradient(115deg,${o.c1} 0 90px,${o.c2} 90px 180px)`;
  return `${t.base?`<div style="position:absolute;inset:0;background:${t.base}"></div>`:''}<div class="foto" style="background:${bg};${t.base?`--base:${t.fin}`:''}"></div>${t.extra||''}${marca}
   <div style="position:absolute;left:0;right:0;top:120px;display:flex;justify-content:center;align-items:center;gap:${o.logo&&o.tarjeta?28:40}px">
-   ${o.logo?`<div class="tarjeta" style="padding:22px;box-shadow:0 10px 0 rgba(0,0,0,.35)${t.borde?`,0 0 0 6px ${t.borde}`:''}"><img src="${o.logo}" style="width:${o.logoTam||(o.tarjeta?250:330)}px;height:${o.logoTam||(o.tarjeta?250:330)}px;object-fit:contain;display:block"></div>`:''}
+   ${o.logo&&o.logoSolo?`<img src="${o.logo}" style="width:${o.logoTam||380}px;height:${o.logoTam||380}px;object-fit:contain;filter:drop-shadow(0 12px 0 rgba(0,0,0,.4))">`:''}
+   ${o.logo&&!o.logoSolo?`<div class="tarjeta" style="padding:22px;box-shadow:0 10px 0 rgba(0,0,0,.35)${t.borde?`,0 0 0 6px ${t.borde}`:''}"><img src="${o.logo}" style="width:${o.logoTam||(o.tarjeta?250:330)}px;height:${o.logoTam||(o.tarjeta?250:330)}px;object-fit:contain;display:block"></div>`:''}
    ${o.esc?`<img src="${o.esc}" style="width:${o.esc2?300:380}px;height:${o.esc2?300:380}px;object-fit:contain;filter:drop-shadow(0 14px 0 rgba(0,0,0,.45))">`:''}
    ${o.tarjeta?`<div class="tarjeta" style="text-align:center;padding:26px 34px">${o.tarjeta}</div>`:''}
    ${o.esc2?`<img src="${o.esc2}" style="width:300px;height:300px;object-fit:contain;filter:drop-shadow(0 14px 0 rgba(0,0,0,.45))">`:''}</div>
@@ -413,6 +416,7 @@ PL.n13=MARCA_FONDO(NOTI({tema:'mundial',logo:LOGO.fifa,etq:'MUNDIAL 2030',tarjet
   p:'La FIFA descartó el plan de 64. Será en España, Portugal y Marruecos, con un partido en Argentina, Uruguay y Paraguay. ¿Lo pronosticamos? 👀',
   fuentes:'La Jornada, Proceso, ESPN'}));
 // Muestras de los temas (no se publican): x + tema.
+PL.xca=MARCA_FONDO(NOTI({tema:'copa_america',logo:LOGO.copa_america,logoSolo:true,etq:'COPA AMÉRICA',tarjeta:T3('2028','Estados Unidos','9/6 al 9/7'),h1:'Muestra del<br><em>tema</em>',p:'Así se ven las placas de la Copa América.',fuentes:'—'}));
 for(const [k,t,e] of [['xlib','libertadores','COPA LIBERTADORES'],['xsud','sudamericana','COPA SUDAMERICANA'],['xucl','champions','CHAMPIONS LEAGUE']])
  PL[k]=MARCA_FONDO(NOTI({tema:t,logo:t==='champions'?null:LOGO.conmebol,etq:e,tarjeta:T3('2027','muestra','del tema'),h1:'Muestra del<br><em>tema</em>',p:'Así se ven las placas de esta competición.',fuentes:'—'}));
 // Historias de las destacadas (2026-12-20). Sin fechas: quedan fijas en el perfil.
