@@ -355,6 +355,39 @@ PL.n7=NOTI({bg:'linear-gradient(115deg,#7cc3ea 0 38%,#c8102e 38% 56%,#7cc3ea 56%
   h1:'Arsenal vuelve<br><em>a la Primera Nacional</em>',
   p:`Perdió <span style="white-space:nowrap">1-0</span> con Camioneros en Sarandí, empató el global y lo ganó en los penales. En 2027 lo vas a pronosticar en la Primera Nacional. 👀`,
   fuentes:'Solo Ascenso, Radio Gol'}).replace('<div class="marca">','<div class="marca" style="background:rgba(12,41,24,.9);padding:6px 18px;border-radius:12px;top:46px;left:50px">');
+// Noticias del 21/12/2026 (n8–n13), cada una en su propio posteo.
+const MARCA_FONDO=s=>s.replace('<div class="marca">','<div class="marca" style="background:rgba(12,41,24,.9);padding:6px 18px;border-radius:12px;top:46px;left:50px">');
+const T3=(a,b,c)=>`<div style="font:700 110px/1 'Barlow Condensed'">${a}</div><div style="font:700 34px Barlow;margin-top:8px">${b}</div><div style="font:600 28px Barlow;color:#5b625a;margin-top:6px">${c}</div>`;
+ESC.independiente='https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_80/v1783183212/IMG_9247_pkydji.png';
+ESC.newells='https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_80/v1783183213/IMG_9258_xz2ri8.png';
+ESC.ipswich='https://res.cloudinary.com/cdupojuy/image/upload/f_webp,q_80/v1796646525/IMG_1225_kxqyne.png';
+PL.n8=MARCA_FONDO(NOTI({c1:'#d0021b',c2:'#a00012',esc:ESC.independiente,etq:'NUEVO DT',tarjeta:T3('2027','hasta diciembre','Arranca el 26/12'),
+  h1:'Gustavo Álvarez,<br><em>DT de Independiente</em>',
+  p:'Llega desde Liga de Quito y reemplaza a Jadson Viera. El 26 arranca la pretemporada. ¿Cambia tu pronóstico para el Rojo en el Apertura? 👀',
+  fuentes:'Infobae, MisionesOnline, Doble Amarilla'}));
+PL.n9=MARCA_FONDO(NOTI({c1:'#c8102e',c2:'#111111',esc:ESC.newells,etq:'NUEVO DT',tarjeta:T3('15','años después','vuelve a dirigir en el país'),
+  h1:'Berizzo vuelve<br><em>a Newell’s</em>',
+  p:`Surgido en el club, firmó por una temporada y reemplaza a Kudelka. Su último equipo en Argentina fue Estudiantes, en 2011. ¿Cómo ves a la Lepra en el Apertura? 👀`,
+  fuentes:'Rosario3, El Litoral, Noticias Argentinas'}));
+PL.n10=MARCA_FONDO(NOTI({c1:'#0b2d6b',c2:'#f4f4f0',esc:ESC.talleres,etq:'SALIDA',tarjeta:T3('9','partidos dirigidos','desde septiembre'),
+  h1:'Talleres despidió<br><em>a De Felippe</em>',
+  p:'El club anunció que no sigue de cara a 2027, y el reemplazante todavía no es oficial. Con Pavón recién llegado, ¿cómo ves a la T en el Apertura? 👀',
+  fuentes:'La Nación, El Doce, Ámbito'}));
+PL.n11=MARCA_FONDO(NOTI({c1:'#0044a9',c2:'#f4f4f0',esc:ESC.ipswich,etq:'PREMIER LEAGUE',tarjeta:T3(nb('0-4'),'vs. Brighton','10 partidos sin ganar'),
+  h1:`Ipswich echó<br><em>a Gary O’Neil</em>`,
+  p:`Después del ${nb('0-4')} con Brighton quedó en zona de descenso y sin DT. El sábado 26 recibe a Brentford en el Boxing Day: ¿se viene la reacción? 👀`,
+  fuentes:'Sky Sports, ESPN, NST'}));
+PL.n12=MARCA_FONDO(NOTI({c1:'#0b1f4d',c2:'#13306e',etq:'LIBERTADORES Y SUDAMERICANA',
+  tarjeta:`<div style="text-align:left;font:700 36px/1.25 Barlow;min-width:820px">
+    <div class="fila">🚫 Los del mismo grupo no se cruzan en octavos</div><div class="fila">🔄 Más cambios en las listas</div>
+    <div class="fila">⚖️ "Ley Rojo": puede excluir jugadores mal anotados</div></div>`,
+  h1:'Las copas 2027,<br><em>con reglas nuevas</em>',
+  p:'La Libertadores arranca en febrero y la Sudamericana en marzo; los grupos, en abril. ¿Ya sabés a quién vas a bancar? 👀',
+  fuentes:'Líbero, Alerta Digital, El Intransigente'}));
+PL.n13=MARCA_FONDO(NOTI({c1:'#0f2a4a',c2:'#1d4f80',etq:'MUNDIAL 2030',tarjeta:T3('48','selecciones','no van a ser 64'),
+  h1:'El Mundial 2030<br><em>será de 48</em>',
+  p:'La FIFA descartó el plan de 64. Será en España, Portugal y Marruecos, con un partido en Argentina, Uruguay y Paraguay. ¿Lo pronosticamos? 👀',
+  fuentes:'La Jornada, Proceso, ESPN'}));
 // Historias de las destacadas (2026-12-20). Sin fechas: quedan fijas en el perfil.
 const HIST=(cuerpo,pie)=>`${marca}<div class="txt">${cuerpo}</div><div class="cancha" style="height:260px"></div>${pie?`<div class="pie" style="bottom:90px;font-size:44px">${pie}</div>`:''}`;
 const FIL=l=>`<div class="tarjeta">${l.map(x=>`<div class="fila"><span>${x}</span></div>`).join('')}</div>`;
