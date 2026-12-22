@@ -50,8 +50,17 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] **Más de 1000 registrados:** paginado en producción desde el 2026-12-18 (`todas()` en `utilidades.js`: tablas, estado de la fecha,
       perfil, En vivo y listas de usuarios), probado por Franco en localhost. `tabla-publica` paginada el 2026-12-20
       (de a 1000, por `usuario_id`) y subida por Franco (verificada el 2026-12-21).
+- [ ] **Fixture del Apertura 2027:** sorteado el 2026-12-22 y copiado del video oficial en `docs/fixture-2027.md` (Apertura y Clausura).
+      Falta (Franco): copia de seguridad, `sql/66` (prepara las 19 fechas, una sola vez) y después **una fecha por vez** con
+      `sql/fixture-apertura-2027/fecha-NN.sql` cuando estén los horarios; cierre y horarios desde el panel. Franco lo corrió en producción
+      el 2026-12-22 y los partidos se ven (cargó solo la fecha 1).
+      Carrusel del fixture completo (17 placas, `fix0`–`fix16`) y placa `n14` (los clásicos) hechos, sin publicar. Reel "Salió el fixture" grabado (`~/Descargas/senal-de-gol-videos/22-12-salio-el-fixture.mp4`), sin publicar.
+- [ ] **Copa Argentina 2027:** sorteada el 2026-12-22. Carrusel `cop0`–`cop5` hecho, sin publicar. Los 13 escudos que faltaban ya están en
+      `public/js/equipos.js` (sin publicar en la web). Falta el SQL de los 32avos (producción tenía 1 partido en la fase 1 en la copia del 18/12: revisar).
+- [ ] **Primera Nacional 2027:** sorteada el 2026-12-22; fixture en `docs/fixture-primera-nacional-2027.md` y carrusel `nac0`–`nac19`, sin publicar.
+      Son 36 fechas, la 7 y la 25 interzonales; arranca el 13/2. Falta el SQL: el torneo tenía 14 fechas cargadas en la copia del 18/12.
 - [ ] **Copa América (D-068):** `sql/65` y `partidos-api` subidos por Franco el 2026-12-22 (verificado). Falta subir la página (APP_VERSION 2026122201)
-      y poner el logo como ícono (comando en `sql/65`).
+      (revisar si ya está). Logo puesto como ícono por Franco el 2026-12-22.
 - [ ] **Probar en un celular real** un aviso y la elección por torneo, y abrir una 🌐 tabla pública (D-061).
 - [x] **Reglamento nuevo:** pegado por Franco el 2026-12-18 (con la tabla por año).
 - [x] **Premier fechas 1 y 2:** borrados los 40 partidos repetidos o de la otra fecha, sin pronósticos (2026-12-17).

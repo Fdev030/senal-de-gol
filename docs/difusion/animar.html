@@ -413,13 +413,24 @@ Pantalla: pronostico Defensores del Choripán 3-0 Club Asado Juniors
 Marta (sorpresa): ¿Y si pierden?
 Cacho (enojado): Me pongo la misma media hasta que ganemos. No se lava.
 Marta (niega): Cacho, por favor.`},
- 'Salió el fixture':{modo:'escena',g:`Narrador: Salió el fixture del Apertura...
+ 'Salió el fixture':{modo:'escena',g:`Título: Apertura 2027
+Gancho: Salió el fixture y Cacho ya lo tiene resuelto 😅
+Cacho (grita): ¡Salió el fixture! ¡Salió el fixture!
 Pantalla: fixture
-Cacho (festeja): ¡Ya cargué todas las fechas!
-Osvaldo: Cacho, son las tres de la mañana.
-Cacho: Tres a cero. Todas. No había mucho que pensar.
+Osvaldo (piensa): Quince fechas. Hay que analizarlo con calma.
+Cacho (festeja): Ya lo analicé. Tres a cero. Todas.
+Pantalla: no
+Marta (sorpresa): ¿Las quince, Cacho?
+Nico (celular): Esperen. ¿Y Boca River cuándo es?
+Pantalla: fixture clasicos
+Osvaldo (asiente): Fecha diez. El primer fin de semana de abril.
+Pantalla: no
+Gonza (señala): Yo ya sé cómo sale. Después les digo.
+Osvaldo (niega): Después no, Gonzalo. Antes. Y queda guardado.
 Pantalla: grupo Los del asado
-Gonza (señala): Armá tu grupo antes de la fecha uno. Después no llores.`},
+Marta: Listo, el primero de enero armo el grupo. Y el que no se anota, lava los platos.
+Pantalla: no
+Todos (festeja):`},
  'El 2026 de Gonza':{modo:'escena',g:`Título: El 2026 de Gonza
 Gancho: Todos tenemos un amigo que "lo vio venir" 🙄
 Gonza (señala): Muchachos, hagamos el resumen del año. Yo lo vi venir todo.
@@ -725,6 +736,9 @@ function escudo(n){let x=0;for(const ch of n)x=(x*31+ch.charCodeAt(0))>>>0;
 const hdr=tab=>`<div class="ap-hdr"><span class="ap-logo">SEÑAL DE <i>GOL</i></span><span class="ap-av">M</span></div><div class="ap-tabs">${['Pronósticos','Tabla','Grupos','Chat'].map(x=>`<span class="${x===tab?'on':''}">${x}</span>`).join('')}</div>`;
 const partido=(L,gl,gv,V,main)=>`<div class="pc ${main?'main':''}"><div class="eq">${escudo(L)}<span>${h(L)}</span></div><div class="gol">${gl}</div><b>-</b><div class="gol">${gv}</div><div class="eq">${escudo(V)}<span>${h(V)}</span></div></div>`;
 function contar(el,desde,hasta,ms){const t0=performance.now();return new Promise(ok=>{const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);el.textContent=Math.round(desde+(hasta-desde)*k);k<1?requestAnimationFrame(f):ok();};f();});}
+const FXE={BEL:['Belgrano','v1783183214/IMG_9271_fm9u05.png'],BOC:['Boca','v1783183213/IMG_9248_ugblmr.png'],EST:['Estudiantes','v1783183213/IMG_9253_s520mh.png'],GLP:['Gimnasia','v1783183215/IMG_9275_qdwjlk.png'],GOD:['Godoy Cruz','v1783221594/IMG_9346_uqsy3l.png'],HUR:['Huracán','v1783183215/IMG_9277_e0ew8t.png'],IND:['Independiente','v1783183212/IMG_9247_pkydji.png'],INS:['Instituto','v1783183214/IMG_9255_lqskzc.png'],LAN:['Lanús','v1783183214/IMG_9257_lvc5zq.png'],MAD:['Dep. Madryn','v1783309710/IMG_9448_cy4t29.png'],NOB:['Newell’s','v1783183213/IMG_9258_xz2ri8.png'],RAC:['Racing','v1783183215/IMG_9282_rchnuk.png'],RIE:['Dep. Riestra','v1783183213/IMG_9252_xdvot0.png'],RIV:['River','v1783169886/IMG_9236_wppxvs.png'],ROS:['Rosario Central','v1783183215/IMG_9283_flgmiv.png'],SLO:['San Lorenzo','v1783183215/IMG_9260_qpwhjs.png'],TAL:['Talleres','v1783183215/IMG_9261_kyyqon.png'],TIG:['Tigre','v1783183215/IMG_9286_n1qswq.png'],VEL:['Vélez','v1783183212/IMG_9263_szzzat.png']};
+const fxImg=k=>`<img src="https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/${FXE[k][1]}" style="width:24px;height:24px;object-fit:contain">`;
+Object.keys(FXE).forEach(k=>{const i=new Image();i.src=`https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/${FXE[k][1]}`;}); // precarga
 const PANT={
  async pronostico(s,arg){
   const m=arg.match(/^(.*?)\s+(\d+)\s*(?:-|–|\sa\s)\s*(\d+)\s+(.*)$/);
@@ -776,11 +790,13 @@ const PANT={
   s.innerHTML=`<div class="lock"><div class="hora">20:59</div><div class="dia">domingo 24 de enero</div><div class="noti"><div class="ic">⚽</div><div><b>SEÑAL DE GOL · AHORA</b><p>${h(arg||'⏰ Falta 1 hora para que cierre la Fecha 1. ¡Cargá tus pronósticos!')}</p></div></div></div>`;
   await espera(450);s.querySelector('.noti').classList.add('ver');await espera(1800);
  },
- async fixture(s){
-  const P=[['SÁB 17:00','Atlético Fernet','Sportivo Mate'],['SÁB 19:15','Defensores del Choripán','Club Asado Juniors'],['SÁB 21:30','Unión Facturas','Deportivo Medialuna'],['DOM 16:00','Juventud Empanada','Central Chimichurri'],['DOM 18:15','Estrella del Dulce de Leche','Atlético Alfajor'],['DOM 20:30','Sportivo Provoleta','Defensores del Mate Cocido']];
-  s.innerHTML=`<div class="fx"><div class="fx-t">FECHA 1</div><div class="fx-s">APERTURA 2027</div>${P.map(p=>`<div class="fx-p"><span class="d">${p[0]}</span>${escudo(p[1])}<span class="n">${h(p[1])}</span><b>vs</b><span class="n v">${h(p[2])}</span>${escudo(p[2])}</div>`).join('')}<div class="fx-pie">⚽ No te olvides de hacer tus pronósticos</div><div class="fx-link">${LINK}</div></div>`;
-  for(const e of s.querySelectorAll('.fx-p')){await espera(220);e.classList.add('ver');}
-  await espera(1500);
+ // Datos del sorteo del 22/12/2026 (docs/fixture-2027.md): "Pantalla: fixture" = fecha 1; "Pantalla: fixture clasicos" = los clásicos.
+ async fixture(s,arg){
+  const cl=/cl[aá]sic/i.test(arg||'');
+  const P=cl?[['NOB', 'ROS', 'F4'], ['GLP', 'EST', 'F7'], ['BEL', 'TAL', 'F9'], ['BOC', 'RIV', 'F10'], ['SLO', 'HUR', 'F11'], ['RAC', 'IND', 'F12']]:[['RIV', 'GLP'], ['EST', 'BOC'], ['RAC', 'GOD'], ['MAD', 'IND'], ['LAN', 'SLO'], ['TAL', 'INS'], ['RIE', 'ROS'], ['TIG', 'VEL']];
+  s.innerHTML=`<div class="fx"><div class="fx-t">${cl?'CLÁSICOS':'FECHA 1'}</div><div class="fx-s">APERTURA 2027</div>${P.map(p=>`<div class="fx-p" style="grid-template-columns:${cl?'20px ':''}24px minmax(0,1fr) 11px minmax(0,1fr) 24px;gap:${cl?2:3}px;font-size:${cl?9.8:11}px;${p[2]==='F10'?'background:var(--oro);color:#0a3d1a':''}">${cl?`<span class="d" style="font-size:11px;${p[2]==='F10'?'color:#0a3d1a':''}">${p[2]}</span>`:''}${fxImg(p[0])}<span class="n">${FXE[p[0]][0]}</span><b>vs</b><span class="n v">${FXE[p[1]][0]}</span>${fxImg(p[1])}</div>`).join('')}<div class="fx-pie">${cl?'⚽ ¿Quién gana el tuyo?':'⚽ Y siete partidos más'}</div><div class="fx-link">${LINK}</div></div>`;
+  for(const e of s.querySelectorAll('.fx-p')){await espera(200);e.classList.add('ver');}
+  await espera(1300);
  }
 };
 const tipoPantalla=t=>({pronosticos:'pronostico',prode:'pronostico',posiciones:'tabla',resultado:'puntos',invitar:'grupo',grupos:'grupo',notificacion:'aviso'}[t]||t);

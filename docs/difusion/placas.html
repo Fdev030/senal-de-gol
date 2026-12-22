@@ -436,6 +436,12 @@ PL.n13=MARCA_FONDO(NOTI({tema:'mundial',logo:LOGO.fifa,etq:'MUNDIAL 2030',tarjet
   h1:'El Mundial 2030<br><em>será de 48</em>',
   p:'La FIFA descartó el plan de 64. Será en España, Portugal y Marruecos, con un partido en Argentina, Uruguay y Paraguay. ¿Lo pronosticamos? 👀',
   fuentes:'La Jornada, Proceso, ESPN'}));
+// Fixture 2027 (sorteo del 22/12, video oficial de la LPF; docs/fixture-2027.md).
+PL.n14=MARCA_FONDO(NOTI({torneo:'apertura',c1:'#1d6b38',c2:'#0f3520',etq:'SALIÓ EL FIXTURE',
+  tarjeta:`<div style="text-align:left;font:700 36px/1.2 Barlow;min-width:800px">${[['Newell’s - Central','F4 · 14/2'],['Gimnasia - Estudiantes','F7 · 7/3'],['Belgrano - Talleres','F9 · 21/3'],['Boca - River','F10 · 4/4'],['San Lorenzo - Huracán','F11 · 11/4'],['Racing - Independiente','F12 · 18/4']].map(x=>`<div style="display:flex;justify-content:space-between;gap:30px;padding:7px 0;border-bottom:2px solid rgba(0,0,0,.1)"><span>${x[0]}</span><span style="color:#5b625a">${nb(x[1])}</span></div>`).join('')}</div>`,
+  h1:'Estos son<br><em>los clásicos</em>',
+  p:'El Apertura 2027 arranca el fin de semana del 24 de enero, con Estudiantes - Boca y River - Gimnasia en la fecha 1. ¿Cuál ya tenés pronosticado? 👀',
+  fuentes:'Liga Profesional (sorteo oficial), ESPN'}));
 // Muestras de los temas (no se publican): x + tema.
 PL.xca=MARCA_FONDO(NOTI({tema:'copa_america',logo:LOGO.copa_america,logoSolo:true,etq:'COPA AMÉRICA',tarjeta:T3('2028','Estados Unidos','9/6 al 9/7'),h1:'Muestra del<br><em>tema</em>',p:'Así se ven las placas de la Copa América.',fuentes:'—'}));
 for(const [k,t,e] of [['xlib','libertadores','COPA LIBERTADORES'],['xsud','sudamericana','COPA SUDAMERICANA'],['xucl','champions','CHAMPIONS LEAGUE']])
@@ -514,6 +520,129 @@ PL.hfpl1=FECHA({torneo:'premier',etq:'PREMIER LEAGUE',h1:'Se juega<br><em>el Box
     ['ipswich','brentford','12:00'],['tottenham','bournemouth','12:00'],['hull','liverpool','14:30'],['newcastle','city','17:00']]},
    {dia:'Domingo 27',p:[['coventry','chelsea','11:00'],['united','forest','13:30'],['palace','arsenal','16:00']]}],
   pie:'Cargá tu pronóstico antes del cierre ⏰'});
+// Carrusel del fixture del Apertura 2027 (17 placas, claves fix0 a fix16; datos de docs/fixture-2027.md). El último de cada fecha es el clásico.
+eqs([['ARG','Argentinos','v1783183213/IMG_9267_iwsdnx.png'],
+ ['GMZ','Gimnasia (Mza)','v1783183212/IMG_9254_uxc4qf.png'],
+ ['RAC','Racing','v1783183215/IMG_9282_rchnuk.png'],
+ ['GOD','Godoy Cruz','v1783221594/IMG_9346_uqsy3l.png'],
+ ['RIV','River','v1783169886/IMG_9236_wppxvs.png'],
+ ['GLP','Gimnasia (LP)','v1783183215/IMG_9275_qdwjlk.png'],
+ ['UNI','Unión','v1783183213/IMG_9264_yu7ql6.png'],
+ ['BEL','Belgrano','v1783183214/IMG_9271_fm9u05.png'],
+ ['LAN','Lanús','v1783183214/IMG_9257_lvc5zq.png'],
+ ['SLO','San Lorenzo','v1783183215/IMG_9260_qpwhjs.png'],
+ ['NOB','Newell’s','v1783183213/IMG_9258_xz2ri8.png'],
+ ['BAR','Barracas','v1783183214/IMG_9274_melhcw.png'],
+ ['CCO','Central Córdoba','v1783183214/IMG_9249_tjffp5.png'],
+ ['DYJ','Defensa y Justicia','v1783183213/IMG_9250_yjylfy.png'],
+ ['IRI','Ind. Rivadavia','v1783183215/IMG_9279_fahseg.png'],
+ ['PLA','Platense','v1783183212/IMG_9259_tracra.png'],
+ ['MAD','Dep. Madryn','v1783309710/IMG_9448_cy4t29.png'],
+ ['IND','Independiente','v1783183212/IMG_9247_pkydji.png'],
+ ['EST','Estudiantes (LP)','v1783183213/IMG_9253_s520mh.png'],
+ ['BOC','Boca','v1783183213/IMG_9248_ugblmr.png'],
+ ['TAL','Talleres','v1783183215/IMG_9261_kyyqon.png'],
+ ['INS','Instituto','v1783183214/IMG_9255_lqskzc.png'],
+ ['HUR','Huracán','v1783183215/IMG_9277_e0ew8t.png'],
+ ['BAN','Banfield','v1783183213/IMG_9269_hezlfq.png'],
+ ['RIE','Dep. Riestra','v1783183213/IMG_9252_xdvot0.png'],
+ ['ROS','Rosario Central','v1783183215/IMG_9283_flgmiv.png'],
+ ['SAR','Sarmiento','v1783221444/IMG_9345_ozpm9o.png'],
+ ['TUC','Atl. Tucumán','v1783183213/IMG_9268_srpewu.png'],
+ ['TIG','Tigre','v1783183215/IMG_9286_n1qswq.png'],
+ ['VEL','Vélez','v1783183212/IMG_9263_szzzat.png']]);
+const FIXTURE=[['24/1','ARG-GMZ RAC-GOD RIV-GLP UNI-BEL LAN-SLO NOB-BAR CCO-DYJ IRI-PLA MAD-IND EST-BOC TAL-INS HUR-BAN RIE-ROS SAR-TUC TIG-VEL'],
+ ['31/1','DYJ-NOB BAR-LAN SLO-UNI BEL-RIV GLP-RAC GOD-ARG GMZ-TIG ROS-SAR BAN-RIE INS-HUR BOC-TAL IND-EST PLA-MAD VEL-IRI TUC-CCO'],
+ ['7/2','TIG-GOD ARG-GLP RAC-BEL BOC-SLO UNI-BAR LAN-DYJ NOB-CCO MAD-VEL EST-PLA TAL-IND HUR-RIV RIE-INS SAR-BAN ROS-TUC GMZ-IRI'],
+ ['14/2','CCO-LAN DYJ-UNI BAR-BOC SLO-RAC BEL-ARG GLP-TIG GOD-GMZ BAN-TUC INS-SAR RIV-RIE IND-HUR PLA-TAL VEL-EST IRI-MAD NOB-ROS'],
+ ['21/2','GMZ-GLP TIG-BEL ARG-SLO RAC-BAR RIV-DYJ UNI-CCO LAN-NOB EST-IRI TAL-VEL HUR-PLA RIE-IND SAR-BOC TUC-INS ROS-BAN GOD-MAD'],
+ ['28/2','NOB-UNI CCO-RIV DYJ-RAC BAR-ARG SLO-TIG BEL-GMZ GLP-GOD INS-ROS BOC-TUC IND-SAR PLA-RIE VEL-HUR IRI-TAL MAD-EST LAN-BAN'],
+ ['7/3','GOD-BEL GMZ-SLO TIG-BAR ARG-DYJ RAC-CCO BOC-NOB UNI-LAN TAL-MAD HUR-IRI RIE-VEL SAR-PLA TUC-IND ROS-RIV BAN-INS GLP-EST'],
+ ['14/3','LAN-BOC NOB-RAC CCO-ARG DYJ-TIG BAR-GMZ SLO-GOD BEL-GLP RIV-BAN IND-ROS PLA-TUC VEL-SAR IRI-RIE MAD-HUR EST-TAL UNI-INS'],
+ ['21/3','GLP-SLO GOD-BAR GMZ-DYJ TIG-CCO ARG-NOB RAC-LAN RIV-UNI HUR-EST RIE-MAD SAR-IRI TUC-VEL ROS-PLA BAN-IND INS-BOC BEL-TAL'],
+ ['4/4','UNI-RAC LAN-ARG NOB-TIG CCO-GMZ DYJ-GOD BAR-GLP SLO-BEL IND-INS PLA-BAN VEL-ROS IRI-TUC MAD-SAR EST-RIE TAL-HUR BOC-RIV'],
+ ['11/4','BEL-BAR GLP-DYJ GOD-CCO GMZ-NOB TIG-LAN ARG-UNI RAC-RIV RIE-TAL SAR-EST TUC-MAD ROS-IRI BAN-VEL INS-PLA BOC-IND SLO-HUR'],
+ ['18/4','RIV-ARG UNI-TIG LAN-GMZ NOB-GOD CCO-GLP DYJ-BEL BAR-SLO PLA-BOC VEL-INS IRI-BAN MAD-ROS EST-TUC TAL-SAR HUR-RIE RAC-IND'],
+ ['25/4','SLO-DYJ BEL-CCO GLP-NOB GOD-LAN GMZ-UNI TIG-RIV ARG-RAC SAR-HUR TUC-TAL ROS-EST BAN-MAD INS-IRI BOC-VEL IND-PLA BAR-RIE'],
+ ['2/5','RAC-TIG RIV-GMZ UNI-GOD LAN-GLP NOB-BEL CCO-SLO DYJ-BAR VEL-IND IRI-BOC MAD-INS EST-BAN TAL-ROS HUR-TUC RIE-SAR ARG-PLA'],
+ ['9/5','BAR-CCO SLO-NOB TAL-LAN GLP-UNI GOD-RIV GMZ-RAC TIG-ARG TUC-RIE ROS-HUR BAN-BEL INS-EST BOC-MAD IND-IRI PLA-VEL SAR-DYJ']];
+const imgE=(k,t)=>`<img src="${EQ[k][1].replace('/f_webp','/e_trim/f_webp')}" style="width:${t}px;height:${t}px;object-fit:contain;flex:none">`;
+FIXTURE.forEach(([dia,ps],i)=>{PL['fix'+(i+1)]=`${marca}<div class="num">Apertura 2027</div>
+ <div style="position:absolute;left:64px;right:64px;top:120px;display:flex;justify-content:space-between;align-items:flex-end"><h1 style="font-size:112px">Fecha <em>${i+1}</em></h1><div style="font:700 42px Barlow;color:#e3ece1;padding-bottom:12px">Fin de semana del ${dia}</div></div>
+ <div class="tarjeta" style="position:absolute;left:48px;right:48px;top:256px;padding:14px 20px">${ps.split(' ').map((p,j)=>{const [a,b]=p.split('-'),c=j===14;
+  return `<div style="display:grid;grid-template-columns:1fr 50px 1fr;align-items:center;height:65px;font:700 34px Barlow;white-space:nowrap;${c?'background:#ffe9a8;border-radius:14px':j<13?'border-bottom:2px solid #e7e1cf':''}">
+   <span style="display:flex;justify-content:flex-end;align-items:center;gap:14px">${EQ[a][0]}${imgE(a,50)}</span><span style="text-align:center;font-size:26px;color:#5b625a">vs</span><span style="display:flex;align-items:center;gap:14px">${imgE(b,50)}${EQ[b][0]}</span></div>`;}).join('')}</div>
+ <div style="position:absolute;left:64px;right:64px;bottom:22px;text-align:center;font:600 25px Barlow;color:#cfe0cc">🟡 Clásico o pareja de la fecha · Días y horarios a confirmar por la Liga</div>`;});
+PL.fix0=`${marca}<div class="txt" style="top:150px">${CHIP('apertura')}<span class="etq">LIGA PROFESIONAL</span><h1 style="margin-top:24px;font-size:132px">El fixture<br><em>completo</em></h1><p style="font-size:46px;margin-top:20px">Apertura 2027, fecha por fecha.</p></div>
+ <div class="tarjeta" style="position:absolute;left:64px;right:64px;top:650px;display:grid;grid-template-columns:repeat(6,1fr);gap:18px 10px;justify-items:center;padding:28px">${FIXTURE[0][1].split(/[ -]/).map(k=>imgE(k,88)).join('')}</div>
+ <div class="pie">Buscá a tu equipo 👉</div>`;
+PL.fix16=`${marca}<div class="txt" style="top:170px"><span class="etq">DESPUÉS DE LA FECHA 15</span><h1 style="margin-top:24px">Y ahí empieza<br><em>el mano a mano</em></h1>
+ <div class="tarjeta" style="margin-top:44px">${['✅ Pasan los 16 mejores de la tabla','⚔️ Octavos, cuartos y semis','🏆 La final, el fin de semana del 6/6'].map(x=>`<div class="fila"><span>${x}</span></div>`).join('')}</div>
+ <p>Armá tu grupo y pronosticá todo el Apertura con tus amigos. Es gratis.</p></div><div class="cancha" style="height:230px"></div><div class="pie" style="bottom:90px;font-size:46px">Señal de Gol abre el 1 de enero ⚽</div>`;
+// Carrusel de la Copa Argentina 2027 (sorteo del 22/12; La Nación, El Gráfico, Diario Uno y Vermouth coinciden en los 32 cruces). Claves cop0 a cop5.
+// Orden del cuadro: 1-16 un lado, 17-32 el otro. '*SIG' = todavía no hay escudo en Cloudinary: va uno genérico con siglas.
+const COPA=[['San Lorenzo','v1783183215/IMG_9260_qpwhjs.png','Kimberley (MdP)','v1797975950/Club_Atl%C3%A9tico_Kimberley_jwe2qu.png'],
+ ['Instituto','v1783183214/IMG_9255_lqskzc.png','Dep. Morón','v1783309714/IMG_9450_dyfybp.png'],
+ ['Vélez','v1783183212/IMG_9263_szzzat.png','San Martín (Fsa)','v1783315138/IMG_9483_eeevqd.png'],
+ ['Rosario Central','v1783183215/IMG_9283_flgmiv.png','Douglas Haig','v1797975928/Club_Atletico_Douglas_Haig_hn2cd0.png'],
+ ['Lanús','v1783183214/IMG_9257_lvc5zq.png','Olimpo','v1783312636/IMG_9478_ndfpu2.png'],
+ ['Defensa y Justicia','v1783183213/IMG_9250_yjylfy.png','Colón','v1783309706/IMG_9446_qognzx.png'],
+ ['Dep. Riestra','v1783183213/IMG_9252_xdvot0.png','Gimnasia (Jujuy)','v1783309717/IMG_9453_klglvj.png'],
+ ['Platense','v1783183212/IMG_9259_tracra.png','Berazategui','v1797975885/Asociacion_Deportiva_Berazategui_vka9h6.png'],
+ ['Racing','v1783183215/IMG_9282_rchnuk.png','Cipolletti','v1797975961/Club_Cipolletti_vg1avi.png'],
+ ['Gimnasia (Mza)','v1783183212/IMG_9254_uxc4qf.png','Midland','v1783309719/IMG_9457_k1qaww.png'],
+ ['Sarmiento','v1783221444/IMG_9345_ozpm9o.png','Dep. Maipú','v1783309709/IMG_9449_cxnlx6.png'],
+ ['Gimnasia (LP)','v1783183215/IMG_9275_qdwjlk.png','Excursionistas','v1797975938/Club_Atletico_Excursionistas_nptejm.png'],
+ ['Belgrano','v1783183214/IMG_9271_fm9u05.png','Sacachispas','v1797976040/Sacachispas_FC_fa7gid.png'],
+ ['Unión','v1783183213/IMG_9264_yu7ql6.png','Temperley','v1783309729/IMG_9467_fxhex1.png'],
+ ['Central Córdoba','v1783183214/IMG_9249_tjffp5.png','Camioneros','v1783312629/IMG_9472_nqvaar.png'],
+ ['River','v1783169886/IMG_9236_wppxvs.png','Sol de América (Fsa)','v1797975982/Club_Sol_de_Am%C3%A9rica_cnz9hm.png'],
+ ['Boca','v1783183213/IMG_9248_ugblmr.png','Atenas (Río IV)','v1783312631/IMG_9471_nm7mit.png'],
+ ['Atl. Tucumán','v1783183213/IMG_9268_srpewu.png','Ciudad Bolívar','v1783309708/IMG_9444_ag0w9f.png'],
+ ['Godoy Cruz','v1783221594/IMG_9346_uqsy3l.png','Colegiales','v1783309707/IMG_9445_htblkq.png'],
+ ['Talleres','v1783183215/IMG_9261_kyyqon.png','Luján','v1797975970/Club_Lujan_fydoja.png'],
+ ['Estudiantes (LP)','v1783183213/IMG_9253_s520mh.png','Arsenal','v1797799629/IMG_1445_glstla.png'],
+ ['Aldosivi','v1783183212/IMG_9265_jwlrkc.png','Almirante Brown','v1783309700/IMG_9438_xx50sh.png'],
+ ['Ind. Rivadavia','v1783183215/IMG_9279_fahseg.png','Tristán Suárez','v1783309728/IMG_9468_bxo8du.png'],
+ ['Independiente','v1783183212/IMG_9247_pkydji.png','Defensores (VR)','v1797975903/CASyD_de_Belgrano_ofc37f.png'],
+ ['Argentinos','v1783183213/IMG_9267_iwsdnx.png','Sp. Italiano','v1797975992/Club_Sportivo_Italiano_nrymvf.png'],
+ ['Barracas','v1783183214/IMG_9274_melhcw.png','Atlanta','v1783309703/IMG_9439_p852ut.png'],
+ ['Dep. Madryn','v1783309710/IMG_9448_cy4t29.png','Gimnasia y Tiro','v1783309716/IMG_9454_xmkqgm.png'],
+ ['Banfield','v1783183213/IMG_9269_hezlfq.png','Talleres (RE)','v1797976030/Remedios_de_Escalada_tpicwv.png'],
+ ['Newell’s','v1783183213/IMG_9258_xz2ri8.png','Cañuelas','v1797975892/Canuelas_FC_rdtnxq.png'],
+ ['Tigre','v1783183215/IMG_9286_n1qswq.png','Alvarado','v1797975918/Club_Atletico_Alvarado_ohiij8.png'],
+ ['Estudiantes (RC)','v1783183214/IMG_9272_zbapib.png','Ferro','v1783309712/IMG_9452_tzxfvf.png'],
+ ['Huracán','v1783183215/IMG_9277_e0ew8t.png','Gimnasia (Chiv.)','v1783312634/IMG_9474_cn1fl5.png']];
+const escC=(x,t)=>x[0]==='*'?`<span style="width:${t}px;height:${t*1.08}px;flex:none;display:grid;place-items:center;background:#1d6b38;color:#fff;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);font:700 ${t*.34}px 'Barlow Condensed';padding-bottom:${t*.18}px">${x.slice(1)}</span>`:`<img src="https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/${x}" style="width:${t}px;height:${t}px;object-fit:contain;flex:none">`;
+[0,1,2,3].forEach(i=>{PL['cop'+(i+1)]=`${marca}<div class="num">Copa Argentina 2027</div>
+ <div style="position:absolute;left:64px;right:64px;top:124px;display:flex;justify-content:space-between;align-items:flex-end"><h1 style="font-size:104px">32avos <em>de final</em></h1><div style="font:700 40px Barlow;color:#e3ece1;padding-bottom:12px">${i<2?'Un lado del cuadro':'El otro lado'}</div></div>
+ <div class="tarjeta" style="position:absolute;left:48px;right:48px;top:262px;padding:10px 20px">${COPA.slice(i*8,i*8+8).map((p,j)=>`<div style="display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;height:121px;font:700 35px/1.05 Barlow;${j<7?'border-bottom:2px solid #e7e1cf':''}">
+   <span style="display:flex;justify-content:flex-end;align-items:center;gap:16px;text-align:right">${p[0]}${escC(p[1],88)}</span><span style="text-align:center;font-size:28px;color:#5b625a">vs</span><span style="display:flex;align-items:center;gap:16px">${escC(p[3],88)}${p[2]}</span></div>`).join('')}</div>
+ <div style="position:absolute;left:64px;right:64px;bottom:22px;text-align:center;font:600 25px Barlow;color:#cfe0cc">Partido único en cancha neutral · Fechas y sedes a confirmar</div>`;});
+PL.cop0=`${marca}<div class="txt" style="top:150px">${CHIP('copa_arg')}<span class="etq">COPA ARGENTINA 2027</span><h1 style="margin-top:24px;font-size:132px">Los 32<br><em>cruces</em></h1><p style="font-size:46px;margin-top:20px">64 equipos, mano a mano desde el primer partido.</p></div>
+ <div class="tarjeta" style="position:absolute;left:64px;right:64px;top:760px;padding:26px 34px">${[16,15,8,23,0].map((n,j)=>{const p=COPA[n];return `<div style="display:flex;align-items:center;gap:18px;height:84px;font:700 38px Barlow;${j<4?'border-bottom:2px solid #e7e1cf':''}">${escC(p[1],62)}<span>${p[0]}</span><span style="margin-left:auto;color:#5b625a;font-size:34px">vs ${p[2]}</span></div>`;}).join('')}</div>
+ <div class="pie">Buscá a tu equipo 👉</div>`;
+PL.cop5=`${marca}<div class="txt" style="top:170px"><span class="etq">COPA ARGENTINA 2027</span><h1 style="margin-top:24px">¿Quién da<br><em>el batacazo?</em></h1>
+ ${FIL(['🆚 Un solo partido: el que pierde, afuera','🔥 Los clásicos, solo en la final','🏆 El campeón va a la Libertadores 2028']).replace('class="tarjeta"','class="tarjeta" style="margin-top:44px"')}
+ <p>Elegí tu candidato a dar el golpe y dejalo en los comentarios.</p></div><div class="cancha" style="height:230px"></div><div class="pie" style="bottom:90px;font-size:46px">Señal de Gol abre el 1 de enero ⚽</div>`;
+// Carrusel de la Primera Nacional 2027 (sorteo del 22/12). Claves nac0 a nac19. Parejas interzonales y arranque (13/2): transmisión oficial de LPF Play.
+// Cruces de zona: Vermouth, Ascenso del Interior y ESPN coinciden. Zona A: índices 0-17; zona B: 18-35. Ojo: la fecha 7 es la interzonal.
+const NAE=[["Almagro", "v1783309699/IMG_9437_ndvj6f.png"], ["Dep. Morón", "v1783309714/IMG_9450_dyfybp.png"], ["All Boys", "v1783309699/IMG_9436_esylev.png"], ["Excursionistas", "v1797975938/Club_Atletico_Excursionistas_nptejm.png"], ["Ferro", "v1783309712/IMG_9452_tzxfvf.png"], ["Temperley", "v1783309729/IMG_9467_fxhex1.png"], ["Almirante Brown", "v1783309700/IMG_9438_xx50sh.png"], ["Agropecuario", "v1783309698/IMG_9435_h7kyzw.png"], ["Racing (Cba)", "v1783309722/IMG_9462_lwppzt.png"], ["Quilmes", "v1783309723/IMG_9461_ywylk7.png"], ["Central Norte", "v1783309701/IMG_9441_mysk7h.png"], ["Chaco For Ever", "v1783309704/IMG_9443_iykc6h.png"], ["San Martín (SJ)", "v1783309727/IMG_9463_jfhglz.png"], ["Gimnasia (J)", "v1783309717/IMG_9453_klglvj.png"], ["Arsenal", "v1797799629/IMG_1445_glstla.png"], ["Patronato", "v1783309724/IMG_9460_emjo8y.png"], ["Aldosivi", "v1783183212/IMG_9265_jwlrkc.png"], ["Mitre (SdE)", "v1783309718/IMG_9458_vwwc5t.png"], ["Chacarita", "v1783309705/IMG_9442_snbfk3.png"], ["Estudiantes (BA)", "v1783309713/IMG_9451_uuzpaq.png"], ["Defensores de Belgrano", "v1783309711/IMG_9447_t3hpl8.png"], ["Colegiales", "v1783309707/IMG_9445_htblkq.png"], ["Atlanta", "v1783309703/IMG_9439_p852ut.png"], ["Los Andes", "v1783309720/IMG_9456_n5grfz.png"], ["Tristán Suárez", "v1783309728/IMG_9468_bxo8du.png"], ["Ciudad de Bolívar", "v1783309708/IMG_9444_ag0w9f.png"], ["Estudiantes (RC)", "v1783183214/IMG_9272_zbapib.png"], ["San Telmo", "v1783309730/IMG_9466_wghaqi.png"], ["Gimnasia y Tiro", "v1783309716/IMG_9454_xmkqgm.png"], ["San Martín (F)", "v1783315138/IMG_9483_eeevqd.png"], ["Dep. Maipú", "v1783309709/IMG_9449_cxnlx6.png"], ["San Martín (T)", "v1783309726/IMG_9464_mcjnuo.png"], ["Midland", "v1783309719/IMG_9457_k1qaww.png"], ["Colón", "v1783309706/IMG_9446_qognzx.png"], ["Atlético Rafaela", "v1783309702/IMG_9440_qrjepc.png"], ["Cipolletti", "v1797975961/Club_Cipolletti_vg1avi.png"]];
+const NAF=[[[16,17],[2,8],[14,9],[3,1],[4,11],[13,6],[15,10],[12,0],[5,7],[18,30],[35,34],[25,23],[19,21],[26,20],[28,33],[29,22],[27,32],[24,31]],[[7,13],[0,15],[6,16],[10,14],[1,12],[17,2],[9,11],[8,3],[5,4],[22,27],[34,24],[21,26],[33,18],[20,35],[30,19],[32,28],[29,25],[31,23]],[[16,7],[2,6],[14,0],[11,10],[3,17],[4,9],[13,5],[15,1],[12,8],[18,32],[35,21],[25,31],[19,33],[26,30],[28,22],[23,34],[27,29],[24,20]],[[7,2],[0,11],[6,3],[10,9],[1,14],[13,4],[17,12],[8,15],[5,16],[22,18],[34,31],[21,24],[33,26],[20,23],[30,35],[32,19],[29,28],[27,25]],[[16,13],[2,5],[14,8],[11,1],[3,7],[4,10],[15,17],[9,0],[12,6],[18,29],[35,33],[25,34],[19,22],[26,32],[28,27],[23,21],[31,20],[24,30]],[[7,12],[16,4],[0,10],[6,15],[1,9],[13,2],[17,14],[8,11],[5,3],[22,26],[21,31],[33,24],[20,34],[30,23],[28,25],[32,35],[29,19],[27,18]],[[18,0],[19,1],[2,20],[3,21],[4,22],[23,5],[6,24],[25,7],[8,26],[9,27],[10,28],[11,29],[30,12],[13,31],[32,14],[33,15],[34,16],[17,35]],[[2,16],[14,6],[10,1],[11,17],[3,13],[4,0],[15,7],[9,8],[12,5],[34,21],[18,28],[35,22],[25,20],[19,27],[26,29],[23,33],[31,30],[24,32]],[[7,14],[16,3],[2,4],[6,11],[1,0],[13,12],[17,9],[8,10],[5,15],[22,24],[18,25],[21,20],[33,31],[30,34],[28,19],[32,23],[29,35],[27,26]],[[0,8],[14,5],[10,17],[11,7],[3,2],[4,1],[15,13],[9,6],[12,16],[34,33],[35,27],[25,21],[20,30],[19,18],[26,28],[23,22],[31,32],[24,29]],[[7,9],[16,15],[2,12],[6,10],[3,4],[13,14],[17,0],[8,1],[5,11],[22,31],[18,26],[33,20],[30,21],[19,25],[28,35],[32,34],[29,23],[27,24]],[[0,6],[14,16],[10,7],[11,13],[1,17],[4,8],[15,2],[9,5],[12,3],[34,22],[35,18],[25,30],[21,33],[20,32],[26,19],[23,27],[31,29],[24,28]],[[7,0],[16,11],[2,14],[6,1],[3,15],[13,9],[17,8],[12,4],[5,10],[22,20],[18,24],[33,30],[19,35],[26,25],[28,23],[32,21],[29,34],[27,31]],[[0,5],[14,3],[10,13],[11,2],[1,7],[4,17],[15,12],[9,16],[8,6],[34,27],[35,26],[25,33],[21,22],[20,29],[30,32],[23,18],[31,28],[24,19]],[[7,8],[16,10],[2,9],[6,17],[3,11],[13,0],[15,4],[12,14],[5,1],[22,30],[18,31],[35,25],[19,23],[26,24],[28,34],[32,33],[29,21],[27,20]],[[0,16],[14,15],[10,2],[11,12],[1,13],[4,6],[17,7],[9,3],[8,5],[34,18],[25,32],[21,27],[33,22],[20,28],[30,29],[23,26],[31,19],[24,35]],[[7,6],[16,1],[2,0],[14,4],[3,10],[13,8],[15,11],[12,9],[5,17],[22,32],[18,20],[35,23],[19,34],[26,31],[28,21],[29,33],[27,30],[24,25]],[[0,3],[6,5],[10,12],[11,14],[1,2],[4,7],[17,13],[9,15],[8,16],[34,26],[25,22],[21,18],[33,27],[20,19],[30,28],[23,24],[32,29],[31,35]]];
+const NAD=["13 de febrero", "20 de febrero", "27 de febrero", "6 de marzo", "13 de marzo", "20 de marzo", "27 de marzo", "3 de abril", "10 de abril", "17 de abril", "24 de abril", "2 de mayo", "8 de mayo", "15 de mayo", "22 de mayo", "29 de mayo", "5 de junio", "12 de junio"];
+const naI=(i,t)=>`<img src="https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/${NAE[i][1]}" style="width:${t}px;height:${t}px;object-fit:contain;flex:none">`;
+const naR=(p,h,m)=>`<div style="display:grid;grid-template-columns:1fr 46px 46px 46px 1fr;align-items:center;column-gap:12px;height:${h}px;font:700 31px Barlow;white-space:nowrap;border-bottom:2px solid #e7e1cf"><span style="text-align:right">${NAE[p[0]][0]}</span>${naI(p[0],44)}<span style="text-align:center;font-size:22px;color:#5b625a">${m}</span>${naI(p[1],44)}<span>${NAE[p[1]][0]}</span></div>`;
+const naZ=t=>`<div style="height:42px;display:grid;place-items:center;background:#1d6b38;color:#fff;border-radius:10px;font:700 27px 'Barlow Condensed';letter-spacing:.06em;margin:5px 0 2px">${t}</div>`;
+NAF.forEach((f,i)=>{const n=i+1,it=n===7;PL['nac'+n]=`${marca}<div class="num">Primera Nacional 2027</div>
+ <div style="position:absolute;left:64px;right:64px;top:112px;display:flex;justify-content:space-between;align-items:flex-end"><h1 style="font-size:92px">Fecha <em>${n}</em></h1><div style="font:600 32px Barlow;color:#e3ece1;padding-bottom:10px">Fin de semana del ${NAD[i]}</div></div>
+ <div class="tarjeta" style="position:absolute;left:44px;right:44px;top:220px;padding:6px 20px">${it?naZ('INTERZONAL · LOS CRUCES ESPECIALES')+f.map(p=>naR(p,56,'vs')).join(''):naZ('ZONA A')+f.slice(0,9).map(p=>naR(p,53,'vs')).join('')+naZ('ZONA B')+f.slice(9).map(p=>naR(p,53,'vs')).join('')}</div>
+ <div style="position:absolute;left:64px;right:64px;bottom:14px;text-align:center;font:600 23px Barlow;color:#cfe0cc">${it?'La revancha se juega en la fecha 25':'El primero es local · Días y horarios a confirmar'}</div>`;});
+const naL=(t,a)=>`<div class="tarjeta" style="flex:1;padding:16px 20px"><div style="font:700 40px 'Barlow Condensed';color:#1d6b38;margin-bottom:6px">${t}</div>${NAE.slice(a,a+18).map((e,j)=>`<div style="display:flex;align-items:center;gap:12px;height:41px;font:700 27px Barlow;white-space:nowrap">${naI(a+j,34)}${e[0]}</div>`).join('')}</div>`;
+PL.nac0=`${marca}<div class="txt" style="top:128px">${CHIP('nacional_b')}<span class="etq">PRIMERA NACIONAL 2027</span><h1 style="margin-top:16px;font-size:100px">Zonas y <em>fixture</em></h1></div>
+ <div style="position:absolute;left:44px;right:44px;top:372px;display:flex;gap:20px">${naL('ZONA A',0)}${naL('ZONA B',18)}</div><div class="pie" style="bottom:22px;font-size:36px">Las 18 fechas de la primera rueda 👉</div>`;
+PL.nac19=`${marca}<div class="txt" style="top:170px"><span class="etq">PRIMERA NACIONAL 2027</span><h1 style="margin-top:24px">¿Y la <em>segunda rueda?</em></h1>
+ ${FIL(['🔁 Mismos cruces, localías al revés','📅 Son 36 fechas en total','🥇 Los ganadores de zona, a la final','⬆️ Reducido por el segundo ascenso']).replace('class="tarjeta"','class="tarjeta" style="margin-top:44px"')}
+ <p>¿Quiénes suben a Primera? Dejá tus dos candidatos.</p></div><div class="cancha" style="height:230px"></div><div class="pie" style="bottom:90px;font-size:46px">Señal de Gol abre el 1 de enero ⚽</div>`;
 const sel=new URLSearchParams(location.search).get('p');
 const L=document.getElementById('lista');
 if(sel){document.body.style.background='transparent';L.className='';L.style.padding=0;}
