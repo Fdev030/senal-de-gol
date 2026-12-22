@@ -344,6 +344,7 @@ export const TEAM_ASSETS={
   'Estudiantes Bs.As': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783309713/IMG_9451_uuzpaq.png',
   'Gimnasia (J)': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783309717/IMG_9453_klglvj.png',
   'Racing (CBA)': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783309722/IMG_9462_lwppzt.png',
+  'San Martín (SJ)': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783309727/IMG_9463_jfhglz.png',
   'San Martín (T)': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783309726/IMG_9464_mcjnuo.png',
   'Gimnasia (C)': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783312634/IMG_9474_cn1fl5.png',
   'Dep Rincón': 'https://res.cloudinary.com/cdupojuy/image/upload/v1783312639/IMG_9476_s62wmr.png',
