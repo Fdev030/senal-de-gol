@@ -56,7 +56,9 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       el 2026-12-22 y los partidos se ven (cargó solo la fecha 1).
       Carrusel del fixture completo (17 placas, `fix0`–`fix16`) y placa `n14` (los clásicos) hechos, sin publicar. Reel "Salió el fixture" grabado (`~/Descargas/senal-de-gol-videos/22-12-salio-el-fixture.mp4`), sin publicar.
 - [ ] **Copa Argentina 2027:** sorteada el 2026-12-22. Carrusel `cop0`–`cop5` hecho, sin publicar. Los 13 escudos que faltaban ya están en
-      `public/js/equipos.js` (sin publicar en la web). Falta el SQL de los 32avos (producción tenía 1 partido en la fase 1 en la copia del 18/12: revisar).
+      `public/js/equipos.js`. SQL listo, sin probar en ninguna base: correr
+      `sql/67` una vez (también arregla el aviso de la fecha 1 del Apertura) y después `sql/copa-argentina-2027/32avos-tanda.sql`
+      con los horarios de cada tanda. Los 16avos en adelante van como fechas nuevas después de la última tanda.
 - [ ] **Primera Nacional 2027:** sorteada el 2026-12-22; fixture en `docs/fixture-primera-nacional-2027.md` y carrusel `nac0`–`nac19`, sin publicar.
       Son 36 fechas, la 7 y la 25 interzonales; arranca el 13/2. Falta el SQL: el torneo tenía 14 fechas cargadas en la copia del 18/12.
 - [ ] **Copa América (D-068):** `sql/65` y `partidos-api` subidos por Franco el 2026-12-22 (verificado). Falta subir la página (APP_VERSION 2026122201)
