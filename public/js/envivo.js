@@ -10,7 +10,7 @@ import {ShieldImg,TorneoIcon} from './componentes.js';
 export const ESPN_LIGAS={
   apertura:['arg.1'],clausura:['arg.1'],copa_arg:['arg.copa'],supercopa_arg:['arg.supercopa'],nacional_b:['arg.2'],
   libertadores:['conmebol.libertadores'],sudamericana:['conmebol.sudamericana'],
-  amistosos:['fifa.friendly'],mundial:['fifa.world'],mundial_clubes:['fifa.cwc'],
+  amistosos:['fifa.friendly'],mundial:['fifa.world'],copa_america:['conmebol.america'],mundial_clubes:['fifa.cwc'],
   champions:['uefa.champions'],europa_league:['uefa.europa'],conference:['uefa.europa.conf'],
   premier:['eng.1'],carabao_cup:['eng.league_cup'],fa_cup:['eng.fa'],la_liga:['esp.1'],copa_rey:['esp.copa_del_rey'],
   serie_a:['ita.1'],coppa_italia:['ita.coppa_italia'],bundesliga:['ger.1'],ligue_1:['fra.1'],

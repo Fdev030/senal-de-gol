@@ -725,9 +725,9 @@ export function shieldUrl(nombre,size=34){
 // id = API-Football (api-sports.io). La temporada es el año en que empieza (2025 = 2025/26).
 export const LEAGUE_MAP={
   apertura:{id:112},clausura:{id:112},copa_arg:{id:130},libertadores:{id:13},sudamericana:{id:11},nacional_b:{id:131},
-  premier:{fd:'PL'},la_liga:{fd:'PD'},serie_a:{fd:'SA'},bundesliga:{fd:'BL1'},ligue_1:{fd:'FL1'},champions:{fd:'CL'},mundial:{fd:'WC'},
+  premier:{fd:'PL'},la_liga:{fd:'PD'},serie_a:{fd:'SA'},bundesliga:{fd:'BL1'},ligue_1:{fd:'FL1'},champions:{fd:'CL'},mundial:{fd:'WC'},copa_america:{id:9},
 };
-export const ROUND_HINTS={apertura:'"Regular Season - 1"',clausura:'"Regular Season - 1"',copa_arg:'"Round of 16"',libertadores:'"Group Stage - 1"',sudamericana:'"Group Stage - 1"',nacional_b:'"Regular Season - 1"',premier:'1 (número de fecha)',la_liga:'1 (número de fecha)',serie_a:'1 (número de fecha)',bundesliga:'1 (número de fecha)',ligue_1:'1 (número de fecha)',champions:'1 (fecha) o LAST_16, QUARTER_FINALS…',mundial:'1 (fecha de grupos) o LAST_32, LAST_16…'};
+export const ROUND_HINTS={apertura:'"Regular Season - 1"',clausura:'"Regular Season - 1"',copa_arg:'"Round of 16"',libertadores:'"Group Stage - 1"',sudamericana:'"Group Stage - 1"',nacional_b:'"Regular Season - 1"',premier:'1 (número de fecha)',la_liga:'1 (número de fecha)',serie_a:'1 (número de fecha)',bundesliga:'1 (número de fecha)',ligue_1:'1 (número de fecha)',champions:'1 (fecha) o LAST_16, QUARTER_FINALS…',mundial:'1 (fecha de grupos) o LAST_32, LAST_16…',copa_america:'"Group Stage - 1"'};
 
 export const EQUIPOS_ARG=[
   {k:'river',n:'River Plate'},{k:'boca',n:'Boca Juniors',lbl:'Boca Jrs'},{k:'racing',n:'Racing Club'},

@@ -23,6 +23,7 @@ const TEMAS={
   libertadores:{cab:'#141414',franja:'#24211a',acento:'#d4af37'},
   sudamericana:{cab:'#0a2a5c',franja:'#0d2148',acento:'#f5c400'},
   mundial:{cab:'#6b0f1a',franja:'#4a0a12',acento:'#d4af37'},
+  copa_america:{cab:'#0b1d3a',franja:'#091530',acento:'#e4002b'},
   mundial_clubes:{cab:'#0a1f44',franja:'#08172f',acento:'#d4af37'},
   champions:{cab:'#0b1d51',franja:'#081540',acento:'#8fd3ff'},
   europa_league:{cab:'#1a1a1a',franja:'#2b1d05',acento:'#ff7a00'},

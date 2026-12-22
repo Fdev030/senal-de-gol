@@ -851,3 +851,11 @@
   están en ningún menú).
 - **Decisión:** en el panel del VIP, "🗄 Temporadas archivadas" con un botón por temporada que la abre en el mismo panel,
   con un cartel y "Volver a la temporada actual". Ahí no se muestran renovar ni visibilidad. El podio guardado no cambia.
+
+### D-068 — Copa América como torneo
+- **Fecha:** 2026-12-22
+- **Contexto:** Franco quiere sumar la Copa América. La próxima es en Estados Unidos, del 9/6 al 9/7/2028, con 16 selecciones
+  (10 de CONMEBOL y 6 de Concacaf que salen de la Copa Oro 2027).
+- **Decisión:** torneo `copa_america` (`sql/65`): 6 fases (grupos 1-3, cuartos, semis, final), visible para todos como el
+  Mundial, orden 12. Partidos por API-Football (liga 9, `LEAGUE_MAP` y `LIGAS_APISPORTS` de `partidos-api`), En vivo por
+  ESPN (`conmebol.america`) y colores propios en la imagen del fixture. Ícono 🏆 hasta que haya logo en Cloudinary.

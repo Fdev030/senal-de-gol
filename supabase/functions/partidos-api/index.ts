@@ -27,7 +27,7 @@ type Partido = {
 type Resultado = { partidos: Partido[] } | { error: string };
 
 const CACHE_MS = 10 * 60 * 1000;
-const LIGAS_APISPORTS = new Set([1, 11, 13, 112, 130, 131]); // las de LEAGUE_MAP en la página
+const LIGAS_APISPORTS = new Set([1, 9, 11, 13, 112, 130, 131]); // las de LEAGUE_MAP en la página
 const COMPETICIONES_FD = new Set(["PL", "PD", "SA", "BL1", "FL1", "CL", "WC"]);
 
 async function pedir(url: string, headers: Record<string, string>): Promise<Response | null> {
