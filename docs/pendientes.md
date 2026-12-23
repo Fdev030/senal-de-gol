@@ -54,7 +54,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       Falta (Franco): copia de seguridad, `sql/66` (prepara las 19 fechas, una sola vez) y después **una fecha por vez** con
       `sql/fixture-apertura-2027/fecha-NN.sql` cuando estén los horarios; cierre y horarios desde el panel. Franco lo corrió en producción
       el 2026-12-22 y los partidos se ven (cargó solo la fecha 1).
-      Carrusel del fixture completo (17 placas, `fix0`–`fix16`) y placa `n14` (los clásicos) hechos, sin publicar. Reel "Salió el fixture" grabado (`~/Descargas/senal-de-gol-videos/22-12-salio-el-fixture.mp4`), sin publicar.
+      Carrusel del fixture completo (17 placas, `fix0`–`fix16`) y placa `n14` (los clásicos) hechos; carrusel y reel "Salió el fixture" publicados el 2026-12-22.
 - [ ] **Copa Argentina 2027:** sorteada el 2026-12-22. Carrusel `cop0`–`cop5` publicado el 2026-12-22. Los 13 escudos que faltaban ya están en
       `public/js/equipos.js`. `sql/67` corrido en producción el 2026-12-22.
       Cuando se confirmen horarios: `sql/copa-argentina-2027/32avos-tanda.sql`, una vez por tanda (sin probar). Los 16avos en adelante van como
