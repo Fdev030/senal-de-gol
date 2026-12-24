@@ -611,6 +611,22 @@ PL.n48=MARCA_FONDO(NOTI({torneo:'nacional_b',c1:'#74acdf',c2:'#f4f4f0',esc:ESC.g
   h1:'El Lobo jujeño<br><em>sumó tres</em>',
   p:'Benítez, Ortega y el arquero Bustos son los primeros del equipo de Pipi Romagnoli. ¿Gimnasia pelea el ascenso? 👀',
   fuentes:'Todo Jujuy, Jujuy al Momento, Palpalá Informa'}));
+// Saludo de Navidad (25/12/2026, 00:00): los cinco con gorro.
+const GORRO=(x,y,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-30 0C-26-30-6-50 16-46C34-43 44-28 46-10C38-20 32-22 28-18L30 0Z" fill="#d42a2f"/><path d="M28-18C32-22 38-20 46-10L42-6C36-13 32-14 29-10Z" fill="#a81d22"/><rect x="-36" y="-7" width="72" height="15" rx="7.5" fill="#fff"/><circle cx="45" cy="-5" r="9" fill="#fff"/></g>`;
+const GORROS={profe:[100,58,-4,1],tia:[100,50,-6,1],fana:[100,56,4,1],colgado:[100,54,-8,1],yolodije:[100,56,6,1]};
+const conGorro=(id,w)=>fig(id,w).replace(/<\/svg>\s*$/,GORRO(...GORROS[id])+'</svg>');
+const LUCES=(()=>{const c=['#e0a21e','#e5484d','#fbf8ef','#5cc46f','#74acdf'];let s='';const pt=(x)=>150+46*Math.sin(Math.PI*((x%360)/360));
+ let d='M0 150';for(let x=10;x<=1080;x+=10)d+=`L${x} ${pt(x).toFixed(1)}`;
+ for(let i=0,x=36;x<1080;x+=72,i++){const y=pt(x),k=c[i%5];s+=`<circle cx="${x}" cy="${y+22}" r="30" fill="${k}" opacity=".22"/><rect x="${x-6}" y="${y-2}" width="12" height="12" rx="3" fill="#0a2215"/><ellipse cx="${x}" cy="${y+22}" rx="12" ry="16" fill="${k}"/>`;}
+ return `<svg style="position:absolute;left:0;top:0" width="1080" height="260" viewBox="0 0 1080 260"><path d="${d}" fill="none" stroke="#07180e" stroke-width="5"/>${s}</svg>`;})();
+const CIELO=(()=>{let s='',a=7;const r=()=>(a=(a*16807)%2147483647)/2147483647;
+ for(let i=0;i<90;i++){const x=r()*1080,y=250+r()*700;if(x>130&&x<950&&y>290&&y<810)continue;s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1.2+r()*1.8).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.4).toFixed(2)}"/>`;}
+ const F=(x,y,R,c)=>{for(let i=0;i<14;i++){const g=Math.PI*2*i/14,l=i%2?R*.72:R;const p=k=>`${(x+Math.cos(g)*l*k).toFixed(1)} ${(y+Math.sin(g)*l*k).toFixed(1)}`;s+=`<path d="M${p(.35)}L${p(.85)}" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".85"/><circle cx="${p(1).split(' ')[0]}" cy="${p(1).split(' ')[1]}" r="5" fill="${c}"/>`;}};
+ F(140,400,88,'#e0a21e');F(935,370,76,'#e5484d');F(975,610,58,'#74acdf');F(88,615,46,'#5cc46f');
+ return `<svg style="position:absolute;left:0;top:0" width="1080" height="1350">${s}</svg>`;})();
+PL.nav1=`${CIELO}${LUCES}${marca}<div class="txt" style="top:290px;text-align:center"><h1 style="font-size:190px;line-height:.92">¡Feliz<br><em>Navidad!</em></h1>
+  <p style="font-size:46px;margin:34px auto 0;max-width:860px">Que en tu mesa no falten la familia, los amigos y una buena charla de fútbol.</p></div>
+  <div class="cancha" style="height:230px"></div><div class="pjs" style="bottom:50px;gap:0">${['profe','tia','fana','colgado','yolodije'].map(id=>conGorro(id,315)).join('')}</div>`;
 // Muestras de los temas (no se publican): x + tema.
 PL.xca=MARCA_FONDO(NOTI({tema:'copa_america',logo:LOGO.copa_america,logoSolo:true,etq:'COPA AMÉRICA',tarjeta:T3('2028','Estados Unidos','9/6 al 9/7'),h1:'Muestra del<br><em>tema</em>',p:'Así se ven las placas de la Copa América.',fuentes:'—'}));
 for(const [k,t,e] of [['xlib','libertadores','COPA LIBERTADORES'],['xsud','sudamericana','COPA SUDAMERICANA'],['xucl','champions','CHAMPIONS LEAGUE']])
