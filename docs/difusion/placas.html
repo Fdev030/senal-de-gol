@@ -611,6 +611,46 @@ PL.n48=MARCA_FONDO(NOTI({torneo:'nacional_b',c1:'#74acdf',c2:'#f4f4f0',esc:ESC.g
   h1:'El Lobo jujeño<br><em>sumó tres</em>',
   p:'Benítez, Ortega y el arquero Bustos son los primeros del equipo de Pipi Romagnoli. ¿Gimnasia pelea el ascenso? 👀',
   fuentes:'Todo Jujuy, Jujuy al Momento, Palpalá Informa'}));
+// Noticias del 25/12/2026 (n49–n57), cada una en su propio posteo.
+ESC.quilmes='https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/v1783309723/IMG_9461_ywylk7.png';
+ESC.astonvilla='https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/v1796646521/IMG_1215_egbscq.png';
+ESC.indriv='https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/v1783183215/IMG_9279_fahseg.png';
+PL.n49=MARCA_FONDO(NOTI({torneo:'apertura',c1:'#c8102e',c2:'#f4f4f0',esc:ESC.independiente,etq:'JUSTICIA',tarjeta:T3('6','detenidos','en la causa'),
+  h1:'Detuvieron al jefe<br><em>de la barra del Rojo</em>',
+  p:'A Mario Nadalich lo acusan de participar en un robo a una casa de Liniers, en octubre. La causa no tiene relación con el fútbol.',
+  fuentes:'TyC Sports, Perfil, Diario Popular'}));
+PL.n50=MARCA_FONDO(NOTI({torneo:'nacional_b',c1:'#f4f4f0',c2:'#1c3f94',esc:ESC.quilmes,etq:'REFUERZO',tarjeta:T3('39','años','segundo ciclo'),
+  h1:'Cauteruccio vuelve<br><em>a Quilmes</em>',
+  p:'El Cervecero lo anunció en Nochebuena: el goleador uruguayo regresa más de 13 años después. ¿Cuántos goles le ponés? 👀',
+  fuentes:'Perspectiva Sur, Solo Ascenso, Vermouth Deportivo'}));
+PL.n51=MARCA_FONDO(NOTI({torneo:'premier',c1:'#670e36',c2:'#95bfe5',logo:ESC.astonvilla,logoTam:300,etq:'PREMIER LEAGUE',tarjeta:T3('2029','hasta junio','nuevo contrato'),
+  h1:'Buendía renovó<br><em>con Aston Villa</em>',
+  p:'El club lo anunció hoy, justo el día en que el argentino cumple 30 años. ¿El Villa se mete arriba en la Premier? 👀',
+  fuentes:'Olé, Vermouth Deportivo, Diario Panorama'}));
+PL.n52=MARCA_FONDO(NOTI({torneo:'apertura',c1:'#0b3d91',c2:'#f2c500',esc:ESC.boca,etq:'TOP 100 DEL MUNDO',tarjeta:T3('74','puesto','en The Guardian'),
+  h1:'Paredes, el único<br><em>de nuestra liga</em>',
+  p:'El capitán de Boca es el único del fútbol argentino entre los 100 mejores de 2026. ¿Quién más tendría que estar? 👀',
+  fuentes:'Olé, Clarín, El Intransigente'}));
+PL.n53=MARCA_FONDO(NOTI({torneo:'apertura',c1:'#12275a',c2:'#f4f4f0',esc:ESC.indriv,etq:'MERCADO DE PASES',tarjeta:T3('2','refuerzos','llegan libres'),
+  h1:'La Lepra mendocina<br><em>acordó con dos</em>',
+  p:'Franco Romero, goleador de Laferrere, y Nazareno Fazzi, lateral de Unión, para el equipo de Berti. ¿Cómo la ves en 2027? 👀',
+  fuentes:'TyC Sports, Sitio Andino, Radio Gol'}));
+PL.n54=MARCA_FONDO(NOTI({torneo:'nacional_b',c1:'#d0021b',c2:'#151515',esc:ESC.colon_t,etq:'SE QUEDA',tarjeta:T3('2027','otra vez','por el ascenso'),
+  h1:'Lértora sigue<br><em>en Colón</em>',
+  p:'Después de perder la final con Madryn, el capitán avisó: “Lo vamos a volver a intentar”. ¿Esta vez se les da? 👀',
+  fuentes:'El Litoral, AgenciaFe'}));
+PL.n55=MARCA_FONDO(NOTI({c1:'#74acdf',c2:'#f4f4f0',esc:ESC.argentina,etq:'SELECCIÓN',tarjeta:T3('4','títulos','con Scaloni'),
+  h1:'Walter Samuel contó<br><em>por qué se fue</em>',
+  p:'Dejó el cuerpo técnico después del Mundial porque quiere ser entrenador principal. ¿Dónde te gustaría verlo dirigir? 👀',
+  fuentes:'La Gaceta, Olé, DSports'}));
+PL.n56=MARCA_FONDO(NOTI({tema:'mundial',etq:'RUMBO AL MUNDIAL 2030',tarjeta:T3('25/3','de 2027','primer partido'),
+  h1:'Asia ya tiene fechas<br><em>para la eliminatoria</em>',
+  p:'Empieza con 20 selecciones en partidos de ida y vuelta. ¿Qué equipo asiático puede dar la sorpresa en 2030? 👀',
+  fuentes:'RPP, Le360, Diario Ahora'}));
+PL.n57=MARCA_FONDO(NOTI({tema:'conmebol',logo:LOGO.conmebol,etq:'CONMEBOL',tarjeta:T3('60.000','espectadores','en Luque'),
+  h1:'CONMEBOL busca quién<br><em>construya su estadio</em>',
+  p:'Abrió la licitación para levantarlo en Paraguay, pensando en el Mundial 2030. ¿Qué final te gustaría ver ahí? 👀',
+  fuentes:'El Litoral, Visión 360, DSports'}));
 // Saludo de Navidad (25/12/2026, 00:00): los cinco con gorro.
 const GORRO=(x,y,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-30 0C-26-30-6-50 16-46C34-43 44-28 46-10C38-20 32-22 28-18L30 0Z" fill="#d42a2f"/><path d="M28-18C32-22 38-20 46-10L42-6C36-13 32-14 29-10Z" fill="#a81d22"/><rect x="-36" y="-7" width="72" height="15" rx="7.5" fill="#fff"/><circle cx="45" cy="-5" r="9" fill="#fff"/></g>`;
 const GORROS={profe:[100,58,-4,1],tia:[100,50,-6,1],fana:[100,56,4,1],colgado:[100,54,-8,1],yolodije:[100,56,6,1]};
