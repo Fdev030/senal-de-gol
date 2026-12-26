@@ -4,6 +4,13 @@
 
 ## Historial
 
+### 2026-12-25 — "Traer Partidos" desde ESPN (D-069)
+- **Responsable:** Claude Code
+- **Hecho:** Liga Profesional, Primera Nacional, Copa Argentina, Libertadores y Sudamericana se traen de ESPN, sin clave.
+- **Archivos:** `public/js/espn.js` (nuevo), `api.js`, `app.js`, `equipos.js`, `index.html` (APP_VERSION 2026122501), `scripts/probar-espn.mjs`
+- **Verificación:** Apertura (15), Clausura (15) y Primera Nacional (36 fechas) 2027 iguales al fixture oficial; guardado probado
+  con una base simulada; la página abre sin errores. Falta apretar el botón con el Admin VIP en la base de pruebas.
+
 ### 2026-12-17 — Revisión completa antes del lanzamiento (D-060)
 - **Responsable:** Claude Code
 - **Hecho:** sql/57 en producción. Arreglos en la página (versión 2026121701): los partidos se ven apenas se entra (antes

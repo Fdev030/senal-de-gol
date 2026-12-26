@@ -14,7 +14,7 @@ Prode (pronósticos de partidos de fútbol) para un grupo de usuarios. Proyecto 
 | Correo | EmailJS: solo recuperar la contraseña (función `cuentas`) | API REST | En uso |
 | WhatsApp | CallMeBot desde la Edge Function `aviso-chat` | — | Apagado desde el 2026-12-12 (D-051) |
 | Hosting | Cloudflare Pages (`senal-de-gol.pages.dev`) con el dominio `señaldegol.com.ar`; Netlify solo redirige (D-056) | — | En uso |
-| Datos de partidos | football-data.org (ligas europeas grandes y Mundial) y API-Football (api-sports.io) por la Edge Function `partidos-api` (clave como secreto, caché de 10 min en `api_cache`, solo VIP) | — | En uso |
+| Datos de partidos | ESPN directo desde la página (`espn.js`, sin clave: argentinos, Libertadores y Sudamericana, D-069); football-data.org (ligas europeas grandes y Mundial) y API-Football (api-sports.io, sin clave cargada) por la Edge Function `partidos-api` (clave como secreto, caché de 10 min en `api_cache`, solo VIP) | — | En uso |
 
 ## Estructura de carpetas
 ```
@@ -24,7 +24,8 @@ public/js/config.js     ES_PRUEBAS, credenciales públicas, cliente `db`, `h` y 
 public/js/equipos.js    TEAM_ASSETS (escudos), LEAGUE_MAP, ROUND_HINTS, EQUIPOS_ARG
 public/js/utilidades.js funciones puras (calcPts, randomsSinPuntos, formatos)
 public/js/componentes.js ShieldImg, TorneoIcon
-public/js/api.js        apiFetch (función partidos-api)
+public/js/api.js        apiFetch (ESPN o función partidos-api)
+public/js/espn.js       partidos para cargar desde ESPN
 public/js/envivo.js     pestaña En vivo: resultados desde el marcador público de ESPN (D-028)
 public/js/numeros.js    panel 📊 Números del VIP y registrarVisita (D-032, sql/40)
 public/js/sponsors.js   banda del sponsor (fecha cerrada, Estadísticas, tabla pública) y panel 🤝 Sponsors del VIP (D-036, sql/42)

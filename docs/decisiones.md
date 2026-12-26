@@ -859,3 +859,19 @@
 - **Decisión:** torneo `copa_america` (`sql/65`): 6 fases (grupos 1-3, cuartos, semis, final), visible para todos como el
   Mundial, orden 12. Partidos por API-Football (liga 9, `LEAGUE_MAP` y `LIGAS_APISPORTS` de `partidos-api`), En vivo por
   ESPN (`conmebol.america`) y colores propios en la imagen del fixture. Ícono 🏆 hasta que haya logo en Cloudinary.
+
+### D-069 — Partidos argentinos y de CONMEBOL desde ESPN
+- **Fecha:** 2026-12-25
+- **Estado:** Publicada el 2026-12-26; falta confirmar el botón con un Admin VIP real.
+- **Contexto:** "Traer Partidos" en lo argentino, la Libertadores y la Sudamericana pedía `APISPORTS_KEY`, que no está cargada
+  (D-015). ESPN, que ya usa En vivo (D-028), tiene esos torneos gratis y sin clave.
+- **Decisión:** esos torneos (`espn` en `LEAGUE_MAP`) se piden a ESPN desde la página (`public/js/espn.js`), sin pasar por
+  `partidos-api`. Solo reemplaza a D-015 en esos torneos; la Copa América sigue en API-Football.
+  - **Nombres:** tabla por código de equipo (`EQUIPOS_ESPN`), no por parecido. Un equipo nuevo entra con el nombre de ESPN y
+    avisa; si ese nombre ya es de otro equipo de la app, el partido no se carga y avisa.
+  - **Número de fecha:** ESPN no lo da. Se deduce y vale solo si cada equipo juega una vez; si no cierra, pide los días
+    (`24/01-27/01`). También acepta etapas (`octavos`, `octavos ida`, `fase 2`, `32avos`, …).
+  - **Horarios:** solo los confirmados (`timeValid`). A un partido ya cargado sin horario se le pone; nunca se pisa uno
+    cargado ni uno postergado. El cierre de la fecha se sigue poniendo a mano.
+- **Riesgo:** no es una API oficial. Si falla, se carga a mano como antes.
+- **Prueba:** `node scripts/probar-espn.mjs` (compara con los fixtures oficiales 2027).

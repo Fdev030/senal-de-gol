@@ -3,7 +3,7 @@ import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,SITIO,AUTO_LIMIT,VAPID_PUBLIC,CAFECITO_URL,
 import {TEAM_ASSETS,shieldUrl,LEAGUE_MAP,ROUND_HINTS,EQUIPOS_ARG,teamNameFromKey,teamLabel} from './equipos.js';
 import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd,textoConDinero,todasLasFilas,todas} from './utilidades.js';
 import {ShieldImg,TorneoIcon,FiltroCorto} from './componentes.js';
-import {apiFetch,estadoFuentes} from './api.js';
+import {apiFetch,estadoFuentes,fuenteDe,temporadaActual} from './api.js';
 import {EnVivo} from './envivo.js';
 import {Numeros,registrarVisita} from './numeros.js';
 import {SponsorBanda,SponsorsPanel,SponsorGrupo} from './sponsors.js';
@@ -153,7 +153,7 @@ export function App(){
   const [salirG,setSalirG]=useState(null); // {grupo, gente, nuevo, cargando}: el admin elige quién queda antes de salir
   const [pmSaving,setPmSaving]=useState(false);
   const [pmErr,setPmErr]=useState('');
-  const [apiSeason,setApiSeason]=useState('2025');
+  const [apiSeason,setApiSeason]=useState('');
   const [apiRound,setApiRound]=useState('');
   const [apiSt,setApiSt]=useState(null);
   const [fuentesSt,setFuentesSt]=useState(null); // D-058: estado de las fuentes de partidos (null, 'cargando' o la respuesta)
@@ -870,16 +870,24 @@ export function App(){
     setRealInp({});await loadFP();
     showT('✓ Resultados guardados. Los puntos se calculan automáticamente para todos los participantes.','success');
   }
-  async function fetchApiPartidos(){if(!LEAGUE_MAP[curT.clave]){showT('Torneo manual','warning');return;}if(!apiRound.trim()){showT('⚠ Ingresá la ronda','warning');return;}setApiSt('loading');setApiMsg('');const {fixtures,msg}=await apiFetch(curT.clave,apiSeason,apiRound);if(!fixtures){setApiSt('err');setApiMsg(msg);return;}
-    // No repetir los que la fecha ya tiene: apretar dos veces "Traer Partidos" los duplicaba (D-060).
-    const {data:hay,error:eh}=await db.from('partidos').select('equipo_local,equipo_visitante').eq('fecha_id',fechaObj.id);
+  async function fetchApiPartidos(){if(!LEAGUE_MAP[curT.clave]){showT('Torneo manual','warning');return;}if(!apiRound.trim()){showT('⚠ Ingresá la ronda','warning');return;}
+    const temporada=apiSeason.trim()||temporadaActual(curT.clave);if(!/^20\d\d$/.test(temporada)){showT('⚠ La temporada es un año, por ejemplo '+temporadaActual(curT.clave),'warning');return;}
+    setApiSt('loading');setApiMsg('');const {fixtures,msg,nuevos=[],salteados=[]}=await apiFetch(curT.clave,temporada,apiRound);if(!fixtures){setApiSt('err');setApiMsg(msg);return;}
+    // No repetir los que la fecha ya tiene: apretar dos veces "Traer Partidos" los duplicaba (D-060). Se compara por escudo,
+    // así "Huracan" y "Huracán" son el mismo equipo.
+    const {data:hay,error:eh}=await db.from('partidos').select('id,equipo_local,equipo_visitante,horario,postergado,goles_local').eq('fecha_id',fechaObj.id);
     if(eh){setApiSt('err');setApiMsg('Error: '+eh.message);return;}
-    const cruce=p=>(p.equipo_local+'|'+p.equipo_visitante).toLowerCase(),ya=new Set((hay||[]).map(cruce));
+    const eq=n=>TEAM_ASSETS[n]||(n||'').toLowerCase(),cruce=p=>eq(p.equipo_local)+'|'+eq(p.equipo_visitante),ya=new Map((hay||[]).map(p=>[cruce(p),p]));
     const rows=fixtures.filter(f=>!ya.has(cruce(f))).map(({api_fixture_id,...f})=>({...f,fecha_id:fechaObj.id}));
     if(rows.length){const {error}=await db.from('partidos').insert(rows);if(error){setApiSt('err');setApiMsg('Error: '+error.message);return;}}
-    const repetidos=fixtures.length-rows.length;
-    setApiSt('ok');await loadFP();
-    showT(rows.length?`✓ ${rows.length} partidos cargados${repetidos?` (${repetidos} ya estaban)`:''}`:'Esos partidos ya estaban cargados',rows.length?'success':'warning');}
+    // ESPN: a los que ya estaban sin horario se les pone el confirmado. Nunca se pisa uno cargado (D-069).
+    const conHora=LEAGUE_MAP[curT.clave].espn?fixtures.filter(f=>{const p=ya.get(cruce(f));return f.horario&&p&&!p.horario&&!p.postergado&&p.goles_local==null;}):[];
+    const ups=await Promise.all(conHora.map(f=>db.from('partidos').update({horario:f.horario}).eq('id',ya.get(cruce(f)).id).is('horario',null)));
+    const eu=ups.find(r=>r.error);if(eu){setApiSt('err');setApiMsg('Error al poner los horarios: '+eu.error.message);await loadFP();return;}
+    const repetidos=fixtures.length-rows.length,sinHora=fixtures.filter(f=>!f.horario&&!ya.get(cruce(f))?.horario).length;
+    setApiSt('ok');setApiMsg([sinHora&&`${sinHora} sin horario confirmado todavía`,nuevos.length&&`Equipos nuevos, revisá nombre y escudo: ${nuevos.join(', ')}`,salteados.length&&`No se cargaron: ${salteados.join(', ')}`].filter(Boolean).join(' · '));await loadFP();
+    const hecho=[rows.length&&`${rows.length} partidos cargados`,conHora.length&&`${conHora.length} horarios puestos`].filter(Boolean).join(' y ');
+    showT(hecho?`✓ ${hecho}${repetidos&&!conHora.length?` (${repetidos} ya estaban)`:''}`:'Esos partidos ya estaban cargados',hecho?'success':'warning');}
 
   // RENOVAR TEMPORADA (D-052)
   async function abrirRenovar(){
@@ -2104,13 +2112,13 @@ export function App(){
           curT&&h('div',{className:'vsec'},
             h('h4',null,'📋 Partidos de esta Fecha'),
             h('div',{style:{background:'var(--sf2)',border:'1px solid var(--bd)',borderRadius:9,padding:'12px',marginBottom:11}},
-              h('div',{style:{fontSize:12,color:'var(--tx2)',marginBottom:7,fontWeight:700}},`🤖 ${LEAGUE_MAP[curT?.clave]?.fd?'football-data.org':'API-Football'} ${hasApi?'✅':'— torneo manual'}`),
+              h('div',{style:{fontSize:12,color:'var(--tx2)',marginBottom:7,fontWeight:700}},`🤖 ${hasApi?fuenteDe(curT.clave):'Partidos automáticos'} ${hasApi?'✅':'— torneo manual'}`),
               hasApi&&h('div',null,
                 h('div',{style:{display:'flex',gap:7,marginBottom:7,flexWrap:'wrap'}},
-                  h('div',{style:{flex:'0 0 85px'}},h('label',{className:'mlbl'},'Temporada'),h('input',{className:'mi',style:{marginBottom:0},placeholder:'2025',value:apiSeason,onChange:e=>setApiSeason(e.target.value)})),
+                  h('div',{style:{flex:'0 0 85px'}},h('label',{className:'mlbl'},'Temporada'),h('input',{className:'mi',style:{marginBottom:0},placeholder:curT?temporadaActual(curT.clave):'',value:apiSeason,onChange:e=>setApiSeason(e.target.value)})),
                   h('div',{style:{flex:1,minWidth:140}},h('label',{className:'mlbl'},'Ronda'),h('input',{className:'mi',style:{marginBottom:0},placeholder:ROUND_HINTS[curT?.clave]||'',value:apiRound,onChange:e=>setApiRound(e.target.value)}))
                 ),
-                apiSt&&h('div',{className:`api-st ${apiSt}`},h('div',{className:`api-dot ${apiSt}`}),apiSt==='loading'?'Buscando...':apiSt==='ok'?'Cargados ✓':apiMsg),
+                apiSt&&h('div',{className:`api-st ${apiSt}`},h('div',{className:`api-dot ${apiSt}`}),apiSt==='loading'?'Buscando...':apiSt==='ok'?'Listo ✓'+(apiMsg?' · '+apiMsg:''):apiMsg),
                 h('button',{className:'bvip',onClick:fetchApiPartidos,disabled:apiSt==='loading'},apiSt==='loading'?h('span',null,h('span',{className:'spin'}),'...'):'🤖 Traer Partidos')
               )
             ),

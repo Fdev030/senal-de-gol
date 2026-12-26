@@ -55,6 +55,15 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
       `sql/fixture-apertura-2027/fecha-NN.sql` cuando estén los horarios; cierre y horarios desde el panel. Franco lo corrió en producción
       el 2026-12-22 y los partidos se ven (cargó solo la fecha 1).
       Carrusel del fixture completo (17 placas, `fix0`–`fix16`) y placa `n14` (los clásicos) hechos; carrusel y reel "Salió el fixture" publicados el 2026-12-22.
+- [ ] **Partidos desde ESPN (D-069):** publicado el 2026-12-26. Falta que el papá de Franco confirme "Traer Partidos". No lleva SQL
+      ni funciones. Con esto, los horarios del Apertura, la Primera Nacional y la Copa Argentina se pueden traer con el botón.
+- [ ] **Escudos que faltan de Libertadores y Sudamericana 2027** (19, según ESPN al 2026-12-25; mientras tanto se ven las iniciales).
+      Franco los sube a Cloudinary y pasa link y nombre; Claude los agrega a `TEAM_ASSETS` y a `EQUIPOS_ESPN` (`espn.js`) y corre
+      `scripts/precalentar-escudos.sh`. Volver a mirar la lista cuando estén todos los clasificados.
+      - Libertadores: **Real Potosí (primero: juega la fase 1, el 2/2 a la noche)**, Everton (Chile; no confundir con el inglés), Athletico Paranaense,
+        Aucas y Sport Huancayo.
+      - Sudamericana (desde el 23/2): Estudiantes de Mérida, Ñublense, Deportes Limache, Once Caldas, Sportivo Ameliano, Albion, Aurora,
+        Guayaquil City, Oriente Petrolero, Portuguesa (Venezuela), La Serena, Montevideo Wanderers, Deportivo Maldonado y Deportivo Cali.
 - [ ] **Copa Argentina 2027:** sorteada el 2026-12-22. Carrusel `cop0`–`cop5` publicado el 2026-12-22. Los 13 escudos que faltaban ya están en
       `public/js/equipos.js`. `sql/67` corrido en producción el 2026-12-22.
       Cuando se confirmen horarios: `sql/copa-argentina-2027/32avos-tanda.sql`, una vez por tanda (sin probar). Los 16avos en adelante van como

@@ -6,11 +6,10 @@ Admin VIP, guarda cada respuesta 10 minutos en `public.api_cache` y devuelve los
 | Fuente | Torneos | Secreto | Ronda |
 |--------|---------|---------|-------|
 | football-data.org (gratis, temporada actual, resultados con unos minutos de demora) | Premier, La Liga, Serie A, Bundesliga, Ligue 1, Champions, Mundial | `FOOTBALLDATA_KEY` | número de fecha (`5`) o etapa (`LAST_16`, `QUARTER_FINALS`, …) |
-| API-Football (api-sports.io; ya no está en RapidAPI) | torneos argentinos, Libertadores, Sudamericana | `APISPORTS_KEY` | `Regular Season - 1`, `Group Stage - 1`, … |
+| API-Football (api-sports.io; ya no está en RapidAPI) | Copa América (lo argentino, la Libertadores y la Sudamericana van por ESPN desde la página, D-069) | `APISPORTS_KEY` | `Regular Season - 1`, `Group Stage - 1`, … |
 
 El mapa torneo → fuente está en `LEAGUE_MAP` (`public/js/equipos.js`). La temporada es el año en que empieza
-(2025 = 2025/26). El plan gratis de API-Football no incluiría la temporada actual: por eso lo argentino se sigue
-cargando a mano.
+(2025 = 2025/26). El plan gratis de API-Football no incluiría la temporada actual: por eso no se cargó su clave.
 
 ## Despliegue desde el panel de Supabase
 

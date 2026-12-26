@@ -742,12 +742,13 @@ export function shieldUrl(nombre,size=34){
 }
 
 // Torneos que se cargan desde una API (función partidos-api). fd = football-data.org (gratis, temporada actual);
-// id = API-Football (api-sports.io). La temporada es el año en que empieza (2025 = 2025/26).
+// espn = ESPN desde la página (espn.js; gratis, sin clave; la temporada es el año); id = API-Football (api-sports.io, sin
+// clave cargada). En las demás la temporada es el año en que empieza (2025 = 2025/26).
 export const LEAGUE_MAP={
-  apertura:{id:112},clausura:{id:112},copa_arg:{id:130},libertadores:{id:13},sudamericana:{id:11},nacional_b:{id:131},
+  apertura:{espn:'arg.1'},clausura:{espn:'arg.1'},copa_arg:{espn:'arg.copa'},libertadores:{espn:'conmebol.libertadores'},sudamericana:{espn:'conmebol.sudamericana'},nacional_b:{espn:'arg.2'},
   premier:{fd:'PL'},la_liga:{fd:'PD'},serie_a:{fd:'SA'},bundesliga:{fd:'BL1'},ligue_1:{fd:'FL1'},champions:{fd:'CL'},mundial:{fd:'WC'},copa_america:{id:9},
 };
-export const ROUND_HINTS={apertura:'"Regular Season - 1"',clausura:'"Regular Season - 1"',copa_arg:'"Round of 16"',libertadores:'"Group Stage - 1"',sudamericana:'"Group Stage - 1"',nacional_b:'"Regular Season - 1"',premier:'1 (número de fecha)',la_liga:'1 (número de fecha)',serie_a:'1 (número de fecha)',bundesliga:'1 (número de fecha)',ligue_1:'1 (número de fecha)',champions:'1 (fecha) o LAST_16, QUARTER_FINALS…',mundial:'1 (fecha de grupos) o LAST_32, LAST_16…',copa_america:'"Group Stage - 1"'};
+export const ROUND_HINTS={apertura:'1, octavos, final… o 24/01-27/01',clausura:'1, octavos, final… o 24/01-27/01',copa_arg:'32avos, 16avos, octavos… o 20/01',libertadores:'1 (grupos), fase 2, octavos ida…',sudamericana:'1 (grupos), fase 1, octavos ida…',nacional_b:'1, reducido, final… o 13/02-15/02',premier:'1 (número de fecha)',la_liga:'1 (número de fecha)',serie_a:'1 (número de fecha)',bundesliga:'1 (número de fecha)',ligue_1:'1 (número de fecha)',champions:'1 (fecha) o LAST_16, QUARTER_FINALS…',mundial:'1 (fecha de grupos) o LAST_32, LAST_16…',copa_america:'"Group Stage - 1"'};
 
 export const EQUIPOS_ARG=[
   {k:'river',n:'River Plate'},{k:'boca',n:'Boca Juniors',lbl:'Boca Jrs'},{k:'racing',n:'Racing Club'},
