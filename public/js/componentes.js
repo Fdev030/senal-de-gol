@@ -37,3 +37,14 @@ export function TorneoIcon({icono,size=16}){
   }
   return h('span',null,icono&&!icono.startsWith('http')?icono:'⚽'); // si el link de la imagen falla, la pelota (no el link)
 }
+
+// Campo de contraseña con el ojito para ver u ocultar lo que se está escribiendo (D-070). Recibe lo mismo que un input.
+export function CampoClave(props){
+  const [ver,setVer]=useState(false);
+  return h('div',{className:'clave-caja'},
+    h('input',{...props,type:ver?'text':'password',autoCapitalize:'none',autoCorrect:'off',spellCheck:false}),
+    h('button',{type:'button',className:'clave-ojo',title:ver?'Ocultar contraseña':'Ver contraseña','aria-label':ver?'Ocultar contraseña':'Ver contraseña','aria-pressed':ver,
+      onMouseDown:e=>e.preventDefault(),onClick:()=>setVer(!ver)}, // sin perder el foco del campo
+      h('svg',{width:20,height:20,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
+        h('path',{d:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'}),h('circle',{cx:12,cy:12,r:3}),ver&&h('path',{d:'M4 4l16 16'}))));
+}

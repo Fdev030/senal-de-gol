@@ -2,7 +2,7 @@
 import {ES_PRUEBAS,SUPA_URL,SUPA_KEY,SITIO,AUTO_LIMIT,VAPID_PUBLIC,CAFECITO_URL,GOOGLE_LOGIN,db,useState,useEffect,useRef,h} from './config.js';
 import {TEAM_ASSETS,shieldUrl,LEAGUE_MAP,ROUND_HINTS,EQUIPOS_ARG,teamNameFromKey,teamLabel} from './equipos.js';
 import {rnd,randomsSinPuntos,calcPts,fmtClock,ordinalPuesto,fmtDate,fmtTime,dtLocal,pCls,genCode,renderMd,textoConDinero,todasLasFilas,todas} from './utilidades.js';
-import {ShieldImg,TorneoIcon,FiltroCorto} from './componentes.js';
+import {ShieldImg,TorneoIcon,FiltroCorto,CampoClave} from './componentes.js';
 import {apiFetch,estadoFuentes,fuenteDe,temporadaActual} from './api.js';
 import {EnVivo} from './envivo.js';
 import {Numeros,registrarVisita} from './numeros.js';
@@ -1242,15 +1242,14 @@ export function App(){
     setShowPass(false);setOldP('');setNewP('');setNewP2('');setPassErr('');showT('✓ Contraseña actualizada','success');
   }
 
-  // Botón "Instalar app": en Android/Chrome usa el aviso del navegador; en iPhone explica cómo hacerlo desde Safari.
+  // Botón "Instalar app": se ve siempre que no se esté usando la app instalada (D-070). En Android/Chrome usa el aviso del
+  // navegador; si el navegador no lo da (ya instalada, rechazado antes, Firefox, Instagram), explica cómo hacerlo a mano.
   const yaInstalada=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const esIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  const [instalable,setInstalable]=useState(()=>!!window.sdgInstalar);
-  useEffect(()=>{const f=()=>setInstalable(!!window.sdgInstalar);addEventListener('sdg-instalable',f);return()=>removeEventListener('sdg-instalable',f);},[]);
   async function instalarApp(){
-    if(window.sdgInstalar){const e=window.sdgInstalar;e.prompt();const r=await e.userChoice.catch(()=>null);if(r?.outcome==='accepted'){window.sdgInstalar=null;setInstalable(false);}return;}
+    if(window.sdgInstalar){const e=window.sdgInstalar;e.prompt();const r=await e.userChoice.catch(()=>null);if(r?.outcome==='accepted')window.sdgInstalar=null;return;}
     if(esIOS){window.alert('Para instalar Señal de Gol en el iPhone:\n\n1. Abrí la página en Safari.\n2. Tocá el botón Compartir (el cuadrado con la flecha).\n3. Elegí "Agregar a inicio".');return;}
-    window.alert('Abrí el menú del navegador (los tres puntos) y elegí "Instalar app" o "Agregar a la pantalla principal".');
+    window.alert('Para instalar Señal de Gol:\n\n1. Abrí la página en Chrome (si entraste desde Instagram o Facebook, abrila en el navegador).\n2. Tocá el menú (los tres puntos).\n3. Elegí "Instalar app" o "Agregar a la pantalla principal".\n\nSi no te aparece la opción, fijate si ya la tenés instalada en el celular.');
   }
   // Avisos push. En iPhone solo existen con la app instalada (iOS 16.4+). Cada celular es una fila en push_suscripciones.
   const pushPosible='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -1458,7 +1457,7 @@ export function App(){
   // ════════════════════════════════
   // LANDING
   // ════════════════════════════════
-  if(resetToken)return h('div',{className:'auth-screen'},h('div',{className:'auth-card'},h('div',{className:'auth-logo'},'⚽ Nueva contraseña'),h('div',{className:'auth-sub'},resetErr||'Elegí una contraseña nueva.'),h('label',{className:'flbl'},'Nueva contraseña'),h('input',{className:'fi',type:'password',value:newP,onChange:e=>setNewP(e.target.value)}),h('label',{className:'flbl'},'Repetir contraseña'),h('input',{className:'fi',type:'password',value:newP2,onChange:e=>setNewP2(e.target.value),onKeyDown:e=>e.key==='Enter'&&submitReset()}),h('button',{className:'bp',onClick:submitReset,disabled:aLoad},aLoad?'Guardando...':'Guardar contraseña')));
+  if(resetToken)return h('div',{className:'auth-screen'},h('div',{className:'auth-card'},h('div',{className:'auth-logo'},'⚽ Nueva contraseña'),h('div',{className:'auth-sub'},resetErr||'Elegí una contraseña nueva.'),h('label',{className:'flbl'},'Nueva contraseña'),h(CampoClave,{className:'fi',value:newP,onChange:e=>setNewP(e.target.value)}),h('label',{className:'flbl'},'Repetir contraseña'),h(CampoClave,{className:'fi',value:newP2,onChange:e=>setNewP2(e.target.value),onKeyDown:e=>e.key==='Enter'&&submitReset()}),h('button',{className:'bp',onClick:submitReset,disabled:aLoad},aLoad?'Guardando...':'Guardar contraseña')));
     if(screen==='cargando'&&!user&&!perfilNuevo)return h('div',{className:'auth-screen'},h('div',{className:'auth-card',style:{textAlign:'center'}},
       h('div',{className:'auth-logo'},'⚽ Señal de Gol'),h('div',{className:'auth-sub'},h('span',{className:'spin'}),'Cargando...')));
     if(screen==='landing')return h('div',{className:'landing'},
@@ -1531,10 +1530,10 @@ export function App(){
         h('input',{className:'fi',type:'email',value:aEmail,placeholder:'tucorreo@email.com',autoComplete:'email',onChange:e=>{setAEmail(e.target.value);setAErr('');}})
       ),
       h('label',{className:'flbl'},'Contraseña'),
-      h('input',{className:'fi',type:'password',value:aPass,placeholder:'••••••••',autoComplete:authMode==='login'?'current-password':'new-password',onChange:e=>{setAPass(e.target.value);setAErr('');},onKeyDown:e=>e.key==='Enter'&&(authMode==='login'?doLogin():doRegister())}),
+      h(CampoClave,{className:'fi',value:aPass,placeholder:'••••••••',autoComplete:authMode==='login'?'current-password':'new-password',onChange:e=>{setAPass(e.target.value);setAErr('');},onKeyDown:e=>e.key==='Enter'&&(authMode==='login'?doLogin():doRegister())}),
       authMode==='register'&&h('div',null,
         h('label',{className:'flbl'},'Repetir Contraseña'),
-        h('input',{className:'fi',type:'password',value:aPass2,placeholder:'••••••••',autoComplete:'new-password',onChange:e=>{setAPass2(e.target.value);setAErr('');},onKeyDown:e=>e.key==='Enter'&&doRegister()})
+        h(CampoClave,{className:'fi',value:aPass2,placeholder:'••••••••',autoComplete:'new-password',onChange:e=>{setAPass2(e.target.value);setAErr('');},onKeyDown:e=>e.key==='Enter'&&doRegister()})
       ),
       authMode!=='login'&&TURNSTILE_KEY&&h(Captcha,{key:'cap'+captchaN,onToken:setCaptchaTok}),
       h('button',{className:'bp',onClick:authMode==='login'?doLogin:doRegister,disabled:aLoad},
@@ -1546,7 +1545,7 @@ export function App(){
       h('div',{className:'txt-lnk',onClick:()=>setScreen('landing')},'← Volver al inicio')
     ),
     showVipM&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'){setShowVipM(false);setVipErr('');setVUser('');setVPass('');}}},
-      h('div',{className:'mdl vip-mdl'},h('h3',{style:{color:'var(--vip)'}},'👑 Acceso Admin VIP'),vipErr&&h('div',{className:'mdl-err'},vipErr),h('label',{className:'mlbl'},'Usuario'),h('input',{type:'text',className:'mi',value:vUser,placeholder:'Usuario',autoFocus:true,onChange:e=>{setVUser(e.target.value);setVipErr('');}}),h('label',{className:'mlbl'},'Contraseña'),h('input',{type:'password',className:'mi',value:vPass,placeholder:'••••••••',onChange:e=>{setVPass(e.target.value);setVipErr('');},onKeyDown:e=>e.key==='Enter'&&doVipLogin()}),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setShowVipM(false);setVipErr('');setVUser('');setVPass('');}},'Cancelar'),h('button',{className:'btn-v',onClick:doVipLogin},'ENTRAR')))
+      h('div',{className:'mdl vip-mdl'},h('h3',{style:{color:'var(--vip)'}},'👑 Acceso Admin VIP'),vipErr&&h('div',{className:'mdl-err'},vipErr),h('label',{className:'mlbl'},'Usuario'),h('input',{type:'text',className:'mi',value:vUser,placeholder:'Usuario',autoFocus:true,onChange:e=>{setVUser(e.target.value);setVipErr('');}}),h('label',{className:'mlbl'},'Contraseña'),h(CampoClave,{className:'mi',value:vPass,placeholder:'••••••••',onChange:e=>{setVPass(e.target.value);setVipErr('');},onKeyDown:e=>e.key==='Enter'&&doVipLogin()}),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setShowVipM(false);setVipErr('');setVUser('');setVPass('');}},'Cancelar'),h('button',{className:'btn-v',onClick:doVipLogin},'ENTRAR')))
     ),
     showForgot&&h('div',{className:'ovl',onClick:e=>{if(e.target.className==='ovl'){setShowForgot(false);setForgotEmail('');setForgotMsg('');setForgotErr('');}}},
       h('div',{className:'mdl'},h('h3',null,'🔑 Recuperar Contraseña'),forgotErr&&h('div',{className:'mdl-err'},forgotErr),forgotMsg&&h('div',{className:'mdl-ok'},forgotMsg),!forgotMsg&&h('div',null,h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:12}},`Ingresá el email con el que te registraste.`),h('label',{className:'mlbl'},'Email'),h('input',{type:'email',className:'mi',placeholder:'tucorreo@email.com',value:forgotEmail,onChange:e=>{setForgotEmail(e.target.value);setForgotErr('');},onKeyDown:e=>e.key==='Enter'&&doForgotPassword()})),h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setShowForgot(false);setForgotEmail('');setForgotMsg('');setForgotErr('');}},'Cerrar'),!forgotMsg&&h('button',{className:'btn-g',onClick:doForgotPassword,disabled:forgotLoad},forgotLoad?h('span',null,h('span',{className:'spin'}),'Enviando...'):'Enviar Email')))
@@ -1555,7 +1554,7 @@ export function App(){
 
   // ════════════════════════════════
   // MAIN APP
-  if(forcePassword&&user)return h('div',{className:'ovl',style:{zIndex:100000}},h('div',{className:'mdl'},h('h3',null,'Elegí tu contraseña nueva'),h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:12}},'Por seguridad, actualizá tu contraseña para continuar.'),passErr&&h('div',{className:'mdl-err'},passErr),h('label',{className:'mlbl'},'Nueva contraseña'),h('input',{className:'mi',type:'password',value:newP,onChange:e=>setNewP(e.target.value)}),h('label',{className:'mlbl'},'Repetir contraseña'),h('input',{className:'mi',type:'password',value:newP2,onChange:e=>setNewP2(e.target.value)}),h('div',{className:'mda'},h('button',{className:'btn-g',onClick:updateForcedPassword},'Guardar'))));
+  if(forcePassword&&user)return h('div',{className:'ovl',style:{zIndex:100000}},h('div',{className:'mdl'},h('h3',null,'Elegí tu contraseña nueva'),h('div',{style:{fontSize:12,color:'var(--tx3)',marginBottom:12}},'Por seguridad, actualizá tu contraseña para continuar.'),passErr&&h('div',{className:'mdl-err'},passErr),h('label',{className:'mlbl'},'Nueva contraseña'),h(CampoClave,{className:'mi',value:newP,onChange:e=>setNewP(e.target.value)}),h('label',{className:'mlbl'},'Repetir contraseña'),h(CampoClave,{className:'mi',value:newP2,onChange:e=>setNewP2(e.target.value)}),h('div',{className:'mda'},h('button',{className:'btn-g',onClick:updateForcedPassword},'Guardar'))));
   // ════════════════════════════════
   const autoBanned=autoUsed>=AUTO_LIMIT;
   const sinPtsCmp=pred=>pred.es_blanco||(pred.es_auto&&compareSinPts.has(pred.usuario_id+'|'+pred.torneo_clave+'|'+curF)); // lo que cargó la persona suma siempre
@@ -1713,7 +1712,7 @@ export function App(){
         h('hr',{className:'sbdiv'}),h('div',{className:'sblbl'},'Mi Cuenta'),
         !isVip&&h('div',{className:'sbit',onClick:()=>setShowPerf(true)},h('span',{className:'sbic'},'👤'),'Mi Perfil'),
         !isVip&&user.conClave!==false&&h('div',{className:'sbit',onClick:()=>setShowPass(true)},h('span',{className:'sbic'},'🔑'),'Contraseña'),
-        !yaInstalada&&(instalable||esIOS)&&h('div',{className:'sbit',onClick:instalarApp},h('span',{className:'sbic'},'📲'),'Instalar app'),
+        !yaInstalada&&h('div',{className:'sbit',onClick:instalarApp},h('span',{className:'sbic'},'📲'),'Instalar app'),
         h('div',{className:'sbit',onClick:avisosOn?abrirAvisos:activarAvisos},h('span',{className:'sbic'},'🔔'),avisosOn?'Avisos':'Activar avisos')
       ),
 
@@ -2532,7 +2531,7 @@ export function App(){
         borrarErr&&h('div',{className:'mdl-err'},borrarErr),
         h('div',{style:{fontSize:13,lineHeight:1.5,marginBottom:12}},'Se borran tu nombre real, tu mail, tu equipo favorito, tus mensajes del chat y tu acceso. Tus pronósticos quedan, pero anónimos, para no cambiar las tablas de los demás. ',h('b',null,'No se puede deshacer.')),
         user.conClave!==false&&h('label',{className:'mlbl'},'Tu contraseña'),
-        user.conClave!==false&&h('input',{type:'password',className:'mi',autoComplete:'current-password',value:borrarPass,onChange:e=>{setBorrarPass(e.target.value);setBorrarErr('');}}),
+        user.conClave!==false&&h(CampoClave,{className:'mi',autoComplete:'current-password',value:borrarPass,onChange:e=>{setBorrarPass(e.target.value);setBorrarErr('');}}),
         h('label',{className:'mlbl'},'Escribí BORRAR para confirmar'),
         h('input',{type:'text',className:'mi',value:borrarTxt,onChange:e=>{setBorrarTxt(e.target.value);setBorrarErr('');}}),
         h('div',{className:'mda',style:{marginTop:12}},
@@ -2547,9 +2546,9 @@ export function App(){
       h('div',{className:'mdl'},
         h('h3',null,'🔑 Cambiar Contraseña'),
         passErr&&h('div',{className:'mdl-err'},passErr),
-        h('label',{className:'mlbl'},'Contraseña actual'),h('input',{type:'password',className:'mi',value:oldP,placeholder:'••••••••',onChange:e=>{setOldP(e.target.value);setPassErr('');}}),
-        h('label',{className:'mlbl'},'Nueva contraseña'),h('input',{type:'password',className:'mi',value:newP,placeholder:'Mínimo 6 caracteres',onChange:e=>{setNewP(e.target.value);setPassErr('');}}),
-        h('label',{className:'mlbl'},'Repetir nueva contraseña'),h('input',{type:'password',className:'mi',value:newP2,placeholder:'Repetí la nueva',onChange:e=>{setNewP2(e.target.value);setPassErr('');},onKeyDown:e=>e.key==='Enter'&&changePassword()}),
+        h('label',{className:'mlbl'},'Contraseña actual'),h(CampoClave,{className:'mi',value:oldP,placeholder:'••••••••',onChange:e=>{setOldP(e.target.value);setPassErr('');}}),
+        h('label',{className:'mlbl'},'Nueva contraseña'),h(CampoClave,{className:'mi',value:newP,placeholder:'Mínimo 6 caracteres',onChange:e=>{setNewP(e.target.value);setPassErr('');}}),
+        h('label',{className:'mlbl'},'Repetir nueva contraseña'),h(CampoClave,{className:'mi',value:newP2,placeholder:'Repetí la nueva',onChange:e=>{setNewP2(e.target.value);setPassErr('');},onKeyDown:e=>e.key==='Enter'&&changePassword()}),
         h('div',{className:'mda'},h('button',{className:'btn-c',onClick:()=>{setShowPass(false);setOldP('');setNewP('');setNewP2('');setPassErr('');}},'Cancelar'),h('button',{className:'btn-g',onClick:changePassword},'Cambiar'))
       )
     ),

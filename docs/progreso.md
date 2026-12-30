@@ -4,6 +4,12 @@
 
 ## Historial
 
+### 2026-12-30 — Instalar app, ojito en contraseñas y placas de fechas (D-070)
+- **Responsable:** Claude Code
+- **Hecho:** botón "Instalar app" siempre visible, ojito en los 11 campos de contraseña, placas de la Premier (F18 y F19), La Liga (F18),
+  Serie A (F17) y Ligue 1 (F15). APP_VERSION 2026123001.
+- **Prueba:** Chrome en la base de pruebas con `Prueba1` (usuario normal): ingreso, registro, cambiar contraseña y botón sin errores.
+
 ### 2026-12-25 — "Traer Partidos" desde ESPN (D-069)
 - **Responsable:** Claude Code
 - **Hecho:** Liga Profesional, Primera Nacional, Copa Argentina, Libertadores y Sudamericana se traen de ESPN, sin clave.

@@ -875,3 +875,13 @@
     cargado ni uno postergado. El cierre de la fecha se sigue poniendo a mano.
 - **Riesgo:** no es una API oficial. Si falla, se carga a mano como antes.
 - **Prueba:** `node scripts/probar-espn.mjs` (compara con los fixtures oficiales 2027).
+
+### D-070 — "Instalar app" siempre visible y ojito en las contraseñas
+- **Fecha:** 2026-12-30
+- **Contexto:** al papá de Franco no le aparecía "📲 Instalar app" como usuario normal. No dependía del usuario: el botón salía solo
+  si el navegador mandaba el aviso de instalación (`beforeinstallprompt`), y no lo manda siempre.
+- **Decisión:** el botón se ve siempre, salvo dentro de la app instalada. Sin aviso del navegador, explica cómo instalarla a mano.
+  Los campos de contraseña usan `CampoClave` (`componentes.js`), con un ojito para ver lo que se escribe.
+- **No se hizo:** mostrar la contraseña guardada en "Contraseña". Está cifrada en un solo sentido (Supabase Auth): nadie la puede
+  leer, y guardarla legible la expondría si alguien entra a la base o agarra el celular desbloqueado.
+- **Tabla en vivo (D-047):** se deja. La ven todos los usuarios, solo mientras hay partidos con resultado todavía no oficial.

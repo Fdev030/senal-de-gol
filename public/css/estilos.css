@@ -116,6 +116,11 @@ body.landing-bg::before,body.landing-bg::after{display:none;}
 .mi{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:10px 13px;color:var(--tx);font-family:'Barlow',sans-serif;font-size:13px;outline:none;margin-bottom:11px;font-weight:500;}
 .mi:focus{border-color:var(--ac);}
 .mi::placeholder{color:var(--tx3);}
+/* Contraseña con ojito (D-070) */
+.clave-caja{position:relative;margin-bottom:11px;}
+.clave-caja .fi,.clave-caja .mi{margin-bottom:0;padding-right:46px;}
+.clave-ojo{position:absolute;right:0;top:0;bottom:0;width:44px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--tx3);cursor:pointer;padding:0;}
+.clave-ojo:hover{color:var(--ac);}
 .mse{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:10px 13px;color:var(--tx);font-family:'Barlow',sans-serif;font-size:13px;outline:none;margin-bottom:11px;cursor:pointer;}
 .mta{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:10px 13px;color:var(--tx);font-family:'Barlow',sans-serif;font-size:13px;outline:none;margin-bottom:11px;resize:vertical;min-height:100px;}
 .mta:focus{border-color:var(--ac);}
