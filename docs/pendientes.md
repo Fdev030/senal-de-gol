@@ -126,7 +126,7 @@ El orden es el sugerido: primero lo técnico, porque lo demás se apoya en eso.
 - [x] Desempate del podio de grupo (exactos, después aciertos; D-052): confirmado por el papá de Franco el 2026-12-13.
 - [x] **Alargue y textos de puntos (D-053) y pelota sin marcas (D-054):** en producción desde el 2026-12-15. Reglamento
       nuevo pegado en la página por Franco el 2026-12-13: desde ahí el VIP carga los resultados con el alargue.
-- [x] Cafecito a $1.000 por unidad: cambiado por Franco en cafecito.app el 2026-12-13.
+- [x] Cafecito a $500 por unidad: cambiado por Franco en cafecito.app el 2026-12-30 (antes $1.000).
 - [ ] **Redes, primera semana:** placas listas el 2026-12-13 (`docs/difusion/placas.html` → `placas/`: a1–a5 la
       presentación, b1–b6 "Los del prode", d1–d4 tapas de destacadas). Cuentas creadas.
       **2026-12-14:** subida la presentación (a1–a5) en Instagram y también en TikTok (decisión de Franco).
