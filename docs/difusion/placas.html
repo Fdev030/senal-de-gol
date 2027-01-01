@@ -863,6 +863,78 @@ PL.nav2=(()=>{
  s+=bola(195,400,66,'#d42a2f','#a81d22')+bola(885,360,66,'#e0a21e','#b97f0d');
  s+=`<defs><radialGradient id="hal"><stop offset=".45" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="520" r="330" fill="url(#hal)"/><path d="M540 80V292" stroke="#e0a21e" stroke-width="6"/><circle cx="540" cy="306" r="17" fill="none" stroke="#e0a21e" stroke-width="7"/><rect x="508" y="318" width="64" height="40" rx="9" fill="#e0a21e"/><path d="M524 320v36M540 320v36M556 320v36" stroke="#b97f0d" stroke-width="4"/><circle cx="540" cy="526" r="172" fill="#dfe6ee"/><image href="pelota-sin-marcas.png" x="304" y="289" width="472" height="472"/>`;
  return `<svg style="position:absolute;left:0;top:0" width="1080" height="1350" viewBox="0 0 1080 1350">${s}</svg><div class="txt" style="top:735px;text-align:center"><h1 style="font-size:176px;line-height:.92">¡Feliz<br><em>Navidad!</em></h1><p style="font-size:44px;margin:30px auto 0;max-width:840px">Para vos, para los tuyos y para todos los que viven el fútbol como nosotros.</p></div><div style="position:absolute;left:0;right:0;bottom:44px;text-align:center;font:700 48px 'Barlow Condensed';letter-spacing:.5px">SEÑAL DE <b style="color:var(--oro)">GOL</b></div>`;})();
+// Saludo de Año Nuevo (1/1/2027, 00:00): los cinco con gorrito de fiesta, papelitos y fuegos artificiales.
+const BONETE=(x,y,r,c,c2)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-27 2L0-60L27 2Q0 11-27 2Z" fill="${c}"/><path d="M-19-17L-12-33L17-20L23-8Z" fill="${c2}"/><path d="M-7-44L0-60L7-44Z" fill="${c2}"/><circle cx="0" cy="-61" r="9" fill="#fbf8ef"/><circle cx="-4" cy="-64" r="3.5" fill="#fff"/></g>`;
+const BONETES={profe:[100,55,-6,'#e0a21e','#d42a2f'],tia:[100,44,8,'#74acdf','#fbf8ef'],fana:[100,52,-5,'#5cc46f','#e0a21e'],colgado:[100,50,-14,'#d42a2f','#ffd98a'],yolodije:[100,52,9,'#8f63c9','#ffd98a']};
+const conBonete=(id,w)=>fig(id,w).replace(/<\/svg>\s*$/,BONETE(...BONETES[id])+'</svg>');
+const FIESTA=(()=>{let s='',a=23;const r=()=>(a=(a*16807)%2147483647)/2147483647;const C=['#e0a21e','#e5484d','#74acdf','#5cc46f','#fbf8ef','#b48be0'];
+ const F=(x,y,R,c)=>{for(let i=0;i<18;i++){const g=Math.PI*2*i/18,l=i%2?R*.7:R,p=k=>[(x+Math.cos(g)*l*k).toFixed(1),(y+Math.sin(g)*l*k).toFixed(1)];s+=`<path d="M${p(.3).join(' ')}L${p(.86).join(' ')}" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".9"/><circle cx="${p(1)[0]}" cy="${p(1)[1]}" r="5.5" fill="${c}"/>`;}};
+ F(160,275,112,'#e0a21e');F(905,235,124,'#e5484d');F(560,150,70,'#74acdf');F(80,850,58,'#5cc46f');F(1000,850,62,'#b48be0');
+ for(let i=0;i<150;i++){const x=r()*1080,y=130+r()*960,c=C[(r()*6)|0],g=(r()*180)|0,t=r();
+  if(x>110&&x<970&&y>335&&y<925)continue;
+  s+=t<.6?`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="16" height="9" rx="2" fill="${c}" transform="rotate(${g} ${x.toFixed(0)} ${y.toFixed(0)})"/>`:t<.85?`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="5" fill="${c}"/>`:`<path d="M${x.toFixed(0)} ${y.toFixed(0)}q8-12 16 0t16 0" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" transform="rotate(${g} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;}
+ return `<svg style="position:absolute;left:0;top:0" width="1080" height="1350">${s}</svg>`;})();
+PL.ano1=`${FIESTA}${marca}<div class="txt" style="top:345px;text-align:center"><h1 style="font-size:150px;line-height:.9">¡Feliz<br><em style="font-size:300px;line-height:.86;letter-spacing:2px">2027!</em></h1>
+  <p style="font-size:46px;margin:30px auto 0;max-width:860px">Que el año nuevo te encuentre con tu gente y con la pelota rodando.</p></div>
+  <div class="cancha" style="height:230px"></div><div class="pjs" style="bottom:50px;gap:0">${['profe','tia','fana','colgado','yolodije'].map(id=>conBonete(id,315)).join('')}</div>`;
+// Historia del 31/12/2026: pregunta (el sticker va en el hueco del medio, y 890-1240).
+PL.h2027=`${FIESTA.replace('left:0;top:0','left:0;top:130px')}<div class="marca" style="top:405px;left:0;right:0;text-align:center;font-size:52px">SEÑAL DE <b>GOL</b></div>
+  <div class="txt" style="top:500px;text-align:center"><h1 style="font-size:128px;line-height:.95">¿Qué le pedís<br>al <em>2027</em><br><em>futbolero?</em></h1></div>
+  <div class="cancha" style="height:430px"></div>
+  <div class="pjs" style="bottom:330px;gap:0">${['profe','tia','fana','colgado','yolodije'].map(id=>conBonete(id,270)).join('')}</div>
+  <div style="position:absolute;left:0;right:0;bottom:235px;text-align:center;font:700 58px 'Barlow Condensed'">Mañana abrimos 🚀</div>`;
+// Historia del 1/1/2027: las respuestas a h2027, sin nombres, y dos personajes contestando.
+PL.h2027r=(()=>{const E=u=>`<img src="https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/${u}" style="width:150px;height:150px;object-fit:contain;flex:none">`;
+ const P=(y,u,q)=>`<div class="tarjeta" style="position:absolute;left:64px;right:64px;top:${y}px;padding:26px 34px;display:flex;align-items:center;gap:32px">${E(u)}<div style="font:700 66px/1.05 'Barlow Condensed'">${q}</div></div>`;
+ const R=(y,id,nom,d,izq)=>`<div style="position:absolute;left:64px;right:64px;top:${y}px;display:flex;align-items:center;gap:14px;flex-direction:${izq?'row':'row-reverse'}"><div style="flex:none;width:215px" class="pjr">${fig(id,215)}</div>
+  <div style="flex:1;background:#1d6b38;border:4px solid #e0a21e;border-radius:28px;padding:20px 30px;font:600 40px/1.25 Barlow"><b style="color:#ffd98a;font:700 38px 'Barlow Condensed';letter-spacing:1px">${nom}</b><br>${d}</div></div>`;
+ return `${FIESTA.replace('left:0;top:0','left:0;top:60px;opacity:.55;clip-path:inset(0 0 820px 0)')}<div class="marca" style="top:262px;left:0;right:0;text-align:center;font-size:50px">SEÑAL DE <b>GOL</b></div>
+  <div class="txt" style="top:335px;text-align:center"><h1 style="font-size:108px;line-height:.95">Esto le pidieron<br>al <em>2027</em></h1></div>
+  <div class="cancha" style="height:400px"></div>
+  ${P(575,'v1783183215/IMG_9282_rchnuk.png','“Un Racing campeón”')}${R(795,'profe','OSVALDO','Ya hice las cuentas y da: si gana todos los partidos, sale campeón.',true)}
+  ${P(1060,'v1783309705/IMG_9442_snbfk3.png','<span style="font-size:52px;white-space:nowrap">“Que CHACA ascienda pa 🖤🤍❤️”</span>')}${R(1280,'fana','CACHO','¡ASCIENDE, PA! ¡Ya le puse 3 a 0 en todas las fechas!',false)}
+  <div style="position:absolute;left:0;right:0;bottom:300px;text-align:center;font:700 58px 'Barlow Condensed'">¡Ya abrimos! Armá tu grupo 🚀</div>`;})();
+// Noticias del 1/1/2027 (n99–n108).
+PL.n99=MARCA_FONDO(NOTI({torneo:'apertura',c1:'#c8102e',c2:'#f4f4f0',esc:ESC.independiente,etq:'RENOVACIÓN',tarjeta:T3('2027','hasta','diciembre'),
+  h1:'Marcone firmó<br><em>y sigue en el Rojo</em>',
+  p:'El capitán de Independiente arregló sobre la hora: el contrato se le vencía ayer. ¿Es indiscutido? 👀',
+  fuentes:'Diario Popular, Urgente24, Crónica'}));
+PL.n100=MARCA_FONDO(NOTI({torneo:'apertura',c1:'#0b2d6b',c2:'#f2c500',esc:ESC.central,etq:'RETIRO',tarjeta:T3('40','años','y un último año en casa'),
+  h1:'Marco Ruben<br><em>se despide del fútbol</em>',
+  p:'El ídolo de Rosario Central anunció su retiro en un video de fin de año. ¿Con qué gol te quedás? 👀',
+  fuentes:'Olé, Rosario3, Radiofónica'}));
+PL.n101=MARCA_FONDO(NOTI({torneo:'apertura',c1:'#c8102e',c2:'#101014',esc:ESC.newells,etq:'REFUERZO',tarjeta:T3('3','años de','contrato'),
+  h1:'Gonzalo Ríos a Newell’s:<br><em>lo contó la abuela</em>',
+  p:'Ella dio la primicia en la tele, en Retiro, y el club la usó para presentarlo. ¿La mejor presentación del año? 👀',
+  fuentes:'Infobae, Diario Popular, Diario UNO'}));
+PL.n102=MARCA_FONDO(NOTI({torneo:'apertura',c1:'#0b2d6b',c2:'#c8102e',esc:ESC.sanlorenzo,etq:'ACUERDO',tarjeta:T3('250','mil dólares','para el primer pago'),
+  h1:'San Lorenzo consiguió<br><em>la plata para Piatti</em>',
+  p:'La AFA le adelantó el dinero y el acuerdo no se cayó. ¿Empieza a ordenarse el Ciclón? 👀',
+  fuentes:'Olé, ADNSUR'}));
+PL.n103=MARCA_FONDO(NOTI({c1:'#c8102e',c2:'#f4f4f0',esc:'https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/v1783169886/IMG_9236_wppxvs.png',esc2:'https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/v1796646799/IMG_1329_k59ahn.png',etq:'AMISTOSO',tarjeta:T3('19/1','martes','20 horas'),
+  h1:'River y Messi,<br><em>a cancha llena</em>',
+  p:'No quedan entradas para el amistoso con Inter Miami en el Monumental. ¿Cómo sale? 👀',
+  fuentes:'El Once, Diario Panorama, El Intransigente'}));
+PL.n104=MARCA_FONDO(NOTI({torneo:'apertura',c1:'#0b2d6b',c2:'#f2c500',esc:ESC.boca,etq:'PRETEMPORADA',tarjeta:T3('7','juveniles','promovidos'),
+  h1:'Boca arranca mañana<br><em>con siete pibes</em>',
+  p:'Los subió Arruabarrena. Figal, Alarcón y Giménez quedan fuera de las prácticas de fútbol. ¿Hace bien? 👀',
+  fuentes:'Diario UNO, El Sol'}));
+PL.n105=MARCA_FONDO(NOTI({torneo:'nacional_b',c1:'#c8102e',c2:'#f4f4f0',esc:'https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/v1783309714/IMG_9450_dyfybp.png',etq:'MERCADO DE PASES',tarjeta:T3('14','refuerzos','en un solo día'),
+  h1:'Morón presentó<br><em>un equipo entero</em>',
+  p:'El Gallo anunció a todos juntos el primer día del año. ¿Es candidato al ascenso? 👀',
+  fuentes:'Primer Plano, Vermouth Deportivo'}));
+PL.n106=MARCA_FONDO(NOTI({torneo:'nacional_b',c1:'#c8102e',c2:'#101014',esc:'https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/v1783309724/IMG_9460_emjo8y.png',etq:'NUEVO DT',tarjeta:T3('2º','ciclo','en el club'),
+  h1:'Gabriel Gómez<br><em>vuelve a Patronato</em>',
+  p:'Es el técnico que lo metió en el Reducido en 2025. ¿Lo repite? 👀',
+  fuentes:'Análisis Digital, El Once, Ahora'}));
+PL.n107=MARCA_FONDO(NOTI({torneo:'nacional_b',c1:'#c8102e',c2:'#101014',esc:'https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/v1783309709/IMG_9449_cxnlx6.png',etq:'REFUERZOS',tarjeta:T3('39','años tiene','Lucas Gamba'),
+  h1:'Gamba y Bonacci<br><em>vuelven a Maipú</em>',
+  p:'Dos delanteros que ya jugaron en el Cruzado regresan para la Primera Nacional. ¿Quién hace más goles? 👀',
+  fuentes:'El Sol, Diario UNO, Vermouth Deportivo'}));
+PL.n108=MARCA_FONDO(NOTI({torneo:'nacional_b',c1:'#101014',c2:'#f4f4f0',esc:'https://res.cloudinary.com/cdupojuy/image/upload/e_trim/f_webp,q_80/v1797975961/Club_Cipolletti_vg1avi.png',etq:'NUEVO CARGO',tarjeta:T3('43','años','cumple hoy'),
+  h1:'Sambueza se suma<br><em>a Cipolletti</em>',
+  p:'El ex River es el nuevo director deportivo del recién ascendido. ¿Da el golpe el Albinegro? 👀',
+  fuentes:'Diario UNO, Récord, Excélsior'}));
 // Muestras de los temas (no se publican): x + tema.
 PL.xca=MARCA_FONDO(NOTI({tema:'copa_america',logo:LOGO.copa_america,logoSolo:true,etq:'COPA AMÉRICA',tarjeta:T3('2028','Estados Unidos','9/6 al 9/7'),h1:'Muestra del<br><em>tema</em>',p:'Así se ven las placas de la Copa América.',fuentes:'—'}));
 for(const [k,t,e] of [['xlib','libertadores','COPA LIBERTADORES'],['xsud','sudamericana','COPA SUDAMERICANA'],['xucl','champions','CHAMPIONS LEAGUE']])
@@ -1027,6 +1099,19 @@ PL.wfl115=FECHAF({torneo:'ligue_1',etq:'LIGUE 1 · FECHA 15',h1:'Se viene<br><em
   pie:'Cargá tu pronóstico antes del cierre ⏰'});
 PL.hfl115=FECHA({torneo:'ligue_1',etq:'LIGUE 1 · FECHA 15',h1:'¡Hoy arranca<br><em>la fecha 15!</em>',sub:'Sábado 2 y domingo 3 de enero · hora argentina',
   dias:[{dia:'Sábado 2',p:[['fr_brest','fr_om','13:00'],['fr_mon','fr_niza','17:00'],['fr_lor','fr_aux','17:00'],['fr_tou','fr_ang','17:00'],['fr_tro','fr_ren','17:00']]},{dia:'Domingo 3',p:[['fr_lem','fr_lyon','11:00'],['fr_lille','fr_str','13:15'],['fr_pfc','fr_hav','13:15'],['fr_lens','fr_psg','16:45']]}],
+  pie:'Cargá tu pronóstico antes del cierre ⏰'});
+// Fechas del 5 al 7/1/2027 (ESPN y TheSportsDB, 1/1/2027).
+PL.wfpl20=FECHAF({torneo:'premier',etq:'PREMIER LEAGUE · FECHA 20',h1:'Se viene<br><em>la fecha 20</em>',sub:'Del martes 5 al jueves 7 de enero · hora argentina',
+  dias:[{dia:'Martes 5',p:[['arsenal','brentford','16:30'],['brighton','bournemouth','16:30'],['everton','villa','16:30'],['forest','hull','16:30'],['sunderland','liverpool','17:15']]},{dia:'Miércoles 6',p:[['palace','chelsea','16:30'],['fulham','tottenham','16:30'],['ipswich','coventry','16:30'],['leeds','city','17:15']]},{dia:'Jueves 7',p:[['united','newcastle','17:00']]}],
+  pie:'Cargá tu pronóstico antes del cierre ⏰'});
+PL.hfpl20=FECHA({torneo:'premier',etq:'PREMIER LEAGUE · FECHA 20',h1:'¡Hoy arranca<br><em>la fecha 20!</em>',sub:'Del martes 5 al jueves 7 de enero · hora argentina',
+  dias:[{dia:'Martes 5',p:[['arsenal','brentford','16:30'],['brighton','bournemouth','16:30'],['everton','villa','16:30'],['forest','hull','16:30'],['sunderland','liverpool','17:15']]},{dia:'Miércoles 6',p:[['palace','chelsea','16:30'],['fulham','tottenham','16:30'],['ipswich','coventry','16:30'],['leeds','city','17:15']]},{dia:'Jueves 7',p:[['united','newcastle','17:00']]}],
+  pie:'Cargá tu pronóstico antes del cierre ⏰'});
+PL.wfsa18=FECHAF({torneo:'serie_a',etq:'SERIE A · FECHA 18',h1:'Se viene<br><em>la fecha 18</em>',sub:'Del martes 5 al jueves 7 de enero · hora argentina',
+  dias:[{dia:'Martes 5',p:[['it_genoa','it_monza','14:30'],['it_venezia','it_roma','14:30'],['it_milan','it_fiorentina','16:45']]},{dia:'Miércoles 6',p:[['it_juventus','it_torino','8:30'],['it_frosinone','it_bologna','11:00'],['it_lecce','it_parma','11:00'],['it_atalanta','it_como','14:00'],['it_lazio','it_inter','16:45']]},{dia:'Jueves 7',p:[['it_sassuolo','it_udinese','14:30'],['it_napoli','it_cagliari','16:45']]}],
+  pie:'Cargá tu pronóstico antes del cierre ⏰'});
+PL.hfsa18=FECHA({torneo:'serie_a',etq:'SERIE A · FECHA 18',h1:'¡Hoy arranca<br><em>la fecha 18!</em>',sub:'Del martes 5 al jueves 7 de enero · hora argentina',
+  dias:[{dia:'Martes 5',p:[['it_genoa','it_monza','14:30'],['it_venezia','it_roma','14:30'],['it_milan','it_fiorentina','16:45']]},{dia:'Miércoles 6',p:[['it_juventus','it_torino','8:30'],['it_frosinone','it_bologna','11:00'],['it_lecce','it_parma','11:00'],['it_atalanta','it_como','14:00'],['it_lazio','it_inter','16:45']]},{dia:'Jueves 7',p:[['it_sassuolo','it_udinese','14:30'],['it_napoli','it_cagliari','16:45']]}],
   pie:'Cargá tu pronóstico antes del cierre ⏰'});
 // Carrusel del fixture del Apertura 2027 (17 placas, claves fix0 a fix16; datos de docs/fixture-2027.md). El último de cada fecha es el clásico.
 eqs([['ARG','Argentinos','v1783183213/IMG_9267_iwsdnx.png'],
