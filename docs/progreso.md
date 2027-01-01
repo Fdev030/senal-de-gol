@@ -4,6 +4,13 @@
 
 ## Historial
 
+### 2027-01-01 — El link de invitación abre en Registrarse (D-071) y `www` en Cloudflare
+- **Responsable:** Claude Code
+- **Hecho:** sin sesión, `?unirse=` abre en "Registrarse" con el aviso del grupo. `www.` redirige (301) al dominio sin `www`. APP_VERSION 2027010101.
+- **Archivos:** `public/js/app.js`, `public/index.html`
+- **Prueba:** Chrome en tamaño celular con la base de pruebas: invitado sin sesión, con sesión (`Prueba1`) y entrada sin link. Falta
+  confirmar con una cuenta nueva real que quede sumada al grupo.
+
 ### 2026-12-30 — Instalar app, ojito en contraseñas y placas de fechas (D-070)
 - **Responsable:** Claude Code
 - **Hecho:** botón "Instalar app" siempre visible, ojito en los 11 campos de contraseña, placas de la Premier (F18 y F19), La Liga (F18),

@@ -885,3 +885,8 @@
 - **No se hizo:** mostrar la contraseña guardada en "Contraseña". Está cifrada en un solo sentido (Supabase Auth): nadie la puede
   leer, y guardarla legible la expondría si alguien entra a la base o agarra el celular desbloqueado.
 - **Tabla en vivo (D-047):** se deja. La ven todos los usuarios, solo mientras hay partidos con resultado todavía no oficial.
+
+### D-071 — El link de invitación abre directo en Registrarse
+- **Fecha:** 2027-01-01
+- **Contexto:** quien abría un link de invitación veía la portada común, sin mención al grupo, y después "Iniciar sesión".
+- **Decisión:** sin sesión iniciada, `?unirse=` abre en "Registrarse" con el aviso del grupo. Con sesión, todo sigue igual.

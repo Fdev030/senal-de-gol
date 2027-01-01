@@ -19,9 +19,11 @@ import {esPremium,cargarAjustes,esperarPago,Insignia,aplicarTema,PremiumPage,Pag
 // ══════════════════════════════════════════════════════
 export function App(){
   // Si hay sesión guardada o vuelve de Google, arranca en "cargando" (no en la portada) hasta leer la sesión (2026-12-12).
+  // Quien abre un link de invitación sin sesión va directo a Registrarse, no a la portada (D-071).
+  const [porLink]=useState(()=>!!new URLSearchParams(location.search).get('unirse'));
   const [screen,setScreen]=useState(()=>{
     try{if(/access_token=|error_description=|[?&]code=/.test(location.hash+location.search)||Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k)))return 'cargando';}catch(e){}
-    return 'landing';
+    return porLink?'auth':'landing';
   });
   const [user,setUser]=useState(null);
   const [resetToken,setResetToken]=useState(()=>new URLSearchParams(location.search).get('reset')||'');
@@ -124,7 +126,7 @@ export function App(){
   chatScopeRef.current=chatScope;
 
   // Auth
-  const [authMode,setAuthMode]=useState('login');
+  const [authMode,setAuthMode]=useState(porLink?'register':'login');
   const [aUser,setAUser]=useState('');
   const [aNReal,setANReal]=useState('');
   const [aEmail,setAEmail]=useState('');
@@ -212,7 +214,7 @@ export function App(){
   useEffect(()=>{
     try{sessionStorage.removeItem('sdg_user');}catch(e){}
     let alive=true;
-    const hydrate=async(session)=>{if(!session?.user){usuarioActualRef.current=null;if(alive){setUser(null);setScreen(oauthErr?'auth':'landing');}return;}
+    const hydrate=async(session)=>{if(!session?.user){usuarioActualRef.current=null;if(alive){setUser(null);setScreen(oauthErr||porLink?'auth':'landing');}return;}
     const pedirPerfil=()=>db.from('usuarios').select('id,nombre,equipo_favorito,created_at,es_admin,debe_cambiar_clave,chat_silenciado,estado').eq('id',session.user.id).maybeSingle();
     let {data,error}=await pedirPerfil();
     // Un corte de red no es "no tiene perfil": se reintenta y, si sigue fallando, no se cierra la sesión (D-060).
@@ -234,10 +236,10 @@ export function App(){
     const mismo=usuarioActualRef.current===u.id;usuarioActualRef.current=u.id;
     setForcePassword(!!data.debe_cambiar_clave);
     if(mismo){setUser(prev=>{if(prev?.id!==u.id)return u;return Object.keys(u).some(k=>prev[k]!==u[k])?{...prev,...u}:prev;});setScreen(x=>x==='cargando'?'auth':x);return;}
-    setUser(u);registrarVisita(u);setScreen('auth');setPerfTeam(u.equipo_favorito||'');setPerfNReal(u.nombre_real||'');setPerfEstado(u.estado||'');setPerfUser(u.nombre||'');};
+    setUser(u);registrarVisita(u);setScreen('auth');setAuthMode('login');setPerfTeam(u.equipo_favorito||'');setPerfNReal(u.nombre_real||'');setPerfEstado(u.estado||'');setPerfUser(u.nombre||'');};
     db.auth.getSession().then(({data})=>hydrate(data.session)).catch(()=>{if(alive)setScreen(x=>x==='cargando'?'landing':x);});
     setTimeout(()=>{if(alive)setScreen(x=>x==='cargando'?'landing':x);},10000); // por si la red no responde
-    const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>{if(session)queueMicrotask(()=>hydrate(session));else if(alive){usuarioActualRef.current=null;setUser(null);setScreen('landing');}});
+    const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>{if(session)queueMicrotask(()=>hydrate(session));else if(alive){usuarioActualRef.current=null;setUser(null);setScreen(_event==='INITIAL_SESSION'&&porLink?'auth':'landing');}});
     loadTorneos();return()=>{alive=false;subscription.unsubscribe();};
   },[]);
   // Al iniciar sesión: refrescar visibilidad de torneos y no mostrar uno oculto a usuarios comunes
