@@ -4,6 +4,12 @@
 
 ## Historial
 
+### 2027-01-02 — Comparativa sin la fila de abajo
+- **Responsable:** Claude Code
+- **Hecho:** se sacó la última fila ("TOTAL POR FECHA"): mostraba los resultados corridos un casillero (le faltaba la celda de la columna
+  Total) y repetía los que ya están bajo los escudos. APP_VERSION 2027010201.
+- **Archivos:** `public/js/app.js`, `public/css/estilos.css`, `public/index.html`
+
 ### 2027-01-02 — Leyenda en los flyers
 - **Responsable:** Claude Code
 - **Hecho:** los dos flyers A4 llevan al pie "No arrojar en la vía pública".

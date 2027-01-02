@@ -334,9 +334,8 @@ header{background:#fff;border-bottom:2px solid var(--bd);padding:0 16px;display:
 .compare-tbl tbody tr:hover{background:rgba(26,122,60,.06);}
 .compare-tbl tbody td{padding:9px 12px;border:1px solid var(--sf3);vertical-align:middle;color:var(--tx);}
 .compare-tbl tbody td:first-child{font-weight:700;white-space:nowrap;}
-.compare-tbl tfoot td{background:var(--ac);color:#fff;padding:9px 12px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;border:1px solid rgba(255,255,255,.2);text-align:center;}
-.compare-tbl tfoot td:first-child{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-align:left;border-radius:0 0 0 13px;}
-.compare-tbl tfoot td:last-child{border-radius:0 0 13px 0;}
+.compare-tbl tbody tr:last-child td:first-child{border-radius:0 0 0 13px;}
+.compare-tbl tbody tr:last-child td:last-child{border-radius:0 0 13px 0;}
 .pred-cell{display:flex;flex-direction:column;align-items:center;gap:2px;}
 .pred-score{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;line-height:1;}
 .pred-badge{font-size:9px;font-weight:700;border-radius:4px;padding:1px 5px;white-space:nowrap;}

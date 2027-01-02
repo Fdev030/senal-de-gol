@@ -1894,18 +1894,7 @@ export function App(){
                     })
                   );
                 })
-              })()),
-              h('tfoot',null,h('tr',null,
-                h('td',null,'TOTAL POR FECHA'),
-                h('td',null,''),
-                partidos.map(p=>{
-                  return h('td',{key:p.id},
-                    p.goles_local!=null
-                      ? h('span',{style:{fontFamily:"'Bebas Neue'",fontSize:15,color:'#fff',letterSpacing:1}},`${p.goles_local}-${p.goles_visitante}`)
-                      : h('span',{style:{fontSize:10,color:'rgba(255,255,255,.5)'}},'Sin resultado')
-                  );
-                })
-              ))
+              })())
             )
           )
         )
