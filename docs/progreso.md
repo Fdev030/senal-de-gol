@@ -4,6 +4,12 @@
 
 ## Historial
 
+### 2027-01-02 — Leyenda en los flyers
+- **Responsable:** Claude Code
+- **Hecho:** los dos flyers A4 llevan al pie "No arrojar en la vía pública".
+- **Archivos:** `docs/difusion/flyers/`
+- **Prueba:** los dos PDF quedan en una hoja A4 y el QR del de color se lee.
+
 ### 2027-01-01 — El link de invitación abre en Registrarse (D-071) y `www` en Cloudflare
 - **Responsable:** Claude Code
 - **Hecho:** sin sesión, `?unirse=` abre en "Registrarse" con el aviso del grupo. `www.` redirige (301) al dominio sin `www`. APP_VERSION 2027010101.
